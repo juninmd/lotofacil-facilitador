@@ -77,14 +77,14 @@ describe('mlWindow', () => {
 
 describe('vpe estável', () => {
   it('prefere a dezena boa nas duas metades à que só brilhou numa', () => {
-    // dezenas 1..14 sempre; 15 só na metade nova (10x); 16 em 6 de cada metade de 10
-    const mk = (i: number, extra: number) => game(i, [...Array.from({ length: 14 }, (_, k) => k + 1), extra]);
-    const newer = Array.from({ length: 10 }, (_, i) => mk(20 - i, i < 6 ? 16 : 15));
-    const older = Array.from({ length: 10 }, (_, i) => mk(10 - i, i < 6 ? 16 : 17));
+    // 1..13 sempre. 16 sai 4/10 em CADA metade (mín. 0,4). 15 e 17 saem 10/10 numa metade só
+    // (total 0,5, mín. 0) e 18 sai 6/10 só na nova. Só a regra do mínimo escolhe a 16:
+    // frequência total pega 15+17, só a metade nova pega 15+18.
+    const base = Array.from({ length: 13 }, (_, k) => k + 1);
+    const newer = Array.from({ length: 10 }, (_, i) => game(20 - i, [...base, 15, i < 4 ? 16 : 18]));
+    const older = Array.from({ length: 10 }, (_, i) => game(10 - i, [...base, 17, i < 4 ? 16 : 19]));
     const pick = stablePick([...newer, ...older]);
-    expect(pick).toHaveLength(15);
-    expect(pick).toContain(16);
-    expect(pick).not.toContain(15);
+    expect(pick).toEqual([...base, 15, 16]);
   });
   it('candidatos têm ids únicos', () => {
     const ids = candidateContenders(10).map((c) => c.id);
