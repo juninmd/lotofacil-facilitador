@@ -5,6 +5,7 @@ import { evaluate, runBenchmark, withSeed, type Contender } from './benchmark';
 import { verdict, toMarkdown } from './report';
 import { trainingWindow, frequencyFallback } from '../mlWindow';
 import { generateRandomForestGame } from '../randomForestStrategy';
+import { stablePick, candidateContenders } from './contenders';
 
 const game = (numero: number, dezenas: number[]): LotofacilResult => ({
   numero,
@@ -71,5 +72,22 @@ describe('mlWindow', () => {
     const pick = generateRandomForestGame(real, 15);
     expect(pick).toHaveLength(15);
     expect(pick).not.toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
+  });
+});
+
+describe('vpe estável', () => {
+  it('prefere a dezena boa nas duas metades à que só brilhou numa', () => {
+    // dezenas 1..14 sempre; 15 só na metade nova (10x); 16 em 6 de cada metade de 10
+    const mk = (i: number, extra: number) => game(i, [...Array.from({ length: 14 }, (_, k) => k + 1), extra]);
+    const newer = Array.from({ length: 10 }, (_, i) => mk(20 - i, i < 6 ? 16 : 15));
+    const older = Array.from({ length: 10 }, (_, i) => mk(10 - i, i < 6 ? 16 : 17));
+    const pick = stablePick([...newer, ...older]);
+    expect(pick).toHaveLength(15);
+    expect(pick).toContain(16);
+    expect(pick).not.toContain(15);
+  });
+  it('candidatos têm ids únicos', () => {
+    const ids = candidateContenders(10).map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
