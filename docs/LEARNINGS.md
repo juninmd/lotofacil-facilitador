@@ -44,3 +44,41 @@ Relatórios completos em [`docs/benchmarks/`](benchmarks/). Contexto: [`FORENSE.
    (eleva o retorno R$/R$ mesmo com os mesmos acertos).
 3. Portfólio: medir 10 jogos VPE + cobertura (Monte Carlo) contra 10 aleatórios em P(≥11) e P(≥13).
 4. Repetir Max15 na rodada longa para confirmar ou descartar.
+
+## Rodada 2 (2026-11-29), base até o concurso 3738
+
+**Base:** a rede da nuvem bloqueou de novo as duas APIs (`fetch failed`); a base não mudou. A rodada curta saiu
+**idêntica** à da rodada 1 (mesma semente, mesma base): o benchmark é reprodutível.
+
+**Auditoria de bugs:** cada gerador barato do app rodou em 30 janelas diferentes de 100 concursos e com 18 dezenas.
+Nenhum devolve jogo inválido (repetido, fora de 1..25, tamanho errado) nem fixo. `pattern` repete jogo em 7 de 30
+janelas e `smart` em 1 de 30 (determinísticos, aceitável). O VPE é sempre o mesmo jogo por desenho (lê o JSON todo).
+
+**Ideias testadas (pré-registradas, uma variante cada, rodada longa de 1.738 alvos)**
+
+| Ideia | Acertos/jogo | z | z antigo | z recente | P(≥11) | Decisão |
+|---|---:|---:|---:|---:|---:|---|
+| vpe (referência) | 9,076 | 2,59 | 1,91 | 1,74 | 11,6% | segue padrão |
+| vpe estável (mín. da freq. nas 2 metades do treino) | 9,070 | 2,37 | 2,13 | 1,22 | 11,6% | não promover |
+| max15 (janela 100) | 9,019 | 0,65 | 0,03 | 0,89 | 11,3% | descartado |
+
+- **Max15 descartado.** O z=1,41 da rodada curta era sorte: em 1.738 alvos cai para 0,65 e a metade antiga é 0,03.
+- **VPE estável** passa a regra das duas metades, mas é **pior que o VPE** (−0,006 acerto) e escolhe quase as mesmas
+  dezenas. Não traz informação nova: exigir estabilidade só joga fora dados. Não promovido.
+
+**Matemática (para não perder tempo de novo)**
+- Qualquer transformação **monótona** da frequência (encolhimento, logit, Bayes com prior simétrico) dá o **mesmo top-15**
+  que a frequência bruta. Mexer no encolhimento não muda o jogo único; só muda a amostragem ponderada.
+- Para 1 jogo, acertos esperados = soma das p̂ das dezenas escolhidas: o top-15 do VPE é o ótimo dado o modelo.
+  Só ganha dele quem estimar p̂ melhor, e a perícia não achou outra fonte de sinal.
+- **Portfólio não muda o valor esperado.** Com prêmios fixos nas faixas 11–13, o retorno de N jogos é a soma dos
+  retornos de cada um, com ou sem cobertura. Cobertura só reduz a variância (menos semanas sem prêmio). O rateio
+  (popularidade) só pesa nas faixas 14 e 15, raras demais para medir em 1.738 alvos.
+- O `bayesian` do app usa um classificador **global** (o mesmo para as 25 dezenas): por construção ele não enxerga o
+  viés por dezena. Dar o histórico todo a ele não ajuda; seria preciso a identidade da dezena como feature.
+
+**Próximos passos (rodada 3)**
+1. Rodar com a base atualizada (rodar `pnpm data:update` localmente, fora da nuvem, e commitar o JSON).
+2. Risco, não média: medir 10 jogos com cobertura vs 10 cópias do VPE em P(≥1 jogo com ≥11) e no pior mês.
+3. Estimar p̂ melhor: prior hierárquico entre dezenas com o mesmo **conjunto físico de bolas** se houver registro
+   público de troca de bolas/globo (a deriva CUSUM da perícia teve p=0,008).

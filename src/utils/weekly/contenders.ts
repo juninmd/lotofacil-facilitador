@@ -2,6 +2,7 @@ import type { LotofacilResult } from '../../game';
 import { ALGORITHMS } from '../../algorithms';
 import { estimateBias, topByBias } from '../bias/biasModel';
 import { sampleK } from '../mc/rng';
+import { generateMax15Game } from '../statistics';
 import type { Contender } from './benchmark';
 
 // Quem disputa o benchmark semanal. Regras (ver docs/LEARNINGS.md):
@@ -18,6 +19,26 @@ const oldestFirst = (train: LotofacilResult[]) => [...train].reverse().map((g) =
 /** VPE treinado só com o passado do alvo. `lambda<1` = decaimento por recência. */
 export const vpePick = (train: LotofacilResult[], lambda = 1): number[] =>
   topByBias(estimateBias(oldestFirst(train), lambda, false), 15);
+
+/**
+ * VPE estável (rodada 2): se o viés é físico e persistente, a dezena boa deve
+ * ser boa nas DUAS metades do treino. Nota = menor frequência entre as metades
+ * (penaliza quem só brilhou numa época). Empate → frequência total.
+ */
+export const stablePick = (train: LotofacilResult[]): number[] => {
+  const half = Math.floor(train.length / 2);
+  const freq = (games: LotofacilResult[]) => {
+    const f = new Array(25).fill(0);
+    for (const g of games) for (const n of g.listaDezenas) f[n - 1] += 1 / Math.max(1, games.length);
+    return f;
+  };
+  const [a, b, all] = [freq(train.slice(0, half)), freq(train.slice(half)), freq(train)];
+  const score = (n: number) => Math.min(a[n - 1], b[n - 1]);
+  return Array.from({ length: 25 }, (_, i) => i + 1)
+    .sort((x, y) => score(y) - score(x) || all[y - 1] - all[x - 1] || x - y)
+    .slice(0, 15)
+    .sort((x, y) => x - y);
+};
 
 export const randomPick = (): number[] => sampleK(Array.from({ length: 25 }, (_, i) => i + 1), 15, Math.random);
 
@@ -39,4 +60,7 @@ export const candidateContenders = (targets: number): Contender[] => [
   { id: 'vpe', window: Infinity, targets, run: (t) => vpePick(t) },
   { id: 'vpe decay 0.9995', window: Infinity, targets, run: (t) => vpePick(t, 0.9995) },
   { id: 'vpe janela 500', window: 500, targets, run: (t) => vpePick(t) },
+  // Rodada 2 (pré-registrados, uma variante cada):
+  { id: 'max15 (janela 100)', window: APP_WINDOW, targets, run: (t) => generateMax15Game(t, 15) },
+  { id: 'vpe estável (mín. das metades)', window: Infinity, targets, run: stablePick },
 ];
