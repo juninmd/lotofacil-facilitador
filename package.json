@@ -16,7 +16,7 @@
     "tailwind:init": "npx tailwindcss init -p"
   },
   "dependencies": {
-    "@juninmd/sonido": "^2.4.0",
+    "@juninmd/sonido": "^2.16.0",
     "@tensorflow/tfjs": "^4.22.0",
     "bootstrap": "^5.3.9",
     "react": "^19.3.1",
