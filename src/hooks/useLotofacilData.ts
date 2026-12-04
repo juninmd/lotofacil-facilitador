@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getGame, getLatestGames, getMostFrequentNumbers, type LotofacilResult } from '../game';
+import { countAccumulatedJackpot } from '../utils/jackpot';
 import { calculateDelays, getCycleMissingNumbers } from '../utils/statistics';
 
 export const NUM_RECENT_GAMES = 100;
@@ -34,11 +35,7 @@ export const useLotofacilData = () => {
       .sort((a, b) => b[1] - a[1])
       .map(([number, count]) => ({ number, count }));
     // Concursos seguidos (mais recentes) sem ganhador de 15 acertos = jackpot acumulado.
-    let accumulated = 0;
-    for (const g of games) {
-      if (g.listaRateioPremio?.[0]?.numeroDeGanhadores !== 0) break;
-      accumulated++;
-    }
+    const accumulated = countAccumulatedJackpot(games);
     return { frequency, delays, missingInCycle: getCycleMissingNumbers(games), accumulated };
   }, [games]);
 
