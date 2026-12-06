@@ -82,3 +82,40 @@ janelas e `smart` em 1 de 30 (determinísticos, aceitável). O VPE é sempre o m
 2. Risco, não média: medir 10 jogos com cobertura vs 10 cópias do VPE em P(≥1 jogo com ≥11) e no pior mês.
 3. Estimar p̂ melhor: prior hierárquico entre dezenas com o mesmo **conjunto físico de bolas** se houver registro
    público de troca de bolas/globo (a deriva CUSUM da perícia teve p=0,008).
+
+## Rodada 3 (2026-12-06), base até o concurso 3846
+
+**Base:** desta vez a rede liberou: `fetch_history.mjs` trouxe 108 concursos novos (3739–3846). Pela primeira vez há
+uma amostra **realmente fora da amostra** para o VPE (escolhido na rodada 1 com a base até 3738).
+
+**Rodada curta:** todos os geradores de janela 100 seguem dentro de ±1,9 z do acaso. Nenhum jogo inválido ou fixo.
+Max15 de novo em 1º na curta (z=1,18) e de novo nada na longa (z=0,48): confirma o descarte.
+
+**Ideias testadas (pré-registradas, uma variante cada)**
+
+| Ideia | Alvos | Acertos/jogo | z | z antigo | z recente | P(≥11) | Decisão |
+|---|---:|---:|---:|---:|---:|---:|---|
+| vpe plackett-luce (ordem do sorteio) | 1846 | 9,094 | 3,31 | 2,98 | 1,69 | 12,3% | candidato forte, não promovido |
+| vpe (referência) | 1846 | 9,068 | 2,38 | 1,61 | 1,75 | 11,2% | segue padrão |
+| vpe só concursos novos (> 3738) | 108 | 8,935 | −0,55 | 0,00 | −0,78 | 5,6% | não confirmou (pouco poder) |
+| plackett-luce só concursos novos | 108 | 9,037 | 0,31 | 0,22 | 0,22 | 5,6% | — |
+| random só concursos novos | 108 | 8,972 | −0,24 | | | 9,3% | — |
+
+- **Plackett–Luce** (`src/utils/bias/plackettLuce.ts`): em vez de contar QUAIS dezenas saíram, estima o "peso" de cada
+  bola pela **ordem de extração** (`ordemSorteio`), por máxima verossimilhança (MM de Hunter). Física: bola com peso
+  maior tende a sair mais cedo; a ordem carrega informação que a frequência joga fora. Passa a regra contra o acaso
+  (z=3,31; metades 2,98 e 1,69). Sem lookahead: o ajuste a frio em cada alvo dá o mesmo resultado que o warm start.
+- **Mas, pareado contra o VPE** (mesmos alvos): +0,027 acerto/jogo, z=1,66; metade antiga +0,055 (z=2,16), metade
+  recente −0,002 (z=−0,11). A vantagem **sobre o VPE** não aparece nas duas metades, então não substitui o VPE no app.
+  Nos 108 concursos novos foi +0,10 sobre o VPE (z=1,78): promissor, ainda sem poder. Os dois coincidem nas 15 dezenas
+  em 17% dos alvos (sobreposição média 14,1 de 15).
+- **VPE nos concursos novos:** 8,935 (z=−0,55). Com 108 alvos o erro-padrão é ±0,13: compatível tanto com o +0,07 do
+  backtest quanto com zero. Não refuta, não confirma. Seguir acumulando.
+- **Bug achado nos testes:** com separação perfeita (uma bola que sempre sai) o MLE vai ao infinito e os pesos viravam
+  NaN, devolvendo 1..15. Agora o ajuste para no último ponto finito.
+
+**Próximos passos (rodada 4)**
+1. Critério pré-registrado para promover o Plackett–Luce: pareado contra o VPE com z ≥ 2 no total **e** z ≥ 0 na
+   metade recente, mais os concursos novos (> 3738) somados semana a semana sem piorar.
+2. Plackett–Luce encolhido (prior hierárquico nos log-pesos), análogo ao encolhimento do VPE; uma variante só.
+3. Continuar medindo VPE e PL nos concursos novos a cada rodada (a amostra cresce ~6 concursos por semana).
