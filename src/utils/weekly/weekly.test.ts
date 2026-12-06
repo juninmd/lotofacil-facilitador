@@ -5,7 +5,7 @@ import { evaluate, runBenchmark, withSeed, type Contender } from './benchmark';
 import { verdict, toMarkdown } from './report';
 import { trainingWindow, frequencyFallback } from '../mlWindow';
 import { generateRandomForestGame } from '../randomForestStrategy';
-import { stablePick, candidateContenders } from './contenders';
+import { stablePick, candidateContenders, plackettLucePicker } from './contenders';
 
 const game = (numero: number, dezenas: number[]): LotofacilResult => ({
   numero,
@@ -87,7 +87,26 @@ describe('vpe estável', () => {
     expect(pick).not.toContain(15);
   });
   it('candidatos têm ids únicos', () => {
-    const ids = candidateContenders(10).map((c) => c.id);
+    const ids = candidateContenders(10, 5).map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+  it('amostra nova (pós-escolha do VPE) só entra quando existe e usa só os alvos novos', () => {
+    expect(candidateContenders(10).some((c) => c.id.includes('novos'))).toBe(false);
+    const fresh = candidateContenders(10, 4).filter((c) => c.id.includes('novos'));
+    expect(fresh).toHaveLength(2);
+    for (const c of fresh) expect(c.targets).toBe(4);
+  });
+  it('plackett-luce usa a ordem do sorteio e cai para jogo válido sem ela', () => {
+    const run = plackettLucePicker();
+    // sem ordemSorteio: pesos uniformes → 1..15 (jogo válido, não quebra)
+    expect(run(history)).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
+    // 16..25 sempre saem primeiro; 5 de 1..15 (em rodízio) completam: PL tem de preferir 16..25
+    const ord = Array.from({ length: 60 }, (_, i) => ({
+      ...game(60 - i, []),
+      ordemSorteio: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, ...[0, 1, 2, 3, 4].map((k) => ((i * 5 + k) % 15) + 1)],
+    }));
+    const pick = run(ord);
+    expect(pick).toHaveLength(15);
+    for (let n = 16; n <= 25; n++) expect(pick).toContain(n);
   });
 });

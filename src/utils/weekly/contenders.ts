@@ -1,6 +1,7 @@
 import type { LotofacilResult } from '../../game';
 import { ALGORITHMS } from '../../algorithms';
 import { estimateBias, topByBias } from '../bias/biasModel';
+import { fitPlackettLuce, plTop15 } from '../bias/plackettLuce';
 import { sampleK } from '../mc/rng';
 import { generateMax15Game } from '../statistics';
 import type { Contender } from './benchmark';
@@ -40,6 +41,19 @@ export const stablePick = (train: LotofacilResult[]): number[] => {
     .sort((x, y) => x - y);
 };
 
+/**
+ * VPE pela ordem do sorteio (rodada 3): Plackett–Luce em vez de frequência.
+ * Guarda os últimos pesos só como warm start (o ponto fixo não depende dele),
+ * para o backtest de ~1.800 alvos não refazer a otimização do zero.
+ */
+export const plackettLucePicker = () => {
+  let last: number[] | undefined;
+  return (train: LotofacilResult[]): number[] => {
+    last = fitPlackettLuce(train.map((g) => g.ordemSorteio ?? []), last);
+    return plTop15(last);
+  };
+};
+
 export const randomPick = (): number[] => sampleK(Array.from({ length: 25 }, (_, i) => i + 1), 15, Math.random);
 
 /** Geradores do app (rodada curta: últimos `targets` concursos). */
@@ -54,8 +68,12 @@ export const appContenders = (targets: number): Contender[] => [
   })),
 ];
 
-/** Estimadores baratos para o backtest longo (`targets` = todos os alvos desde o nº 2001). */
-export const candidateContenders = (targets: number): Contender[] => [
+/**
+ * Estimadores baratos para o backtest longo (`targets` = todos os alvos desde o nº 2001).
+ * `freshTargets` = concursos que saíram DEPOIS da escolha do VPE (rodada 1, base até 3738):
+ * é a única amostra realmente fora da amostra para o VPE.
+ */
+export const candidateContenders = (targets: number, freshTargets = 0): Contender[] => [
   { id: 'random (base)', window: APP_WINDOW, targets, run: randomPick },
   { id: 'vpe', window: Infinity, targets, run: (t) => vpePick(t) },
   { id: 'vpe decay 0.9995', window: Infinity, targets, run: (t) => vpePick(t, 0.9995) },
@@ -63,4 +81,12 @@ export const candidateContenders = (targets: number): Contender[] => [
   // Rodada 2 (pré-registrados, uma variante cada):
   { id: 'max15 (janela 100)', window: APP_WINDOW, targets, run: (t) => generateMax15Game(t, 15) },
   { id: 'vpe estável (mín. das metades)', window: Infinity, targets, run: stablePick },
+  // Rodada 3 (pré-registrados, uma variante cada):
+  { id: 'vpe plackett-luce (ordem do sorteio)', window: Infinity, targets, run: plackettLucePicker() },
+  ...(freshTargets > 0
+    ? [
+        { id: 'vpe (só concursos novos, > 3738)', window: Infinity, targets: freshTargets, run: (t: LotofacilResult[]) => vpePick(t) },
+        { id: 'random (só concursos novos)', window: APP_WINDOW, targets: freshTargets, run: randomPick },
+      ]
+    : []),
 ];
