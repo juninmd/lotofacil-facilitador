@@ -1,7 +1,7 @@
-// Baixa TODO o histórico da Lotofácil e salva em src/data/lotofacil-history.json
+// Baixa TODO o histórico de uma loteria e salva em src/data/<loteria>-history.json
 // (versionado), para o app/bench não precisarem consultar a API o tempo todo.
 //
-// Uso:  node scripts/fetch_history.mjs
+// Uso:  node scripts/fetch_history.mjs [lotofacil|megasena]   (padrão: lotofacil)
 //
 // Fontes (em ordem): API comunitária (bulk, 1 requisição) -> Caixa (por concurso).
 // Assim, se o IP for bloqueado numa fonte, tentamos a outra.
@@ -9,9 +9,17 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-const OUT = 'src/data/lotofacil-history.json';
-const BULK = 'https://loteriascaixa-api.herokuapp.com/api/lotofacil';
-const CAIXA = 'https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil';
+// k = dezenas sorteadas por concurso; descarta registros incompletos da fonte.
+const GAMES = { lotofacil: 15, megasena: 6 };
+const GAME = process.argv[2] ?? 'lotofacil';
+if (!(GAME in GAMES)) {
+  console.error(`Loteria desconhecida: ${GAME}. Use: ${Object.keys(GAMES).join(' | ')}`);
+  process.exit(1);
+}
+const DRAWN = GAMES[GAME];
+const OUT = `src/data/${GAME}-history.json`;
+const BULK = `https://loteriascaixa-api.herokuapp.com/api/${GAME}`;
+const CAIXA = `https://servicebus2.caixa.gov.br/portaldeloterias/api/${GAME}`;
 const HEADERS = {
   'User-Agent':
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -40,7 +48,7 @@ const fromBulk = async () => {
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const arr = await r.json();
   if (!Array.isArray(arr) || arr.length === 0) throw new Error('resposta vazia');
-  return arr.map(normalize).filter((g) => g.numero && g.listaDezenas.length === 15);
+  return arr.map(normalize).filter((g) => g.numero && g.listaDezenas.length === DRAWN);
 };
 
 const fromCaixa = async () => {
