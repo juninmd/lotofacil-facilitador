@@ -119,3 +119,17 @@ Max15 de novo em 1º na curta (z=1,18) e de novo nada na longa (z=0,48): confirm
    metade recente, mais os concursos novos (> 3738) somados semana a semana sem piorar.
 2. Plackett–Luce encolhido (prior hierárquico nos log-pesos), análogo ao encolhimento do VPE; uma variante só.
 3. Continuar medindo VPE e PL nos concursos novos a cada rodada (a amostra cresce ~6 concursos por semana).
+
+## Mega-Sena, rodada 0 (2026-12-11), base até o concurso 3097
+
+Walk-forward sem lookahead, 2.000 alvos, apostas de 6, 10 e 15 dezenas
+([relatório](benchmarks/megasena-2026-12-11.md)).
+
+- **Nenhum gerador passa** (z ≥ 2 e z ≥ 1 nas duas metades). Melhor: quentes com 10 dezenas, z=1,64 (metades 1,52 e
+  0,80); com 15, z=1,52 (1,53 e 0,62). Recente fraca: não promover. Atrasadas é o pior (z=−1,62 com 6).
+- **VPE na Mega-Sena:** z=1,02 com 6 dezenas e ~0 com 10 e 15. Log-verossimilhança walk-forward z=1,41. Sem poder.
+- **Perícia:** χ² de frequência no histórico todo dá p=0,005 (as dezenas NÃO saíram uniformes), mas a correlação entre
+  metades é 0,08 (p=0,29): o desvio não persiste, então não dá para explorar. Hipótese: era antiga (globos/regras
+  anteriores). Próximo: repetir o χ² só depois do concurso ~1000 e testar VPE com janela recente.
+- Lag, soma e variância da soma: compatíveis com uniforme (p ≥ 0,22).
+
