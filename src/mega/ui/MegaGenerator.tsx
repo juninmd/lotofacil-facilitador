@@ -11,7 +11,7 @@ const MegaGenerator: React.FC<{ games: MegaResult[]; disabled: boolean }> = ({ g
   const [algo, setAlgo] = useState<MegaAlgorithmId>('vpe');
   const [quantity, setQuantity] = useState(6);
   const [pick, setPick] = useState<number[] | null>(null);
-  const odds = megaOdds(quantity);
+  const odds = megaOdds(pick?.length ?? quantity);
   return (
     <Card eyebrow="Gerador" title="Escolha o algoritmo">
       <fieldset className="mb-4">
