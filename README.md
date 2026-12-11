@@ -16,6 +16,8 @@ Este projeto é uma aplicação web desenvolvida para auxiliar na geração e an
 | 🧮 Chances | Probabilidade exata (hipergeométrica) e custo por quantidade de dezenas marcadas |
 | 🔎 Concursos | Busca de concursos anteriores |
 
+O seletor no topo troca para a **Mega-Sena** (`#megasena` na URL abre direto nela); veja [Mega-Sena](#mega-sena-6-de-60).
+
 | Estatísticas | Monte Carlo | Mobile |
 |---|---|---|
 | ![Estatísticas](docs/screenshots/depois-estatisticas.png) | ![Monte Carlo](docs/screenshots/depois-montecarlo.png) | ![Mobile](docs/screenshots/depois-mobile.png) |
@@ -46,6 +48,8 @@ pnpm dev            # http://localhost:5173
 | `pnpm test:coverage` | Relatório de cobertura |
 | `pnpm test:backtest` | Backtest e benchmarks com dados reais da Caixa (fora do CI) |
 | `pnpm data:update` | Baixa o histórico completo para `src/data/lotofacil-history.json` (API comunitária, com fallback para a Caixa) |
+| `pnpm data:update:mega` | Mesmo, para a Mega-Sena: `src/data/megasena-history.json` |
+| `pnpm bench:mega` | Benchmark walk-forward dos geradores da Mega-Sena; escreve `docs/benchmarks/megasena-*.md` |
 | `pnpm lint` | ESLint (Requer atualização da configuração para suportar TypeScript 7) |
 
 ### Dados
@@ -78,6 +82,15 @@ Aba **Monte Carlo** (`src/utils/mc/`):
   temporal: jogos previstos "menos disputados" têm ~40% menos co-ganhadores no 14.
   Isso aumenta o prêmio *condicional* a acertar — não a chance de acertar.
 - O retorno esperado por real continua negativo (~−57%): nenhum método prevê o sorteio.
+
+## Mega-Sena (6 de 60)
+
+`src/mega/` espelha a Lotofácil para a Mega-Sena: regras e preços (R$ 6 a simples, 6 a 20 dezenas, custo C(m,6)·R$ 6),
+probabilidade exata de sena/quina/quadra, 6 geradores (VPE, quentes, atrasadas, padrões reais, menos disputado e
+surpresinha) e um benchmark walk-forward sem lookahead com o mesmo critério de promoção da Lotofácil (z ≥ 2 e z ≥ 1 nas
+duas metades). O app lê só o histórico versionado: a API da Caixa não libera CORS no navegador.
+Resultado da primeira rodada em [docs/benchmarks/megasena-2026-12-11.md](docs/benchmarks/megasena-2026-12-11.md):
+nenhum gerador passa.
 
 ## Loterias internacionais (sem dados brasileiros)
 
