@@ -9,6 +9,8 @@ interface LotteryBallProps {
   size?: BallSize;
   /** Atraso na animação de entrada (ms) — cria efeito cascata. */
   delay?: number;
+  /** Completa com zero à esquerda (dezenas); o Super Sete mostra dígitos soltos. */
+  pad?: boolean;
 }
 
 const TONES: Record<BallTone, string> = {
@@ -21,7 +23,7 @@ const TONES: Record<BallTone, string> = {
 const SIZES: Record<BallSize, string> = { sm: 'w-8 h-8 text-xs', md: 'w-11 h-11 text-base', lg: 'w-14 h-14 text-xl' };
 
 /** Bola de loteria com relevo: gradiente, brilho especular e sombra. */
-const LotteryBall: React.FC<LotteryBallProps> = ({ number, tone = 'brand', size = 'md', delay = 0 }) => (
+const LotteryBall: React.FC<LotteryBallProps> = ({ number, tone = 'brand', size = 'md', delay = 0, pad = true }) => (
   <div
     role="img"
     aria-label={`Dezena ${number}`}
@@ -29,7 +31,7 @@ const LotteryBall: React.FC<LotteryBallProps> = ({ number, tone = 'brand', size 
     className={`${SIZES[size]} pop relative inline-flex select-none items-center justify-center rounded-full bg-gradient-to-br font-bold tabular-nums shadow-lg ring-1 ring-white/20 ${TONES[tone]}`}
   >
     <span aria-hidden className="pointer-events-none absolute inset-x-[18%] top-[8%] h-[38%] rounded-full bg-white/40 blur-[1.5px]" />
-    <span className="relative drop-shadow">{String(number).padStart(2, '0')}</span>
+    <span className="relative drop-shadow">{pad ? String(number).padStart(2, '0') : number}</span>
   </div>
 );
 

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Lotofácil Facilitador: a web app (Vite, React, TypeScript, Tailwind) that generates and analyzes number sets for the Lotofácil lottery: generators, statistics, and Monte Carlo simulation. It also covers Mega-Sena (6 of 60) in `src/mega/`.
+Lotofácil Facilitador: a web app (Vite, React, TypeScript, Tailwind) that generates and analyzes number sets for the Lotofácil lottery: generators, statistics, and Monte Carlo simulation. It also covers other "k of n" lotteries (Mega-Sena, Quina, Dupla Sena, Dia de Sorte, Timemania, Lotomania, +Milionária) through the generic engine in `src/games/`, and Super Sete (7 digit columns) in `src/supersete/`.
 
 > **Regra de ouro:** Estatística existe pra dizer o possível, a matemática para fazer o impossível.
 
@@ -23,6 +23,7 @@ pnpm test:backtest       # vitest run --config vitest.backtest.config.ts
 pnpm data:update         # node scripts/fetch_history.mjs (updates the history data)
 pnpm data:update:mega    # node scripts/fetch_history.mjs megasena
 pnpm bench:mega          # Mega-Sena benchmark, writes docs/benchmarks/megasena-*.md (~10 s)
+npx vitest run --config vitest.backtest.config.ts src/games -t <id>   # benchmark of any game in src/games/catalog.ts
 npx vitest run --config vitest.backtest.config.ts src/utils/weekly   # weekly benchmark, writes docs/benchmarks/
 ```
 
@@ -30,7 +31,7 @@ npx vitest run --config vitest.backtest.config.ts src/utils/weekly   # weekly be
 
 - `src/utils/weekly/`: weekly benchmark. `contenders.ts` exports `candidateContenders`, where new ideas are tested.
 - `src/utils/mc/`: Monte Carlo simulation.
-- `src/mega/`: Mega-Sena rules, generators (`generators.ts`, injected RNG), benchmark and UI (`ui/`). New Mega-Sena ideas go in `MEGA_ALGORITHMS` and must pass `passesGoldenBar`.
+- `src/games/`: generic engine for "k of n" lotteries. A game is a `GameSpec` in `catalog.ts` (n, k, price, bet range, prize tiers, data loader); rules, generators (`generators.ts`, injected RNG), benchmark and UI (`ui/`) read only the spec. New ideas go in `ALGORITHMS` and must pass `passesGoldenBar`. Adding a game: spec in `catalog.ts`, id in `scripts/fetch_history.mjs`, versioned history in `src/data/`.
 - `docs/LEARNINGS.md`: results of past weekly rounds, with numbers.
 - `docs/benchmarks/`: output of the weekly benchmark.
 - `scripts/`: data update (`fetch_history.mjs`) and verification scripts.
@@ -42,7 +43,7 @@ npx vitest run --config vitest.backtest.config.ts src/utils/weekly   # weekly be
 1. Read `docs/LEARNINGS.md` first. Do not repeat what already failed.
 2. Update the history (`node scripts/fetch_history.mjs`), then run the benchmark command above. It writes `docs/benchmarks/`.
 3. Test new ideas in `src/utils/weekly/contenders.ts` (`candidateContenders`). Promote an idea to the app only if it has z ≥ 2 **and** z ≥ 1 in each half (old and recent) of the long backtest. Picking the best of many variants on one sample is overfitting. Confirm on a separate period.
-4. Mega-Sena: `pnpm data:update:mega` then `pnpm bench:mega`; same promotion rule.
+4. Other games: `node scripts/fetch_history.mjs <id>`, then `npx vitest run --config vitest.backtest.config.ts src/games -t <id>` (`pnpm bench:mega` / `pnpm bench:quina` are shortcuts); same promotion rule.
 5. Record what worked and what failed in `docs/LEARNINGS.md`, with numbers, and open a PR.
 
 ## Conventions

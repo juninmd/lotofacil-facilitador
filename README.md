@@ -16,7 +16,7 @@ Este projeto é uma aplicação web desenvolvida para auxiliar na geração e an
 | 🧮 Chances | Probabilidade exata (hipergeométrica) e custo por quantidade de dezenas marcadas |
 | 🔎 Concursos | Busca de concursos anteriores |
 
-O seletor no topo troca para a **Mega-Sena** (`#megasena` na URL abre direto nela); veja [Mega-Sena](#mega-sena-6-de-60).
+O seletor no topo troca para as outras loterias da Caixa: Mega-Sena, Quina, Dupla Sena, Dia de Sorte, Timemania, Lotomania, +Milionária e Super Sete (`#<id>` na URL abre direto, ex. `#quina`); veja [Outras loterias](#outras-loterias-da-caixa).
 
 | Estatísticas | Monte Carlo | Mobile |
 |---|---|---|
@@ -50,6 +50,9 @@ pnpm dev            # http://localhost:5173
 | `pnpm data:update` | Baixa o histórico completo para `src/data/lotofacil-history.json` (API comunitária, com fallback para a Caixa) |
 | `pnpm data:update:mega` | Mesmo, para a Mega-Sena: `src/data/megasena-history.json` |
 | `pnpm bench:mega` | Benchmark walk-forward dos geradores da Mega-Sena; escreve `docs/benchmarks/megasena-*.md` |
+| `pnpm data:update:quina` / `pnpm bench:quina` | Mesmos dois, para a Quina |
+| `node scripts/fetch_history.mjs <id>` | Histórico de qualquer jogo: `duplasena`, `diadesorte`, `timemania`, `lotomania`, `maismilionaria`, `supersete` |
+| `npx vitest run --config vitest.backtest.config.ts src/games -t <id>` | Benchmark de qualquer jogo do motor genérico (Super Sete: `src/supersete`) |
 | `pnpm lint` | ESLint (Requer atualização da configuração para suportar TypeScript 7) |
 
 ### Dados
@@ -85,12 +88,32 @@ Aba **Monte Carlo** (`src/utils/mc/`):
 
 ## Mega-Sena (6 de 60)
 
-`src/mega/` espelha a Lotofácil para a Mega-Sena: regras e preços (R$ 6 a simples, 6 a 20 dezenas, custo C(m,6)·R$ 6),
+`src/games/` é o motor genérico das loterias *k de n* (regras, geradores, benchmark e UI lidos de um `GameSpec` em
+`src/games/catalog.ts`). A Mega-Sena é o primeiro jogo nele: regras e preços (R$ 6 a simples, 6 a 20 dezenas, custo C(m,6)·R$ 6),
 probabilidade exata de sena/quina/quadra, 6 geradores (VPE, quentes, atrasadas, padrões reais, menos disputado e
 surpresinha) e um benchmark walk-forward sem lookahead com o mesmo critério de promoção da Lotofácil (z ≥ 2 e z ≥ 1 nas
 duas metades). O app lê só o histórico versionado: a API da Caixa não libera CORS no navegador.
 Resultado da primeira rodada em [docs/benchmarks/megasena-2026-12-11.md](docs/benchmarks/megasena-2026-12-11.md):
 nenhum gerador passa.
+
+## Outras loterias da Caixa
+
+As loterias *k de n* usam o mesmo motor (`src/games/`), cada uma descrita por um spec em `src/games/catalog.ts`. Preços da tabela de
+jul/2025; histórico completo versionado em `src/data/`. Rodada 0 de cada uma em `docs/benchmarks/<id>-2026-12-13.md`.
+
+| Jogo | Sorteio | Aposta | Simples | Particularidade |
+|---|---|---|---|---|
+| Quina | 5 de 80 | 5 a 15 dezenas | R$ 3,00 | paga de 2 a 5 acertos |
+| Dupla Sena | 6 de 50, 2 sorteios | 6 a 15 dezenas | R$ 3,00 | a aposta vale nos 2 sorteios |
+| Dia de Sorte | 7 de 31 + mês | 7 a 15 dezenas | R$ 2,50 | mês da sorte sugerido ao acaso (1 em 12) |
+| Timemania | 7 de 80 + time | 10 dezenas fixas | R$ 3,50 | time do coração fica com você (1 em 80) |
+| Lotomania | 20 de 100 (00–99) | 50 dezenas fixas | R$ 3,00 | 0 acertos também paga |
+| +Milionária | 6 de 50 + 2 trevos de 6 | 6 a 12 dezenas e 2 a 6 trevos | R$ 6,00 | 10 faixas dezenas × trevos; trevos ao acaso |
+| Super Sete | 1 dígito em cada uma de 7 colunas | 7 a 21 números (1–3 por coluna) | R$ 3,00 | módulo próprio (`src/supersete/`); paga 3 a 7 colunas |
+
+Nenhum gerador foi promovido. Dois passaram a regra das duas metades por pouco (Dia de Sorte atrasadas com 15 e
++Milionária quentes com 10), mas entre ~100 combinações testadas isso é esperado do acaso; ficam pré-registrados para
+confirmação em concursos novos (ver `docs/LEARNINGS.md`).
 
 ## Loterias internacionais (sem dados brasileiros)
 

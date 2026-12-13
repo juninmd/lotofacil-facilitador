@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import GameSearchForm from '../../GameSearchForm';
-import LotteryBall from '../../LotteryBall';
+import DrawBalls from './DrawBalls';
 import { Card } from '../../components/ui';
 import { formatBRL, formatInt } from '../../format';
-import { findContest, type MegaResult } from '../history';
+import { findContest } from '../history';
+import type { GameResult, GameSpec } from '../spec';
 
-const MegaSearch: React.FC<{ games: MegaResult[] }> = ({ games }) => {
-  const [result, setResult] = useState<MegaResult | null>(null);
+const GameSearch: React.FC<{ spec: GameSpec; games: GameResult[] }> = ({ spec, games }) => {
+  const [result, setResult] = useState<GameResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const search = (input: string) => {
     setError(null); setResult(null);
@@ -21,7 +22,7 @@ const MegaSearch: React.FC<{ games: MegaResult[] }> = ({ games }) => {
       {result && (
         <div className="animate-rise mt-5 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.06] p-4" role="region" aria-label="Resultado da busca">
           <p className="mb-3 text-sm font-semibold text-emerald-100">Concurso {result.numero} · {result.dataApuracao}</p>
-          <div className="flex flex-wrap gap-2">{result.listaDezenas.map((n, i) => <LotteryBall key={n} number={n} tone="hit" delay={i * 30} />)}</div>
+          <DrawBalls spec={spec} game={result} tone="hit" />
           <ul className="mt-3 grid gap-1 text-xs text-white/70">
             {result.listaRateioPremio.map((p) => <li key={p.faixa}>{p.descricaoFaixa}: {formatInt(p.numeroDeGanhadores)} ganhador(es) · {formatBRL(p.valorPremio)}</li>)}
           </ul>
@@ -31,4 +32,4 @@ const MegaSearch: React.FC<{ games: MegaResult[] }> = ({ games }) => {
   );
 };
 
-export default MegaSearch;
+export default GameSearch;

@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-13",
+  "lastContest": 2479,
+  "rows": [
+    {
+      "id": "vpe",
+      "quantity": 10,
+      "targets": 2000,
+      "avgHits": 0.8635,
+      "expected": 0.875,
+      "z": -0.61,
+      "zNew": -1.35,
+      "zOld": 0.49,
+      "pPrize": 0.0405,
+      "best": 4,
+      "returnPerReal": 0.0361
+    },
+    {
+      "id": "hot",
+      "quantity": 10,
+      "targets": 2000,
+      "avgHits": 0.876,
+      "expected": 0.875,
+      "z": 0.05,
+      "zNew": -0.26,
+      "zOld": 0.34,
+      "pPrize": 0.0405,
+      "best": 4,
+      "returnPerReal": 0.0371
+    },
+    {
+      "id": "late",
+      "quantity": 10,
+      "targets": 2000,
+      "avgHits": 0.8625,
+      "expected": 0.875,
+      "z": -0.66,
+      "zNew": 0.38,
+      "zOld": -1.32,
+      "pPrize": 0.0485,
+      "best": 5,
+      "returnPerReal": 0.1796
+    },
+    {
+      "id": "balanced",
+      "quantity": 10,
+      "targets": 2000,
+      "avgHits": 0.874,
+      "expected": 0.875,
+      "z": -0.05,
+      "zNew": 0.49,
+      "zOld": -0.56,
+      "pPrize": 0.04,
+      "best": 6,
+      "returnPerReal": 4.9505
+    },
+    {
+      "id": "contrarian",
+      "quantity": 10,
+      "targets": 2000,
+      "avgHits": 0.8935,
+      "expected": 0.875,
+      "z": 0.98,
+      "zNew": 1.65,
+      "zOld": -0.26,
+      "pPrize": 0.045,
+      "best": 6,
+      "returnPerReal": 4.956
+    },
+    {
+      "id": "random",
+      "quantity": 10,
+      "targets": 2000,
+      "avgHits": 0.8665,
+      "expected": 0.875,
+      "z": -0.45,
+      "zNew": 0.19,
+      "zOld": -0.83,
+      "pPrize": 0.038,
+      "best": 6,
+      "returnPerReal": 4.9486
+    }
+  ],
+  "forensics": [
+    {
+      "id": "soma:|autocorr lag1|",
+      "obs": 1.5552900432451344,
+      "p": 0.14925373134328357
+    },
+    {
+      "id": "lag(n→n):max|z|",
+      "obs": 3.055985174208311,
+      "p": 0.46766169154228854
+    },
+    {
+      "id": "freq:chi2",
+      "obs": 77.85195055113132,
+      "p": 0.5373134328358209
+    },
+    {
+      "id": "persistência:corr metades",
+      "obs": -0.016261540976588808,
+      "p": 0.5671641791044776
+    },
+    {
+      "id": "soma:|razão de variância-1|",
+      "obs": 0.028019557199714485,
+      "p": 0.9701492537313433
+    },
+    {
+      "id": "VPE walk-forward: z log-verossimilhança",
+      "obs": -1.2530589048289553,
+      "p": null
+    }
+  ]
+}
