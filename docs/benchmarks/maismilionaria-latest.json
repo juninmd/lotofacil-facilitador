@@ -1,0 +1,194 @@
+{
+  "date": "2026-12-13",
+  "lastContest": 415,
+  "rows": [
+    {
+      "id": "vpe",
+      "quantity": 6,
+      "targets": 365,
+      "avgHits": 0.7945,
+      "expected": 0.72,
+      "z": 1.89,
+      "zNew": 0.49,
+      "zOld": 2.18,
+      "pPrize": 0.10685,
+      "best": 3,
+      "returnPerReal": 0.1562
+    },
+    {
+      "id": "vpe",
+      "quantity": 10,
+      "targets": 365,
+      "avgHits": 1.2712,
+      "expected": 1.2,
+      "z": 1.47,
+      "zNew": 0.37,
+      "zOld": 1.7,
+      "pPrize": 0.24932,
+      "best": 4,
+      "returnPerReal": 0
+    },
+    {
+      "id": "hot",
+      "quantity": 6,
+      "targets": 365,
+      "avgHits": 0.8,
+      "expected": 0.72,
+      "z": 2.03,
+      "zNew": 0.59,
+      "zOld": 2.28,
+      "pPrize": 0.11781,
+      "best": 3,
+      "returnPerReal": 0.1845
+    },
+    {
+      "id": "hot",
+      "quantity": 10,
+      "targets": 365,
+      "avgHits": 1.3397,
+      "expected": 1.2,
+      "z": 2.88,
+      "zNew": 2.84,
+      "zOld": 1.23,
+      "pPrize": 0.26849,
+      "best": 4,
+      "returnPerReal": 0
+    },
+    {
+      "id": "late",
+      "quantity": 6,
+      "targets": 365,
+      "avgHits": 0.7699,
+      "expected": 0.72,
+      "z": 1.26,
+      "zNew": 0.29,
+      "zOld": 1.49,
+      "pPrize": 0.08767,
+      "best": 3,
+      "returnPerReal": 0.1434
+    },
+    {
+      "id": "late",
+      "quantity": 10,
+      "targets": 365,
+      "avgHits": 1.2521,
+      "expected": 1.2,
+      "z": 1.07,
+      "zNew": -0.03,
+      "zOld": 1.54,
+      "pPrize": 0.20274,
+      "best": 4,
+      "returnPerReal": 0
+    },
+    {
+      "id": "balanced",
+      "quantity": 6,
+      "targets": 365,
+      "avgHits": 0.6795,
+      "expected": 0.72,
+      "z": -1.03,
+      "zNew": -0.5,
+      "zOld": -0.96,
+      "pPrize": 0.09315,
+      "best": 3,
+      "returnPerReal": 0.1406
+    },
+    {
+      "id": "balanced",
+      "quantity": 10,
+      "targets": 365,
+      "avgHits": 1.2384,
+      "expected": 1.2,
+      "z": 0.79,
+      "zNew": 1.41,
+      "zOld": -0.29,
+      "pPrize": 0.20274,
+      "best": 4,
+      "returnPerReal": 0
+    },
+    {
+      "id": "contrarian",
+      "quantity": 6,
+      "targets": 365,
+      "avgHits": 0.6301,
+      "expected": 0.72,
+      "z": -2.28,
+      "zNew": -0.59,
+      "zOld": -2.62,
+      "pPrize": 0.07123,
+      "best": 4,
+      "returnPerReal": 0.1605
+    },
+    {
+      "id": "contrarian",
+      "quantity": 10,
+      "targets": 365,
+      "avgHits": 1.2055,
+      "expected": 1.2,
+      "z": 0.11,
+      "zNew": 0.93,
+      "zOld": -0.76,
+      "pPrize": 0.21096,
+      "best": 4,
+      "returnPerReal": 0
+    },
+    {
+      "id": "random",
+      "quantity": 6,
+      "targets": 365,
+      "avgHits": 0.6767,
+      "expected": 0.72,
+      "z": -1.1,
+      "zNew": 0,
+      "zOld": -1.54,
+      "pPrize": 0.08219,
+      "best": 3,
+      "returnPerReal": 0.1151
+    },
+    {
+      "id": "random",
+      "quantity": 10,
+      "targets": 365,
+      "avgHits": 1.2384,
+      "expected": 1.2,
+      "z": 0.79,
+      "zNew": 0.93,
+      "zOld": 0.19,
+      "pPrize": 0.20274,
+      "best": 4,
+      "returnPerReal": 0
+    }
+  ],
+  "forensics": [
+    {
+      "id": "soma:|razão de variância-1|",
+      "obs": 1.827373587616391,
+      "p": 0.06467661691542288
+    },
+    {
+      "id": "freq:chi2",
+      "obs": 63.70938298649142,
+      "p": 0.1044776119402985
+    },
+    {
+      "id": "lag(n→n):max|z|",
+      "obs": 3.588987249556025,
+      "p": 0.12935323383084577
+    },
+    {
+      "id": "persistência:corr metades",
+      "obs": 0.062166522550376274,
+      "p": 0.31343283582089554
+    },
+    {
+      "id": "soma:|autocorr lag1|",
+      "obs": 0.17960189076497043,
+      "p": 0.8855721393034826
+    },
+    {
+      "id": "VPE walk-forward: z log-verossimilhança",
+      "obs": -0.3278393620782581,
+      "p": null
+    }
+  ]
+}

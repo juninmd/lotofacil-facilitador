@@ -16,7 +16,7 @@ Este projeto é uma aplicação web desenvolvida para auxiliar na geração e an
 | 🧮 Chances | Probabilidade exata (hipergeométrica) e custo por quantidade de dezenas marcadas |
 | 🔎 Concursos | Busca de concursos anteriores |
 
-O seletor no topo troca para a **Mega-Sena** (`#megasena`) ou a **Quina** (`#quina`); veja [Mega-Sena](#mega-sena-6-de-60) e [Quina](#quina-5-de-80).
+O seletor no topo troca para as outras loterias da Caixa: Mega-Sena, Quina, Dupla Sena, Dia de Sorte, Timemania, Lotomania e +Milionária (`#<id>` na URL abre direto, ex. `#quina`); veja [Outras loterias](#outras-loterias-da-caixa).
 
 | Estatísticas | Monte Carlo | Mobile |
 |---|---|---|
@@ -51,6 +51,8 @@ pnpm dev            # http://localhost:5173
 | `pnpm data:update:mega` | Mesmo, para a Mega-Sena: `src/data/megasena-history.json` |
 | `pnpm bench:mega` | Benchmark walk-forward dos geradores da Mega-Sena; escreve `docs/benchmarks/megasena-*.md` |
 | `pnpm data:update:quina` / `pnpm bench:quina` | Mesmos dois, para a Quina |
+| `node scripts/fetch_history.mjs <id>` | Histórico de qualquer jogo: `duplasena`, `diadesorte`, `timemania`, `lotomania`, `maismilionaria` |
+| `npx vitest run --config vitest.backtest.config.ts src/games -t <id>` | Benchmark de qualquer jogo do motor genérico |
 | `pnpm lint` | ESLint (Requer atualização da configuração para suportar TypeScript 7) |
 
 ### Dados
@@ -94,11 +96,23 @@ duas metades). O app lê só o histórico versionado: a API da Caixa não libera
 Resultado da primeira rodada em [docs/benchmarks/megasena-2026-12-11.md](docs/benchmarks/megasena-2026-12-11.md):
 nenhum gerador passa.
 
-## Quina (5 de 80)
+## Outras loterias da Caixa
 
-Mesmo motor da Mega-Sena (`QUINA` em `src/games/catalog.ts`): simples a R$ 3,00, 5 a 15 dezenas, custo C(m,5)·R$ 3,
-prêmios de 2 a 5 acertos (duque, terno, quadra e quina). Histórico completo desde o concurso 1.
-Rodada 0 em [docs/benchmarks/quina-2026-12-13.md](docs/benchmarks/quina-2026-12-13.md): nenhum gerador passa.
+Todas usam o mesmo motor (`src/games/`), cada uma descrita por um spec em `src/games/catalog.ts`. Preços da tabela de
+jul/2025; histórico completo versionado em `src/data/`. Rodada 0 de cada uma em `docs/benchmarks/<id>-2026-12-13.md`.
+
+| Jogo | Sorteio | Aposta | Simples | Particularidade |
+|---|---|---|---|---|
+| Quina | 5 de 80 | 5 a 15 dezenas | R$ 3,00 | paga de 2 a 5 acertos |
+| Dupla Sena | 6 de 50, 2 sorteios | 6 a 15 dezenas | R$ 3,00 | a aposta vale nos 2 sorteios |
+| Dia de Sorte | 7 de 31 + mês | 7 a 15 dezenas | R$ 2,50 | mês da sorte sugerido ao acaso (1 em 12) |
+| Timemania | 7 de 80 + time | 10 dezenas fixas | R$ 3,50 | time do coração fica com você (1 em 80) |
+| Lotomania | 20 de 100 (00–99) | 50 dezenas fixas | R$ 3,00 | 0 acertos também paga |
+| +Milionária | 6 de 50 + 2 trevos de 6 | 6 a 12 dezenas e 2 a 6 trevos | R$ 6,00 | 10 faixas dezenas × trevos; trevos ao acaso |
+
+Nenhum gerador foi promovido. Dois passaram a regra das duas metades por pouco (Dia de Sorte atrasadas com 15 e
++Milionária quentes com 10), mas entre ~100 combinações testadas isso é esperado do acaso; ficam pré-registrados para
+confirmação em concursos novos (ver `docs/LEARNINGS.md`).
 
 ## Loterias internacionais (sem dados brasileiros)
 

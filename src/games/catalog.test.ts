@@ -75,6 +75,21 @@ describe('dois sorteios (Dupla Sena)', () => {
   });
 });
 
+describe('rateio de eras antigas', () => {
+  it('Lotomania antiga (sem faixa de 15, "0 acertos" na faixa 6): 15 acertos não leva o prêmio do 0', () => {
+    const old: GameResult = {
+      numero: 1, listaDezenas: [], dataApuracao: '',
+      listaRateioPremio: [
+        { faixa: 5, numeroDeGanhadores: 9, valorPremio: 40, descricaoFaixa: '16 acertos' },
+        { faixa: 6, numeroDeGanhadores: 1, valorPremio: 100_000, descricaoFaixa: '0 acertos' },
+      ],
+    };
+    expect(prizeFor(LOTOMANIA, old, 15)).toBe(0);
+    expect(prizeFor(LOTOMANIA, old, 0)).toBe(100_000);
+    expect(prizeFor(LOTOMANIA, old, 16)).toBe(40);
+  });
+});
+
 describe('volantes grandes e pequenos', () => {
   const synth = (s: GameSpec, count: number): GameResult[] => {
     const rng = mulberry32(3);

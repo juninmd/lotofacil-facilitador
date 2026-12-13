@@ -23,10 +23,22 @@ export interface BenchResult {
 
 const countHits = (pick: number[], draw: number[]): number => pick.filter((n) => draw.includes(n)).length;
 
-/** Prêmio real pago a uma aposta simples com `hits` acertos (e `bonusHits` trevos) no sorteio `draw`. */
+const leadingHits = (descricao = ''): number | null => {
+  const m = /^(\d+) acertos?$/i.exec(descricao.trim());
+  return m ? Number(m[1]) : null;
+};
+
+/**
+ * Prêmio real pago a uma aposta simples com `hits` acertos (e `bonusHits` trevos) no sorteio `draw`.
+ * A numeração das faixas mudou com o tempo (a Lotomania antiga não pagava 15 acertos e o "0
+ * acertos" era a faixa 6), então, quando o rateio descreve as faixas por acertos, vale a descrição.
+ */
 export const prizeFor = (s: GameSpec, g: GameResult, hits: number, draw = 0, bonusHits = 0): number => {
-  const faixa = faixaOf(s, hits, draw, bonusHits);
-  return faixa ? g.listaRateioPremio?.find((p) => p.faixa === faixa)?.valorPremio ?? 0 : 0;
+  if (!faixaOf(s, hits, draw, bonusHits)) return 0;
+  const rateio = g.listaRateioPremio ?? [];
+  const described = rateio.filter((p) => leadingHits(p.descricaoFaixa) !== null);
+  if (!s.bonus && described.length) return described.filter((p) => leadingHits(p.descricaoFaixa) === hits)[draw]?.valorPremio ?? 0;
+  return rateio.find((p) => p.faixa === faixaOf(s, hits, draw, bonusHits))?.valorPremio ?? 0;
 };
 
 /** Trevos da aposta no backtest: uniformes (nenhum gerador olha para eles), semeados por concurso. */

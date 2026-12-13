@@ -1,5 +1,5 @@
 import { comb } from '../utils/probability';
-import { baseOf, drawCount, sizesOf, type Bonus, type GameSpec } from './spec';
+import { baseOf, drawCount, ofGame, sizesOf, type Bonus, type GameSpec } from './spec';
 
 // Probabilidade exata de qualquer loteria "k de n": aposta de m dezenas contém
 // C(m, base) apostas simples e os acertos de cada sorteio seguem a hipergeométrica.
@@ -7,7 +7,7 @@ import { baseOf, drawCount, sizesOf, type Bonus, type GameSpec } from './spec';
 const assertMarks = (s: GameSpec, marks: number): void => {
   if (!Number.isInteger(marks) || marks < s.minMarks || marks > s.maxMarks) {
     const range = s.minMarks === s.maxMarks ? `exatamente ${s.minMarks}` : `de ${s.minMarks} a ${s.maxMarks}`;
-    throw new RangeError(`Aposta da ${s.label} tem ${range} dezenas (recebido: ${marks}).`);
+    throw new RangeError(`Aposta ${ofGame(s)} tem ${range} dezenas (recebido: ${marks}).`);
   }
 };
 

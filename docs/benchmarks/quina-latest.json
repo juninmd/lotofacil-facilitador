@@ -1,6 +1,6 @@
 {
   "date": "2026-12-13",
-  "lastContest": 7183,
+  "lastContest": 7184,
   "rows": [
     {
       "id": "vpe",
@@ -19,11 +19,11 @@
       "id": "vpe",
       "quantity": 10,
       "targets": 2000,
-      "avgHits": 0.655,
+      "avgHits": 0.6545,
       "expected": 0.625,
-      "z": 1.86,
+      "z": 1.83,
       "zNew": 3.29,
-      "zOld": -0.66,
+      "zOld": -0.7,
       "pPrize": 0.1225,
       "best": 4,
       "returnPerReal": 0
@@ -32,12 +32,12 @@
       "id": "vpe",
       "quantity": 15,
       "targets": 2000,
-      "avgHits": 0.968,
+      "avgHits": 0.9675,
       "expected": 0.9375,
-      "z": 1.6,
+      "z": 1.58,
       "zNew": 3.37,
-      "zOld": -1.1,
-      "pPrize": 0.2515,
+      "zOld": -1.13,
+      "pPrize": 0.251,
       "best": 4,
       "returnPerReal": 0
     },
@@ -45,11 +45,11 @@
       "id": "hot",
       "quantity": 5,
       "targets": 2000,
-      "avgHits": 0.3145,
+      "avgHits": 0.314,
       "expected": 0.3125,
-      "z": 0.17,
+      "z": 0.13,
       "zNew": 1.59,
-      "zOld": -1.35,
+      "zOld": -1.41,
       "pPrize": 0.0345,
       "best": 3,
       "returnPerReal": 0.0515
@@ -58,12 +58,12 @@
       "id": "hot",
       "quantity": 10,
       "targets": 2000,
-      "avgHits": 0.615,
+      "avgHits": 0.614,
       "expected": 0.625,
-      "z": -0.62,
+      "z": -0.68,
       "zNew": 0.97,
-      "zOld": -1.84,
-      "pPrize": 0.114,
+      "zOld": -1.93,
+      "pPrize": 0.1135,
       "best": 4,
       "returnPerReal": 0
     },
@@ -71,12 +71,12 @@
       "id": "hot",
       "quantity": 15,
       "targets": 2000,
-      "avgHits": 0.938,
+      "avgHits": 0.937,
       "expected": 0.9375,
-      "z": 0.03,
+      "z": -0.03,
       "zNew": 0.69,
-      "zOld": -0.65,
-      "pPrize": 0.242,
+      "zOld": -0.73,
+      "pPrize": 0.2415,
       "best": 4,
       "returnPerReal": 0
     },
@@ -84,10 +84,10 @@
       "id": "late",
       "quantity": 5,
       "targets": 2000,
-      "avgHits": 0.3025,
+      "avgHits": 0.303,
       "expected": 0.3125,
-      "z": -0.85,
-      "zNew": 0.09,
+      "z": -0.81,
+      "zNew": 0.15,
       "zOld": -1.29,
       "pPrize": 0.025,
       "best": 2,
@@ -110,12 +110,12 @@
       "id": "late",
       "quantity": 15,
       "targets": 2000,
-      "avgHits": 0.931,
+      "avgHits": 0.9305,
       "expected": 0.9375,
-      "z": -0.34,
+      "z": -0.37,
       "zNew": -0.13,
-      "zOld": -0.35,
-      "pPrize": 0.231,
+      "zOld": -0.39,
+      "pPrize": 0.2305,
       "best": 4,
       "returnPerReal": 0
     },
@@ -139,8 +139,8 @@
       "avgHits": 0.619,
       "expected": 0.625,
       "z": -0.37,
-      "zNew": -0.92,
-      "zOld": 0.39,
+      "zNew": -0.97,
+      "zOld": 0.44,
       "pPrize": 0.11,
       "best": 3,
       "returnPerReal": 0
@@ -152,8 +152,8 @@
       "avgHits": 0.9435,
       "expected": 0.9375,
       "z": 0.32,
-      "zNew": 0.39,
-      "zOld": 0.06,
+      "zNew": 0.35,
+      "zOld": 0.09,
       "pPrize": 0.2365,
       "best": 4,
       "returnPerReal": 0
@@ -162,14 +162,14 @@
       "id": "contrarian",
       "quantity": 5,
       "targets": 2000,
-      "avgHits": 0.3335,
+      "avgHits": 0.3325,
       "expected": 0.3125,
-      "z": 1.78,
+      "z": 1.7,
       "zNew": 1.59,
-      "zOld": 0.93,
-      "pPrize": 0.04,
+      "zOld": 0.81,
+      "pPrize": 0.0395,
       "best": 3,
-      "returnPerReal": 0.1101
+      "returnPerReal": 0.1095
     },
     {
       "id": "contrarian",
@@ -178,8 +178,8 @@
       "avgHits": 0.613,
       "expected": 0.625,
       "z": -0.74,
-      "zNew": -0.48,
-      "zOld": -0.57,
+      "zNew": -0.53,
+      "zOld": -0.53,
       "pPrize": 0.11,
       "best": 3,
       "returnPerReal": 0
@@ -188,12 +188,12 @@
       "id": "contrarian",
       "quantity": 15,
       "targets": 2000,
-      "avgHits": 0.935,
+      "avgHits": 0.9415,
       "expected": 0.9375,
-      "z": -0.13,
-      "zNew": 0.91,
-      "zOld": -1.1,
-      "pPrize": 0.236,
+      "z": 0.21,
+      "zNew": 0.06,
+      "zOld": 0.24,
+      "pPrize": 0.2335,
       "best": 4,
       "returnPerReal": 0
     },
@@ -217,8 +217,8 @@
       "avgHits": 0.6295,
       "expected": 0.625,
       "z": 0.28,
-      "zNew": -0.66,
-      "zOld": 1.05,
+      "zNew": -0.7,
+      "zOld": 1.1,
       "pPrize": 0.116,
       "best": 4,
       "returnPerReal": 0
@@ -230,8 +230,8 @@
       "avgHits": 0.956,
       "expected": 0.9375,
       "z": 0.97,
-      "zNew": 0.54,
-      "zOld": 0.84,
+      "zNew": 0.5,
+      "zOld": 0.87,
       "pPrize": 0.243,
       "best": 4,
       "returnPerReal": 0
@@ -239,33 +239,33 @@
   ],
   "forensics": [
     {
-      "id": "freq:chi2",
-      "obs": 102.02622859529447,
-      "p": 0.06467661691542288
+      "id": "lag(n→n):max|z|",
+      "obs": 3.863009194783379,
+      "p": 0.05970149253731343
     },
     {
-      "id": "lag(n→n):max|z|",
-      "obs": 3.862491464152791,
-      "p": 0.06965174129353234
+      "id": "freq:chi2",
+      "obs": 101.79183370452859,
+      "p": 0.07462686567164178
     },
     {
       "id": "persistência:corr metades",
-      "obs": 0.16430235084164083,
-      "p": 0.07960199004975124
+      "obs": 0.16494393536243715,
+      "p": 0.10945273631840796
     },
     {
       "id": "soma:|autocorr lag1|",
-      "obs": 1.3689536970689558,
-      "p": 0.208955223880597
+      "obs": 1.370304508377246,
+      "p": 0.19900497512437812
     },
     {
       "id": "soma:|razão de variância-1|",
-      "obs": 0.8880209156660606,
+      "obs": 0.8955625783373019,
       "p": 0.34328358208955223
     },
     {
       "id": "VPE walk-forward: z log-verossimilhança",
-      "obs": 0.8946163506674628,
+      "obs": 0.8536018797723138,
       "p": null
     }
   ]

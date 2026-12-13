@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-13",
   "lastContest": 3097,
   "rows": [
     {
@@ -11,7 +11,7 @@
       "z": 1.02,
       "zNew": 0.72,
       "zOld": 0.72,
-      "pQuadraPlus": 0.0005,
+      "pPrize": 0.0005,
       "best": 4,
       "returnPerReal": 0.0255
     },
@@ -24,7 +24,7 @@
       "z": -0.08,
       "zNew": -0.18,
       "zOld": 0.07,
-      "pQuadraPlus": 0.007,
+      "pPrize": 0.007,
       "best": 4,
       "returnPerReal": 0
     },
@@ -37,7 +37,7 @@
       "z": 0.02,
       "zNew": -0.06,
       "zOld": 0.09,
-      "pQuadraPlus": 0.035,
+      "pPrize": 0.035,
       "best": 5,
       "returnPerReal": 0
     },
@@ -50,7 +50,7 @@
       "z": 0.45,
       "zNew": -0.09,
       "zOld": 0.72,
-      "pQuadraPlus": 0.0005,
+      "pPrize": 0.0005,
       "best": 4,
       "returnPerReal": 0.0756
     },
@@ -63,7 +63,7 @@
       "z": 1.64,
       "zNew": 0.8,
       "zOld": 1.52,
-      "pQuadraPlus": 0.005,
+      "pPrize": 0.005,
       "best": 4,
       "returnPerReal": 0
     },
@@ -76,7 +76,7 @@
       "z": 1.52,
       "zNew": 0.62,
       "zOld": 1.53,
-      "pQuadraPlus": 0.033,
+      "pPrize": 0.033,
       "best": 5,
       "returnPerReal": 0
     },
@@ -89,7 +89,7 @@
       "z": -1.62,
       "zNew": -0.76,
       "zOld": -1.53,
-      "pQuadraPlus": 0.0005,
+      "pPrize": 0.0005,
       "best": 4,
       "returnPerReal": 0.0431
     },
@@ -102,7 +102,7 @@
       "z": -0.92,
       "zNew": 0.07,
       "zOld": -1.38,
-      "pQuadraPlus": 0.0025,
+      "pPrize": 0.0025,
       "best": 4,
       "returnPerReal": 0
     },
@@ -115,7 +115,7 @@
       "z": -0.99,
       "zNew": -0.87,
       "zOld": -0.53,
-      "pQuadraPlus": 0.023,
+      "pPrize": 0.023,
       "best": 5,
       "returnPerReal": 0
     },
@@ -128,7 +128,7 @@
       "z": -1.11,
       "zNew": -1.53,
       "zOld": -0.04,
-      "pQuadraPlus": 0.001,
+      "pPrize": 0.001,
       "best": 4,
       "returnPerReal": 0.1424
     },
@@ -141,7 +141,7 @@
       "z": -0.33,
       "zNew": 0.94,
       "zOld": -1.41,
-      "pQuadraPlus": 0.0065,
+      "pPrize": 0.0065,
       "best": 4,
       "returnPerReal": 0
     },
@@ -154,7 +154,7 @@
       "z": -0.09,
       "zNew": 0.78,
       "zOld": -0.9,
-      "pQuadraPlus": 0.0305,
+      "pPrize": 0.0305,
       "best": 5,
       "returnPerReal": 0
     },
@@ -167,7 +167,7 @@
       "z": -0.38,
       "zNew": 0.18,
       "zOld": -0.72,
-      "pQuadraPlus": 0.0005,
+      "pPrize": 0.0005,
       "best": 4,
       "returnPerReal": 0.0756
     },
@@ -180,7 +180,7 @@
       "z": -1.02,
       "zNew": 0.14,
       "zOld": -1.59,
-      "pQuadraPlus": 0.005,
+      "pPrize": 0.005,
       "best": 4,
       "returnPerReal": 0
     },
@@ -188,13 +188,13 @@
       "id": "contrarian",
       "quantity": 15,
       "targets": 2000,
-      "avgHits": 1.481,
+      "avgHits": 1.456,
       "expected": 1.5,
-      "z": -0.84,
-      "zNew": -0.09,
-      "zOld": -1.09,
-      "pQuadraPlus": 0.03,
-      "best": 6,
+      "z": -1.94,
+      "zNew": -0.93,
+      "zOld": -1.81,
+      "pPrize": 0.028,
+      "best": 5,
       "returnPerReal": 0
     },
     {
@@ -206,7 +206,7 @@
       "z": -0.54,
       "zNew": -0.13,
       "zOld": -0.63,
-      "pQuadraPlus": 0.001,
+      "pPrize": 0.001,
       "best": 4,
       "returnPerReal": 0.1424
     },
@@ -219,7 +219,7 @@
       "z": -0.41,
       "zNew": 0.33,
       "zOld": -0.91,
-      "pQuadraPlus": 0.0065,
+      "pPrize": 0.0065,
       "best": 4,
       "returnPerReal": 0
     },
@@ -232,7 +232,7 @@
       "z": 0.04,
       "zNew": 1.03,
       "zOld": -0.97,
-      "pQuadraPlus": 0.0295,
+      "pPrize": 0.0295,
       "best": 5,
       "returnPerReal": 0
     }

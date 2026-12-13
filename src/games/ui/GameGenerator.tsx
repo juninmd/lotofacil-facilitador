@@ -61,7 +61,7 @@ const GameGenerator: React.FC<{ spec: GameSpec; games: GameResult[]; disabled: b
           {spec.extra && !extra && <p className="mt-2 text-center text-xs text-white/60">Escolha também o {spec.extra.label.toLowerCase()} no volante (1 em {spec.extra.count}).</p>}
         </div>
       )}
-      <div className="mt-4"><Callout>Nenhum gerador passou no benchmark (z ≥ 2 e z ≥ 1 nas duas metades). “Menos disputado” não aumenta a chance, só reduz com quantos você divide o prêmio se acertar.</Callout></div>
+      <div className="mt-4"><Callout>Nenhum gerador foi promovido pelo benchmark (z ≥ 2 e z ≥ 1 nas duas metades, confirmado em concursos novos). “Menos disputado” não aumenta a chance, só reduz com quantos você divide o prêmio se acertar.</Callout></div>
     </Card>
   );
 };

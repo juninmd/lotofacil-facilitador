@@ -3,7 +3,7 @@ import { DataTable, type Column } from '@juninmd/sonido';
 import { Callout, Card } from '../../components/ui';
 import { formatBRL, formatInt, formatPct } from '../../format';
 import { oddsTable, type Odds } from '../rules';
-import { baseOf, drawCount, sizesOf, type GameSpec } from '../spec';
+import { baseOf, drawCount, ofGame, sizesOf, type GameSpec } from '../spec';
 
 const columnsFor = (s: GameSpec): Column<Odds>[] => [
   { key: 'dezenas', label: 'Dezenas', render: (o) => <strong className="text-white">{o.dezenas}</strong> },
@@ -14,9 +14,9 @@ const columnsFor = (s: GameSpec): Column<Odds>[] => [
 
 const GameOdds: React.FC<{ spec: GameSpec }> = ({ spec }) => (
   <Card eyebrow="Probabilidade exata" title="Chance por tamanho de aposta">
-    <DataTable label={`Chance da ${spec.label} por tamanho de aposta`} columns={columnsFor(spec)} rows={oddsTable(spec)} rowKey={(o) => String(o.dezenas)} />
+    <DataTable label={`Chance ${ofGame(spec)} por tamanho de aposta`} columns={columnsFor(spec)} rows={oddsTable(spec)} rowKey={(o) => String(o.dezenas)} />
     <ul className="mt-3 grid gap-1 text-xs text-white/60">
-      <li>Faixas: {spec.tiers.map((t) => `${t.name} (${t.hits} acertos)`).join(', ')}.</li>
+      <li>Faixas: {spec.tiers.map((t) => (/^\d/.test(t.name) ? t.name : `${t.name} (${t.hits} acertos)`)).join(', ')}.</li>
       {drawCount(spec) > 1 && <li>São {drawCount(spec)} sorteios por concurso e a aposta vale nos dois: as chances acima são de acertar em ao menos um.</li>}
       {spec.bonus && <li>Tabela com {spec.bonus.minMarks} {spec.bonus.label}; marcar mais {spec.bonus.label} aumenta o custo e a chance das faixas que pedem {spec.bonus.label}.</li>}
       {spec.extra && <li>{spec.extra.label}: prêmio à parte, 1 em {spec.extra.count}.</li>}

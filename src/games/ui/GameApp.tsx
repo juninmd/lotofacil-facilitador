@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Badge, Tabs } from '@juninmd/sonido';
 import DrawBalls from './DrawBalls';
 import { Spinner } from '../../components/ui';
-import type { GameSpec } from '../spec';
+import { ofGame, type GameSpec } from '../spec';
 import { useGameData } from './useGameData';
 import GameGenerator from './GameGenerator';
 import GameStats from './GameStats';
@@ -33,8 +33,8 @@ const GameApp: React.FC<{ spec: GameSpec }> = ({ spec }) => {
           </div>
         )}
       </header>
-      <Tabs items={TABS.map((t) => ({ key: t.key, label: t.label, icon: t.icon }))} value={tab} onChange={setTab} label={`Seções da ${spec.label}`} variant="pill" idPrefix={`${spec.id}-tab`} hasPanels className="lc-tabs mx-auto mb-6 max-w-3xl" />
-      {loading && <p role="status" className="mb-4 flex items-center justify-center gap-2 text-sm text-violet-300"><Spinner /> Carregando dados da {spec.label}…</p>}
+      <Tabs items={TABS.map((t) => ({ key: t.key, label: t.label, icon: t.icon }))} value={tab} onChange={setTab} label={`Seções ${ofGame(spec)}`} variant="pill" idPrefix={`${spec.id}-tab`} hasPanels className="lc-tabs mx-auto mb-6 max-w-3xl" />
+      {loading && <p role="status" className="mb-4 flex items-center justify-center gap-2 text-sm text-violet-300"><Spinner /> Carregando dados {ofGame(spec)}…</p>}
       {error && <p role="alert" className="mb-4 rounded-xl border border-rose-400/30 bg-rose-400/10 p-3 text-center text-sm text-rose-200">{error}</p>}
       <main id={`${spec.id}-tab-panel-${tab}`} role="tabpanel" aria-labelledby={`${spec.id}-tab-${tab}`} tabIndex={0}>
         {tab === 'generator' && <GameGenerator spec={spec} games={games} disabled={loading || games.length === 0} />}

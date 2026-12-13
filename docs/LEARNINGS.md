@@ -133,15 +133,29 @@ Walk-forward sem lookahead, 2.000 alvos, apostas de 6, 10 e 15 dezenas
   anteriores). Próximo: repetir o χ² só depois do concurso ~1000 e testar VPE com janela recente.
 - Lag, soma e variância da soma: compatíveis com uniforme (p ≥ 0,22).
 
-## Quina, rodada 0 (2026-12-13), base até o concurso 7183
+## Outras loterias, rodada 0 (2026-12-13)
 
-Walk-forward sem lookahead, 2.000 alvos, apostas de 5, 10 e 15 dezenas
-([relatório](benchmarks/quina-2026-12-13.md)).
+Walk-forward sem lookahead, até 2.000 alvos por jogo, apostas do tamanho mínimo, 10 e 15 dezenas quando o jogo
+permite ([relatórios](benchmarks/)). Barra: z ≥ 2 e z ≥ 1 nas duas metades.
 
-- **Nenhum gerador passa.** O mais perto é o VPE: z=1,95 com 5 dezenas, mas as metades são 0,09 (antiga) e 2,67
-  (recente). Com 10 e 15 dezenas a recente sobe (3,29 e 3,37) e a antiga fica negativa. Sinal só na era recente:
-  **não promover**. Critério pré-registrado para a próxima rodada: VPE da Quina nos concursos posteriores a 7183,
-  z ≥ 2 nos novos alvos, sem reajustar nada.
-- Menos disputado com 5: z=1,78 (0,93 e 1,59). Ele não usa o histórico, então é acaso; não muda a chance por construção.
-- Retorno/R$ dos "padrões reais" com 5 dezenas (1,58) vem de uma única quadra (4 acertos) no rateio real: sorte, não método.
-- **Perícia:** χ² de frequência p=0,065, lag p=0,070, persistência p=0,080; VPE walk-forward z=0,90. Nada abaixo de 0,05.
+| Jogo | Base | Melhor | z (antiga / recente) | Perícia: menor p | VPE walk-forward z |
+|---|---|---|---|---|---|
+| Quina | 7184 | vpe 5 | 1,95 (0,09 / 2,67) | lag 0,060 | 0,85 |
+| Dupla Sena | 3043 | vpe 6 | 1,05 (1,07 / 0,42) | lag 0,323 | −0,62 |
+| Dia de Sorte | 1370 | **atrasadas 15** | **2,35 (1,17 / 2,16)** | persistência 0,025 | −1,37 |
+| Timemania | 2479 | menos disputado 10 | 0,98 (−0,26 / 1,65) | soma lag1 0,149 | −1,25 |
+| Lotomania | 3010 | menos disputado 50 | 0,89 (0,00 / 1,26) | soma lag1 0,104 | −1,16 |
+| +Milionária | 415 | **quentes 10** | **2,88 (1,23 / 2,84)** | variância da soma 0,065 | −0,33 |
+
+- **Nenhum promovido.** Dois passam a barra, mas foram ~100 combinações (jogo × gerador × tamanho): 2 a 3 com z ≥ 2 é o
+  que o acaso entrega. A +Milionária tem só 365 alvos e o VPE walk-forward dela é negativo; no Dia de Sorte o VPE
+  também é negativo e "atrasadas" falha com 7 e 10 dezenas. Critério pré-registrado: repetir exatamente a mesma
+  configuração só nos concursos posteriores à base acima, z ≥ 2 nos alvos novos, sem reajustar nada.
+- **Quina:** o VPE tem sinal só na metade recente (2,67 com 5; 3,29 com 10; 3,37 com 15) e negativo na antiga. Mesmo
+  critério pré-registrado nos concursos depois de 7184.
+- **Retorno/R$ enganoso:** Quina "padrões reais" 1,58 é uma quadra; Timemania ~4,95 em surpresinha, padrões e menos
+  disputado é UM 6 acertos (R$ 34 mil, concurso 661) que os três pegaram porque partem do mesmo sorteio semeado.
+- **Bug achado e corrigido:** a Lotomania antiga não tinha faixa de 15 acertos e o "0 acertos" era a faixa 6; mapear
+  faixa por posição pagava o prêmio do 0 a quem fez 15 (retorno de 55 a 101 por real). O prêmio agora vem da descrição
+  da faixa quando o rateio a tem.
+- Perícia: nada abaixo de p = 0,02 em ~35 testes; compatível com sorteios uniformes.

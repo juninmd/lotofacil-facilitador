@@ -28,6 +28,8 @@ export interface Extra { label: string; field: 'mesSorte' | 'timeCoracao'; count
 
 export interface GameSpec extends Format {
   label: string;
+  /** Gênero do nome, para "da Quina" / "do Dia de Sorte" (padrão: feminino). */
+  male?: boolean;
   /** Preço da aposta simples, em R$. */
   price: number;
   minMarks: number;
@@ -45,6 +47,9 @@ export interface GameSpec extends Format {
 
 export const sizesOf = (s: GameSpec): number[] =>
   Array.from({ length: s.maxMarks - s.minMarks + 1 }, (_, i) => s.minMarks + i);
+
+/** "da Mega-Sena", "do Dia de Sorte". */
+export const ofGame = (s: GameSpec): string => `${s.male ? 'do' : 'da'} ${s.label}`;
 
 export const baseOf = (s: GameSpec): number => s.baseMarks ?? s.k;
 export const drawCount = (s: GameSpec): number => s.draws ?? 1;

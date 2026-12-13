@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-13",
+  "lastContest": 3010,
+  "rows": [
+    {
+      "id": "vpe",
+      "quantity": 50,
+      "targets": 2000,
+      "avgHits": 9.9825,
+      "expected": 10,
+      "z": -0.39,
+      "zNew": 0.66,
+      "zOld": -1.21,
+      "pPrize": 0.013,
+      "best": 16,
+      "returnPerReal": 0.0311
+    },
+    {
+      "id": "hot",
+      "quantity": 50,
+      "targets": 2000,
+      "avgHits": 10.002,
+      "expected": 10,
+      "z": 0.04,
+      "zNew": 0.91,
+      "zOld": -0.85,
+      "pPrize": 0.01,
+      "best": 17,
+      "returnPerReal": 0.0587
+    },
+    {
+      "id": "late",
+      "quantity": 50,
+      "targets": 2000,
+      "avgHits": 10.032,
+      "expected": 10,
+      "z": 0.71,
+      "zNew": -0.33,
+      "zOld": 1.34,
+      "pPrize": 0.0105,
+      "best": 17,
+      "returnPerReal": 0.0332
+    },
+    {
+      "id": "balanced",
+      "quantity": 50,
+      "targets": 2000,
+      "avgHits": 9.9405,
+      "expected": 10,
+      "z": -1.32,
+      "zNew": -0.65,
+      "zOld": -1.23,
+      "pPrize": 0.011,
+      "best": 16,
+      "returnPerReal": 0.061
+    },
+    {
+      "id": "contrarian",
+      "quantity": 50,
+      "targets": 2000,
+      "avgHits": 10.04,
+      "expected": 10,
+      "z": 0.89,
+      "zNew": 1.26,
+      "zOld": 0,
+      "pPrize": 0.0095,
+      "best": 17,
+      "returnPerReal": 0.0718
+    },
+    {
+      "id": "random",
+      "quantity": 50,
+      "targets": 2000,
+      "avgHits": 9.9435,
+      "expected": 10,
+      "z": -1.26,
+      "zNew": -0.5,
+      "zOld": -1.27,
+      "pPrize": 0.011,
+      "best": 16,
+      "returnPerReal": 0.061
+    }
+  ],
+  "forensics": [
+    {
+      "id": "soma:|autocorr lag1|",
+      "obs": 1.6846424744347706,
+      "p": 0.1044776119402985
+    },
+    {
+      "id": "soma:|razão de variância-1|",
+      "obs": 1.4082491150264638,
+      "p": 0.12437810945273632
+    },
+    {
+      "id": "freq:chi2",
+      "obs": 102.38372093023256,
+      "p": 0.4228855721393035
+    },
+    {
+      "id": "lag(n→n):max|z|",
+      "obs": 2.8402812136824735,
+      "p": 0.7313432835820896
+    },
+    {
+      "id": "persistência:corr metades",
+      "obs": -0.08485140322271344,
+      "p": 0.8109452736318408
+    },
+    {
+      "id": "VPE walk-forward: z log-verossimilhança",
+      "obs": -1.1613613707844308,
+      "p": null
+    }
+  ]
+}

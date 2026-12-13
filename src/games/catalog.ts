@@ -28,7 +28,7 @@ export const DUPLA: GameSpec = {
 
 // 7 de 31 + mês da sorte (prêmio fixo à parte); aposta de 7 a 15 dezenas.
 export const DIA_DE_SORTE: GameSpec = {
-  id: 'diadesorte', label: 'Dia de Sorte', n: 31, k: 7, price: 2.5, minMarks: 7, maxMarks: 15,
+  id: 'diadesorte', label: 'Dia de Sorte', male: true, n: 31, k: 7, price: 2.5, minMarks: 7, maxMarks: 15,
   tiers: byHits(7, 6, 5, 4),
   extra: {
     label: 'Mês da sorte', field: 'mesSorte', count: 12,
