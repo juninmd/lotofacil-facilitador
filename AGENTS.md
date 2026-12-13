@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Lotofácil Facilitador: a web app (Vite, React, TypeScript, Tailwind) that generates and analyzes number sets for the Lotofácil lottery: generators, statistics, and Monte Carlo simulation. It also covers Mega-Sena (6 of 60) in `src/mega/`.
+Lotofácil Facilitador: a web app (Vite, React, TypeScript, Tailwind) that generates and analyzes number sets for the Lotofácil lottery: generators, statistics, and Monte Carlo simulation. It also covers other "k of n" lotteries (Mega-Sena, 6 of 60) through the generic engine in `src/games/`.
 
 > **Regra de ouro:** Estatística existe pra dizer o possível, a matemática para fazer o impossível.
 
@@ -23,6 +23,7 @@ pnpm test:backtest       # vitest run --config vitest.backtest.config.ts
 pnpm data:update         # node scripts/fetch_history.mjs (updates the history data)
 pnpm data:update:mega    # node scripts/fetch_history.mjs megasena
 pnpm bench:mega          # Mega-Sena benchmark, writes docs/benchmarks/megasena-*.md (~10 s)
+npx vitest run --config vitest.backtest.config.ts src/games -t <id>   # benchmark of any game in src/games/catalog.ts
 npx vitest run --config vitest.backtest.config.ts src/utils/weekly   # weekly benchmark, writes docs/benchmarks/
 ```
 
@@ -30,7 +31,7 @@ npx vitest run --config vitest.backtest.config.ts src/utils/weekly   # weekly be
 
 - `src/utils/weekly/`: weekly benchmark. `contenders.ts` exports `candidateContenders`, where new ideas are tested.
 - `src/utils/mc/`: Monte Carlo simulation.
-- `src/mega/`: Mega-Sena rules, generators (`generators.ts`, injected RNG), benchmark and UI (`ui/`). New Mega-Sena ideas go in `MEGA_ALGORITHMS` and must pass `passesGoldenBar`.
+- `src/games/`: generic engine for "k of n" lotteries. A game is a `GameSpec` in `catalog.ts` (n, k, price, bet range, prize tiers, data loader); rules, generators (`generators.ts`, injected RNG), benchmark and UI (`ui/`) read only the spec. New ideas go in `ALGORITHMS` and must pass `passesGoldenBar`. Adding a game: spec in `catalog.ts`, id in `scripts/fetch_history.mjs`, versioned history in `src/data/`.
 - `docs/LEARNINGS.md`: results of past weekly rounds, with numbers.
 - `docs/benchmarks/`: output of the weekly benchmark.
 - `scripts/`: data update (`fetch_history.mjs`) and verification scripts.

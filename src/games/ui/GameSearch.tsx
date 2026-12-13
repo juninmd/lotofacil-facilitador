@@ -3,10 +3,11 @@ import GameSearchForm from '../../GameSearchForm';
 import LotteryBall from '../../LotteryBall';
 import { Card } from '../../components/ui';
 import { formatBRL, formatInt } from '../../format';
-import { findContest, type MegaResult } from '../history';
+import { findContest } from '../history';
+import type { GameResult } from '../spec';
 
-const MegaSearch: React.FC<{ games: MegaResult[] }> = ({ games }) => {
-  const [result, setResult] = useState<MegaResult | null>(null);
+const GameSearch: React.FC<{ games: GameResult[] }> = ({ games }) => {
+  const [result, setResult] = useState<GameResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const search = (input: string) => {
     setError(null); setResult(null);
@@ -31,4 +32,4 @@ const MegaSearch: React.FC<{ games: MegaResult[] }> = ({ games }) => {
   );
 };
 
-export default MegaSearch;
+export default GameSearch;

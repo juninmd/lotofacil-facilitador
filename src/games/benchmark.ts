@@ -1,0 +1,82 @@
+import { mulberry32 } from '../utils/mc/rng';
+import { expectedHits, hitVariance, ticketCost } from './rules';
+import { faixaOf, type GameResult, type GameSpec } from './spec';
+import type { GameAlgorithm } from './generators';
+
+// Backtest walk-forward SEM lookahead, no mesmo espírito do semanal da
+// Lotofácil: cada alvo só vê concursos anteriores, RNG semeado por concurso.
+// Vantagem real exige z alto nas DUAS metades (antiga e recente).
+
+export interface BenchResult {
+  id: string;
+  quantity: number;
+  targets: number;
+  avgHits: number;
+  expected: number;
+  z: number;
+  zOld: number;
+  zNew: number;
+  pPrize: number; // fração de alvos com ≥ minPrizeHits acertos (premiado na aposta simples)
+  best: number;
+  returnPerReal: number; // rateio REAL, só para aposta simples (k dezenas)
+}
+
+const countHits = (pick: number[], draw: number[]): number => pick.filter((n) => draw.includes(n)).length;
+
+/** Prêmio real pago a uma aposta simples com `hits` acertos. */
+export const prizeFor = (s: GameSpec, g: GameResult, hits: number): number =>
+  hits < s.minPrizeHits ? 0 : g.listaRateioPremio?.find((p) => p.faixa === faixaOf(s, hits))?.valorPremio ?? 0;
+
+export const zScore = (s: GameSpec, hits: number[], quantity: number): number => {
+  if (!hits.length) return 0;
+  const avg = hits.reduce((a, b) => a + b, 0) / hits.length;
+  return +((avg - expectedHits(s, quantity)) / Math.sqrt(hitVariance(s, quantity) / hits.length)).toFixed(2);
+};
+
+/** `history`: mais novo primeiro. Avalia os `targets` concursos mais recentes, com ≥ `minTrain` de passado. */
+export const evaluate = (s: GameSpec, history: GameResult[], algo: GameAlgorithm, targets: number, quantity = s.k, seed = 2026, minTrain = 50): BenchResult => {
+  const limit = Math.max(0, Math.min(targets, history.length - minTrain));
+  const hits: number[] = [];
+  let prize = 0;
+  for (let i = 0; i < limit; i++) {
+    const target = history[i];
+    const pick = algo.run(s, history.slice(i + 1), quantity, mulberry32(seed + target.numero));
+    const h = countHits(pick, target.listaDezenas);
+    hits.push(h);
+    if (quantity === s.k) prize += prizeFor(s, target, h);
+  }
+  const n = hits.length, half = Math.floor(n / 2);
+  return {
+    id: algo.id,
+    quantity,
+    targets: n,
+    avgHits: n ? +(hits.reduce((a, b) => a + b, 0) / n).toFixed(4) : 0,
+    expected: +expectedHits(s, quantity).toFixed(4),
+    z: zScore(s, hits, quantity),
+    zNew: zScore(s, hits.slice(0, half), quantity),
+    zOld: zScore(s, hits.slice(half), quantity),
+    pPrize: n ? +(hits.filter((h) => h >= s.minPrizeHits).length / n).toFixed(5) : 0,
+    best: n ? Math.max(...hits) : 0,
+    returnPerReal: quantity === s.k && n ? +(prize / (n * ticketCost(s, quantity))).toFixed(4) : 0,
+  };
+};
+
+/** Critério de promoção do AGENTS.md: z ≥ 2 no total e z ≥ 1 em cada metade. */
+export const passesGoldenBar = (r: Pick<BenchResult, 'z' | 'zOld' | 'zNew'>): boolean => r.z >= 2 && r.zOld >= 1 && r.zNew >= 1;
+
+export const toMarkdown = (s: GameSpec, date: string, lastContest: number, rows: BenchResult[], forensics: { id: string; obs: number; p: number }[]): string => [
+  `# Benchmark ${s.label} — ${date}`,
+  '',
+  `Base: concurso ${lastContest}. Walk-forward sem lookahead; z contra a hipergeométrica (média ${expectedHits(s, s.k)} acertos por aposta de ${s.k}).`,
+  '',
+  `| Gerador | Dezenas | Alvos | Média | z | z antiga | z recente | ≥${s.minPrizeHits} acertos | Retorno/R$ | Passa? |`,
+  '|---|---|---|---|---|---|---|---|---|---|',
+  ...rows.map((r) => `| ${r.id} | ${r.quantity} | ${r.targets} | ${r.avgHits} | ${r.z} | ${r.zOld} | ${r.zNew} | ${(r.pPrize * 100).toFixed(2)}% | ${r.returnPerReal || '—'} | ${passesGoldenBar(r) ? 'sim' : 'não'} |`),
+  '',
+  '## Perícia do sorteio (p-valor Monte Carlo contra o mundo uniforme)',
+  '',
+  '| Estatística | Observado | p |',
+  '|---|---|---|',
+  ...forensics.map((f) => `| ${f.id.replace(/\|/g, '\\|')} | ${f.obs.toFixed(3)} | ${Number.isFinite(f.p) ? f.p.toFixed(3) : '—'} |`),
+  '',
+].join('\n');

@@ -1,8 +1,10 @@
-export const LOTTERIES = [
-  { id: 'lotofacil', label: 'Lotofácil' },
-  { id: 'megasena', label: 'Mega-Sena' },
-] as const;
-export type LotteryId = (typeof LOTTERIES)[number]['id'];
+import { GAMES } from './games/catalog';
+
+export const LOTTERIES = [{ id: 'lotofacil', label: 'Lotofácil' }, ...GAMES.map((g) => ({ id: g.id, label: g.label }))];
+export type LotteryId = string;
 
 /** O hash da URL guarda a loteria, para o link compartilhado abrir na certa. */
-export const lotteryFromHash = (hash: string): LotteryId => (hash.replace('#', '') === 'megasena' ? 'megasena' : 'lotofacil');
+export const lotteryFromHash = (hash: string): LotteryId => {
+  const id = hash.replace('#', '');
+  return LOTTERIES.some((l) => l.id === id) ? id : 'lotofacil';
+};

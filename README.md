@@ -85,7 +85,8 @@ Aba **Monte Carlo** (`src/utils/mc/`):
 
 ## Mega-Sena (6 de 60)
 
-`src/mega/` espelha a Lotofácil para a Mega-Sena: regras e preços (R$ 6 a simples, 6 a 20 dezenas, custo C(m,6)·R$ 6),
+`src/games/` é o motor genérico das loterias *k de n* (regras, geradores, benchmark e UI lidos de um `GameSpec` em
+`src/games/catalog.ts`). A Mega-Sena é o primeiro jogo nele: regras e preços (R$ 6 a simples, 6 a 20 dezenas, custo C(m,6)·R$ 6),
 probabilidade exata de sena/quina/quadra, 6 geradores (VPE, quentes, atrasadas, padrões reais, menos disputado e
 surpresinha) e um benchmark walk-forward sem lookahead com o mesmo critério de promoção da Lotofácil (z ≥ 2 e z ≥ 1 nas
 duas metades). O app lê só o histórico versionado: a API da Caixa não libera CORS no navegador.
