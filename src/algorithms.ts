@@ -13,11 +13,12 @@ import { generateQLearningGame } from './utils/qLearningStrategy';
 import { generateBiLstmGame } from './utils/biLstmStrategy';
 import { generateOptimizedGame } from './utils/optimizedGenerator';
 import { estimateBias, topByBias } from './utils/bias/biasModel';
+import { antiSharePick, fitPopularity } from './utils/popularity';
 
 // Registro único dos geradores (DRY): a UI itera sobre esta lista em vez de
 // repetir um bloco de JSX por algoritmo.
 export type AlgorithmId =
-  | 'vpe' | 'smart' | 'optimized' | 'consensus' | 'max15' | 'knn' | 'genetic' | 'markov' | 'tensorflow'
+  | 'vpe' | 'vpeR' | 'smart' | 'optimized' | 'consensus' | 'max15' | 'knn' | 'genetic' | 'markov' | 'tensorflow'
   | 'regression' | 'neuralNet' | 'randomForest' | 'pattern' | 'bayesian' | 'gradientBoosting'
   | 'xgboost' | 'qlearning' | 'bilstm';
 
@@ -30,12 +31,17 @@ export interface Algorithm {
 }
 
 // VPE usa o histórico COMPLETO (viés é sutil: precisa de milhares de concursos), carregado sob demanda.
+const loadAll = () => import('./data/lotofacil-history.json').then((m) => m.default as unknown as LotofacilResult[]);
 let vpeModel: Promise<ReturnType<typeof estimateBias>> | null = null;
-const loadVpe = () => (vpeModel ??= import('./data/lotofacil-history.json').then((m) =>
-  estimateBias([...(m.default as unknown as LotofacilResult[])].sort((a, b) => a.numero - b.numero).map((g) => g.listaDezenas))));
+const loadVpe = () => (vpeModel ??= loadAll().then((all) =>
+  estimateBias([...all].sort((a, b) => a.numero - b.numero).map((g) => g.listaDezenas))));
+// VPE-R: mesmo núcleo do VPE; a fronteira troca por dezenas que menos dividem o prêmio 14/15.
+let popModel: Promise<number[]> | null = null;
+const loadPop = () => (popModel ??= loadAll().then(fitPopularity));
 
 export const ALGORITHMS: Algorithm[] = [
   { id: 'vpe', label: 'VPE (viés persistente)', hint: 'Bayes empírico, único com evidência', group: 'Estatístico', run: async (_h, q) => topByBias(await loadVpe(), q) },
+  { id: 'vpeR', label: 'VPE-R (anti-rateio)', hint: 'VPE que divide menos o prêmio 14/15', group: 'Estatístico', run: async (_h, q) => antiSharePick((await loadVpe()).probs, await loadPop(), q) },
   { id: 'smart', label: 'Smart', hint: 'Gaussiana e pesos', group: 'Estatístico', run: (h, q) => generateSmartGame(h, undefined, q) },
   { id: 'optimized', label: 'Padrões reais', hint: 'Filtra pelos limites empíricos', group: 'Estatístico', run: (h, q) => generateOptimizedGame(h, q) },
   { id: 'consensus', label: 'Consenso', hint: 'União ponderada dos melhores', group: 'Estatístico', run: (h, q) => generateConsensusGame(h, q) },

@@ -4,6 +4,7 @@ import { estimateBias, topByBias } from '../bias/biasModel';
 import { eraPredictive, eraTop15, type EraState } from '../bias/eraBocpd';
 import { fitPlackettLuce, plTop15 } from '../bias/plackettLuce';
 import { sampleK } from '../mc/rng';
+import { antiSharePick, fitPopularity } from '../popularity';
 import { generateMax15Game } from '../statistics';
 import type { Contender } from './benchmark';
 
@@ -98,13 +99,18 @@ export const eraPicker = () => {
   };
 };
 
+/** VPE-R (rodada 5): núcleo do VPE + fronteira com as dezenas que menos dividem o prêmio. */
+export const vpeAntiSharePick = (train: LotofacilResult[]): number[] =>
+  antiSharePick(estimateBias(oldestFirst(train), 1, false).probs, fitPopularity(train));
+
 export const randomPick = (): number[] => sampleK(Array.from({ length: 25 }, (_, i) => i + 1), 15, Math.random);
 
 /** Geradores do app (rodada curta: últimos `targets` concursos). */
 export const appContenders = (targets: number): Contender[] => [
   { id: 'random (base)', window: APP_WINDOW, targets, run: randomPick },
   { id: 'vpe (histórico todo)', window: Infinity, targets, run: (t) => vpePick(t) },
-  ...ALGORITHMS.filter((a) => a.id !== 'vpe').map((a) => ({
+  // vpe e vpeR leem o JSON completo (lookahead): entram recalculados só com o passado.
+  ...ALGORITHMS.filter((a) => a.id !== 'vpe' && a.id !== 'vpeR').map((a) => ({
     id: a.id,
     window: APP_WINDOW,
     targets: Math.min(targets, SLOW[a.id] ?? targets),
@@ -136,6 +142,7 @@ export const candidateContenders = (targets: number, freshTargets = 0): Contende
   { id: 'consenso vpe + plackett-luce (Borda)', window: Infinity, targets, run: bordaPicker() },
   // Rodada 5 (pré-registrado, uma variante: H=1/2000, κ=50):
   { id: ERA_ID, window: Infinity, targets, run: eraPicker() },
+  { id: 'vpe-r (anti-rateio)', window: Infinity, targets, run: vpeAntiSharePick },
   ...(freshTargets > 0
     ? [
         { id: FRESH_REF, window: Infinity, targets: freshTargets, run: (t: LotofacilResult[]) => vpePick(t) },
