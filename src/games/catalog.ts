@@ -52,7 +52,21 @@ export const LOTOMANIA: GameSpec = {
   load: () => import('../data/lotomania-history.json').then(json),
 };
 
+// 6 de 50 + 2 trevos de 6, sorteados à parte. Aposta: 6 a 12 dezenas e 2 a 6 trevos,
+// custo C(m,6)·C(t,2)·R$ 6. As 10 faixas combinam acertos de dezenas e de trevos.
+const plus = (hits: number, bonus: number[], trevos: string) => ({ hits, bonus, name: `${hits} + ${trevos}` });
+export const MAIS_MILIONARIA: GameSpec = {
+  id: 'maismilionaria', label: '+Milionária', n: 50, k: 6, price: 6, minMarks: 6, maxMarks: 12,
+  bonus: { label: 'trevos', n: 6, k: 2, minMarks: 2, maxMarks: 6 },
+  tiers: [
+    plus(6, [2], '2 trevos'), plus(6, [0, 1], '1 ou 0 trevo'), plus(5, [2], '2 trevos'), plus(5, [0, 1], '1 ou 0 trevo'),
+    plus(4, [2], '2 trevos'), plus(4, [0, 1], '1 ou 0 trevo'), plus(3, [2], '2 trevos'), plus(3, [1], '1 trevo'),
+    plus(2, [2], '2 trevos'), plus(2, [1], '1 trevo'),
+  ],
+  load: () => import('../data/maismilionaria-history.json').then(json),
+};
+
 /** Loterias do motor genérico, na ordem do seletor. */
-export const GAMES: GameSpec[] = [MEGA, QUINA, DUPLA, DIA_DE_SORTE, TIMEMANIA, LOTOMANIA];
+export const GAMES: GameSpec[] = [MEGA, QUINA, DUPLA, DIA_DE_SORTE, TIMEMANIA, LOTOMANIA, MAIS_MILIONARIA];
 
 export const findGame = (id: string): GameSpec | undefined => GAMES.find((g) => g.id === id);

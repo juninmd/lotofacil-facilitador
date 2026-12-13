@@ -10,10 +10,18 @@ export type GameResult = LotofacilResult & {
   segundoSorteio?: number[];
   mesSorte?: string;
   timeCoracao?: string;
+  /** +Milionária: os 2 trevos (1..6) sorteados à parte. */
+  trevos?: number[];
 };
 
-/** Faixa paga por `hits` acertos; a ordem no array é a ordem das faixas da Caixa. */
-export interface Tier { hits: number; name: string }
+/**
+ * Faixa paga por `hits` acertos; a ordem no array é a ordem das faixas da Caixa.
+ * `bonus`: acertos de trevo aceitos pela faixa (só em jogos com `bonus`).
+ */
+export interface Tier { hits: number; name: string; bonus?: number[] }
+
+/** Segundo volante sorteado junto (trevos da +Milionária): k de n, aposta de minMarks a maxMarks. */
+export interface Bonus { label: string; n: number; k: number; minMarks: number; maxMarks: number }
 
 /** Escolha à parte do volante (mês da sorte, time do coração), com prêmio fixo próprio. */
 export interface Extra { label: string; field: 'mesSorte' | 'timeCoracao'; count: number; options?: string[] }
@@ -30,6 +38,7 @@ export interface GameSpec extends Format {
   draws?: number;
   tiers: Tier[];
   extra?: Extra;
+  bonus?: Bonus;
   /** Histórico versionado, em chunk sob demanda (ordem da fonte). */
   load: () => Promise<GameResult[]>;
 }
@@ -44,9 +53,9 @@ export const drawCount = (s: GameSpec): number => s.draws ?? 1;
 export const drawsOf = (g: GameResult): number[][] =>
   g.segundoSorteio?.length ? [g.listaDezenas, g.segundoSorteio] : [g.listaDezenas];
 
-/** Faixa de rateio da Caixa que paga `hits` acertos no sorteio `draw` (0 = não paga). */
-export const faixaOf = (s: GameSpec, hits: number, draw = 0): number => {
-  const i = s.tiers.findIndex((t) => t.hits === hits);
+/** Faixa de rateio da Caixa que paga `hits` acertos (e `bonusHits` trevos) no sorteio `draw` (0 = não paga). */
+export const faixaOf = (s: GameSpec, hits: number, draw = 0, bonusHits = 0): number => {
+  const i = s.tiers.findIndex((t) => t.hits === hits && (!t.bonus || t.bonus.includes(bonusHits)));
   return i < 0 ? 0 : draw * s.tiers.length + i + 1;
 };
 

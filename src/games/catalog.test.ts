@@ -35,13 +35,13 @@ describe('chances oficiais', () => {
 
   it('Dupla Sena: 1 em 15.890.700 por sorteio; com 2 sorteios, ao menos um = 1 − (1 − p)²', () => {
     const p = 1 / 15_890_700;
-    expect(oddsFor(DUPLA, 6).pTop).toBeCloseTo(1 - (1 - p) ** 2, 18);
+    expect(oddsFor(DUPLA, 6).pTop).toBeCloseTo(2 * p - p * p, 20);
     expect([faixaOf(DUPLA, 6, 0), faixaOf(DUPLA, 3, 0), faixaOf(DUPLA, 6, 1), faixaOf(DUPLA, 3, 1)]).toEqual([1, 4, 5, 8]);
   });
 
   it('todo spec é coerente: faixas distintas e aposta mínima ≥ sorteadas', () => {
     for (const s of GAMES) {
-      expect(new Set(s.tiers.map((t) => t.hits)).size).toBe(s.tiers.length);
+      expect(new Set(s.tiers.map((t) => `${t.hits}+${t.bonus ?? ''}`)).size).toBe(s.tiers.length);
       expect(s.minMarks).toBeGreaterThanOrEqual(s.k);
       expect(oddsFor(s, s.minMarks).pGanharAlgo).toBeGreaterThan(0);
     }

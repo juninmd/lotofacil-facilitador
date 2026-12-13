@@ -18,6 +18,7 @@ const GameOdds: React.FC<{ spec: GameSpec }> = ({ spec }) => (
     <ul className="mt-3 grid gap-1 text-xs text-white/60">
       <li>Faixas: {spec.tiers.map((t) => `${t.name} (${t.hits} acertos)`).join(', ')}.</li>
       {drawCount(spec) > 1 && <li>São {drawCount(spec)} sorteios por concurso e a aposta vale nos dois: as chances acima são de acertar em ao menos um.</li>}
+      {spec.bonus && <li>Tabela com {spec.bonus.minMarks} {spec.bonus.label}; marcar mais {spec.bonus.label} aumenta o custo e a chance das faixas que pedem {spec.bonus.label}.</li>}
       {spec.extra && <li>{spec.extra.label}: prêmio à parte, 1 em {spec.extra.count}.</li>}
     </ul>
     <div className="mt-4"><Callout tone="warn">{sizesOf(spec).length > 1 ? `O custo cresce como C(m,${baseOf(spec)}) e a chance do prêmio principal cresce na mesma proporção: marcar mais dezenas não melhora o preço por chance. ` : `Aposta única de ${spec.minMarks} dezenas. `}Jogue como entretenimento, nunca como investimento.</Callout></div>

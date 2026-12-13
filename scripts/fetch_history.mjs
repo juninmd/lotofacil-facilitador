@@ -1,7 +1,7 @@
 // Baixa TODO o histórico de uma loteria e salva em src/data/<loteria>-history.json
 // (versionado), para o app/bench não precisarem consultar a API o tempo todo.
 //
-// Uso:  node scripts/fetch_history.mjs [lotofacil|megasena|quina|duplasena|diadesorte|timemania|lotomania]
+// Uso:  node scripts/fetch_history.mjs [lotofacil|megasena|quina|duplasena|diadesorte|timemania|lotomania|maismilionaria]
 //       (padrão: lotofacil)
 //
 // Fontes (em ordem): API comunitária (bulk, 1 requisição) -> Caixa (por concurso).
@@ -11,7 +11,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 // k = dezenas sorteadas por concurso (Dupla Sena: 6 + 6); descarta registros incompletos da fonte.
-const GAMES = { lotofacil: 15, megasena: 6, quina: 5, duplasena: 12, diadesorte: 7, timemania: 7, lotomania: 20 };
+const GAMES = { lotofacil: 15, megasena: 6, quina: 5, duplasena: 12, diadesorte: 7, timemania: 7, lotomania: 20, maismilionaria: 6 };
 const GAME = process.argv[2] ?? 'lotofacil';
 if (!(GAME in GAMES)) {
   console.error(`Loteria desconhecida: ${GAME}. Use: ${Object.keys(GAMES).join(' | ')}`);
@@ -42,8 +42,9 @@ const splitDraws = (d) => {
   return { listaDezenas: asc(all.slice(0, 6)), segundoSorteio: asc(second) };
 };
 
-// Mês da sorte / time do coração: só gravados nos jogos que têm (o JSON dos outros não muda).
+// Mês da sorte / time do coração / trevos: só gravados nos jogos que têm (o JSON dos outros não muda).
 const extras = (d) => {
+  if (GAME === 'maismilionaria') return { trevos: asc((d.trevos ?? d.trevosSorteados ?? []).map(Number)) };
   const value = (d.mesSorte ?? d.timeCoracao ?? d.nomeTimeCoracaoMesSorte ?? '').trim();
   if (!value) return {};
   if (GAME === 'diadesorte') return { mesSorte: value };
@@ -52,13 +53,16 @@ const extras = (d) => {
 };
 
 const drawnCount = (g) => g.listaDezenas.length + (g.segundoSorteio?.length ?? 0);
+// +Milionária sem os 2 trevos é registro incompleto.
+const complete = (g) => drawnCount(g) === DRAWN && (GAME !== 'maismilionaria' || g.trevos?.length === 2);
 
 // Normaliza um registro (de qualquer fonte) para o formato do app.
 const normalize = (d) => ({
   numero: Number(d.concurso ?? d.numero),
   ...splitDraws(d),
   ...extras(d),
-  ordemSorteio: (d.dezenasOrdemSorteio ?? d.ordemSorteio ?? []).map(toNumber),
+  // Na +Milionária a ordem traz os 2 trevos no fim: fica só a das dezenas.
+  ordemSorteio: (d.dezenasOrdemSorteio ?? d.ordemSorteio ?? []).map(toNumber).slice(0, GAME === 'maismilionaria' ? 6 : undefined),
   dataApuracao: d.data ?? d.dataApuracao ?? '',
   listaRateioPremio: (d.premiacoes ?? d.listaRateioPremio ?? []).map((p) => ({
     faixa: p.faixa,
@@ -74,7 +78,7 @@ const fromBulk = async () => {
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const arr = await r.json();
   if (!Array.isArray(arr) || arr.length === 0) throw new Error('resposta vazia');
-  const games = arr.map(normalize).filter((g) => g.numero && drawnCount(g) === DRAWN);
+  const games = arr.map(normalize).filter((g) => g.numero && complete(g));
   return fillGaps(games);
 };
 
@@ -89,7 +93,7 @@ const fillGaps = async (games) => {
       const r = await fetch(`${BULK}/${n}`, { headers: HEADERS });
       if (!r.ok) continue;
       const g = normalize(await r.json());
-      if (g.numero && !have.has(g.numero) && drawnCount(g) === DRAWN) { games.push(g); have.add(g.numero); }
+      if (g.numero && !have.has(g.numero) && complete(g)) { games.push(g); have.add(g.numero); }
     } catch { /* buraco continua; o app tolera concursos faltando */ }
     await sleep(100);
   }

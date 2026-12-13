@@ -1,7 +1,7 @@
 import { mulberry32 } from '../utils/mc/rng';
 import { expectedHits, hitVariance, ticketCost } from './rules';
 import { baseOf, drawsOf, faixaOf, type GameResult, type GameSpec } from './spec';
-import type { GameAlgorithm } from './generators';
+import { sample, type GameAlgorithm } from './generators';
 
 // Backtest walk-forward SEM lookahead, no mesmo espírito do semanal da
 // Lotofácil: cada alvo só vê concursos anteriores, RNG semeado por concurso.
@@ -23,13 +23,15 @@ export interface BenchResult {
 
 const countHits = (pick: number[], draw: number[]): number => pick.filter((n) => draw.includes(n)).length;
 
-/** Prêmio real pago a uma aposta simples com `hits` acertos no sorteio `draw`. */
-export const prizeFor = (s: GameSpec, g: GameResult, hits: number, draw = 0): number => {
-  const faixa = faixaOf(s, hits, draw);
+/** Prêmio real pago a uma aposta simples com `hits` acertos (e `bonusHits` trevos) no sorteio `draw`. */
+export const prizeFor = (s: GameSpec, g: GameResult, hits: number, draw = 0, bonusHits = 0): number => {
+  const faixa = faixaOf(s, hits, draw, bonusHits);
   return faixa ? g.listaRateioPremio?.find((p) => p.faixa === faixa)?.valorPremio ?? 0 : 0;
 };
 
-const pays = (s: GameSpec, hits: number): boolean => s.tiers.some((t) => t.hits === hits);
+/** Trevos da aposta no backtest: uniformes (nenhum gerador olha para eles), semeados por concurso. */
+const bonusPick = (s: GameSpec, numero: number, seed: number): number[] =>
+  s.bonus ? sample(Array.from({ length: s.bonus.n }, (_, i) => i + 1), s.bonus.minMarks, mulberry32(seed + numero + 7919)) : [];
 
 export const zScore = (s: GameSpec, hits: number[], quantity: number): number => {
   if (!hits.length) return 0;
@@ -41,14 +43,16 @@ export const zScore = (s: GameSpec, hits: number[], quantity: number): number =>
 export const evaluate = (s: GameSpec, history: GameResult[], algo: GameAlgorithm, targets: number, quantity = s.minMarks, seed = 2026, minTrain = 50): BenchResult => {
   const limit = Math.max(0, Math.min(targets, history.length - minTrain));
   const hits: number[] = [];
-  let prize = 0;
+  let prize = 0, paid = 0;
   for (let i = 0; i < limit; i++) {
     const target = history[i];
     const pick = algo.run(s, history.slice(i + 1), quantity, mulberry32(seed + target.numero));
+    const bh = countHits(bonusPick(s, target.numero, seed), target.trevos ?? []);
     drawsOf(target).forEach((draw, d) => {
       const h = countHits(pick, draw);
       hits.push(h);
-      if (quantity === baseOf(s)) prize += prizeFor(s, target, h, d);
+      if (faixaOf(s, h, d, bh)) paid++;
+      if (quantity === baseOf(s)) prize += prizeFor(s, target, h, d, bh);
     });
   }
   const n = hits.length, half = Math.floor(n / 2);
@@ -61,7 +65,7 @@ export const evaluate = (s: GameSpec, history: GameResult[], algo: GameAlgorithm
     z: zScore(s, hits, quantity),
     zNew: zScore(s, hits.slice(0, half), quantity),
     zOld: zScore(s, hits.slice(half), quantity),
-    pPrize: n ? +(hits.filter((h) => pays(s, h)).length / n).toFixed(5) : 0,
+    pPrize: n ? +(paid / n).toFixed(5) : 0,
     best: n ? Math.max(...hits) : 0,
     returnPerReal: quantity === baseOf(s) && limit ? +(prize / (limit * ticketCost(s, quantity))).toFixed(4) : 0,
   };
