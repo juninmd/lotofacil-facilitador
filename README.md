@@ -132,6 +132,11 @@ correlação 0,48 entre metades do histórico). Tudo o mais é compatível com s
 combinada com o otimizador Monte Carlo, 10 jogos chegam a 78% de P(≥1 prêmio) em concursos reais fora da amostra.
 Relatório completo, teste de poder e limites: [`docs/FORENSE.md`](docs/FORENSE.md).
 
+**VPE-R (anti-rateio):** mesmo núcleo do VPE, mas as 5 dezenas da fronteira do ranking são as que os apostadores
+menos escolhem (popularidade inferida do nº de ganhadores de 14 vs 11 em cada concurso, `src/utils/popularity.ts`).
+Não perde acertos e, fora da amostra, reduz em ~8,6% quem divide as faixas 14 e 15. Pesquisa de todas as estratégias
+conhecidas e o algoritmo ERA (mudança de era): [`docs/PESQUISA-ALGORITMOS.md`](docs/PESQUISA-ALGORITMOS.md).
+
 ## Laboratório de fórmulas
 
 `src/utils/formulas/` testa **63 fórmulas** de escolha de dezenas (frequência, decaimento, atraso, Markov,

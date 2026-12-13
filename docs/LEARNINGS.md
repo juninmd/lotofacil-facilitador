@@ -227,3 +227,40 @@ Hiperparâmetros fixos: H = 1/2000 (era média ≈ 2.000 concursos), κ = 50 (pr
 **Critério de promoção (fixado antes):** pareado contra o VPE no backtest longo (≥ 2001) com z ≥ 2 e nenhuma metade
 negativa; **e** no período independente 1001–2000 não pode perder do VPE (Δ ≥ 0); **e** na amostra nova (> 3738)
 não pode perder do VPE.
+
+**Segunda ideia, pré-registrada antes de medir: anti-rateio** (`src/utils/popularity.ts`). Ganhar mais por acerto em
+vez de acertar mais. As faixas 14 e 15 são de rateio; para cada concurso, log(ganhadores14 / ganhadores11) mede
+quanta gente apostou perto da combinação sorteada (a faixa 11 normaliza o volume). Regressão ridge (λ = 5) nas 25
+dezenas dá a popularidade β_n de cada dezena entre os apostadores. **VPE-R:** fica com as 10 dezenas de maior p̂ do
+VPE e completa com as 5 menos populares entre os postos 11–20 (fronteira onde a diferença de p̂ é ruído).
+Critério: (a) acertos pareados contra o VPE sem perda significativa (z > −2); (b) a popularidade prevista só com o
+passado tem de prever o nº real de ganhadores do concurso seguinte (walk-forward, z ≥ 2); (c) Σβ do VPE-R menor que
+o do VPE. Exploração prévia (splits 1–1500→1501–2000 e 2001–3300→3301–3851) já mostrou r ≈ 0,18 fora da amostra.
+
+**Resultados** ([relatório](benchmarks/era-2026-12-13.md))
+
+| Ideia | Período | Acertos/jogo | z vs acaso | Δ vs VPE | z pareado | z antigo | z recente | Decisão |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| ERA | ≥ 2001 (1851) | 9,084 | 2,96 | +0,017 | 0,96 | 1,75 | −0,28 | não promovido |
+| ERA | 1001–2000 | 8,970 | −0,77 | −0,010 | −0,39 | −0,32 | −0,23 | perde do VPE |
+| ERA | > 3738 (113) | 9,071 | 0,61 | +0,142 | 1,88 | 0,90 | 1,66 | acumulando |
+| VPE-R | ≥ 2001 (1851) | 9,079 | — | +0,012 | 0,43 | 0,62 | 0,00 | **promovido ao app (opção, VPE segue padrão)** |
+
+- **ERA não passa** (z pareado 0,96 e metade recente negativa; perde do VPE no período independente). Mesmo padrão do
+  PL: ganha na metade antiga e na amostra nova, empata na recente.
+- **Não há quebra de era visível na frequência.** A posterior põe o início da era atual no concurso 1 com H = 1/2000 e
+  também com H = 1/500 (diagnóstico, não ajuste); só com H = 1/200 corta para o recente (≈ ruído). Isso responde o
+  passo 2 da rodada 4: o VPE perder em 1001–2000 é mais provavelmente ruído do período do que troca física de
+  equipamento. Não procure mais "eras" na frequência sem uma data externa (registro público de troca de globo).
+- **VPE-R passa os três critérios:** não perde acerto (z = 0,43); a popularidade ajustada só com o passado prevê o nº
+  real de ganhadores de 14 do concurso seguinte com r = 0,197 (**z = 8,49**, inclinação 0,90, bem calibrada); e o
+  jogo divide o prêmio 14/15 com **8,6% menos** gente que o do VPE. Faixas 14 e 15 ≈ R$ 0,43 por jogo de R$ 3,50
+  (média desde o 3000), então ≈ +R$ 0,04 por jogo. Pequeno, mas é o único ganho com z alto fora da amostra.
+- **Lição:** o sinal mais forte do histórico não está nas bolas, está nos **apostadores** (z = 8,5 contra ~2,4 do VPE).
+  Dezenas menos populares: 6 e 16, depois 20–22; mais populares: 2, 5, 13.
+
+**Próximos passos (rodada 6)**
+1. Seguir somando a amostra nova para ERA, PL e VPE (decidir com ≥ 300 alvos).
+2. Popularidade além da dezena: sequências, linhas/colunas cheias, repetidas do concurso anterior (apostadores
+   perseguem o último resultado?). Mesmo protocolo: ajuste só com o passado, prever ganhadores do concurso seguinte.
+3. Anti-rateio nas outras loterias (Mega-Sena, Quina: a sena/quina é quase todo o valor esperado e é de rateio).
