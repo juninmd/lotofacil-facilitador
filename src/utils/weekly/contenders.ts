@@ -54,6 +54,30 @@ export const plackettLucePicker = () => {
   };
 };
 
+/**
+ * Consenso VPE + Plackett–Luce (rodada 4): os dois estimam o mesmo peso físico
+ * com ruídos diferentes (QUAIS saíram vs EM QUE ORDEM). Soma dos postos (Borda)
+ * não tem hiperparâmetro; empate → maior peso PL, depois menor dezena.
+ */
+export const bordaPicker = () => {
+  let wt: number[] | undefined;
+  return (train: LotofacilResult[]): number[] => {
+    const p = estimateBias(oldestFirst(train), 1, false).probs;
+    wt = fitPlackettLuce(train.map((g) => g.ordemSorteio ?? []), wt);
+    const rank = (v: number[]) => {
+      const r = new Array(25).fill(0);
+      Array.from({ length: 25 }, (_, i) => i).sort((a, b) => v[b] - v[a] || a - b).forEach((n, k) => (r[n] = k));
+      return r;
+    };
+    const w = wt;
+    const [rv, rp] = [rank(p), rank(w)];
+    return Array.from({ length: 25 }, (_, i) => i + 1)
+      .sort((a, b) => rv[a - 1] + rp[a - 1] - (rv[b - 1] + rp[b - 1]) || w[b - 1] - w[a - 1] || a - b)
+      .slice(0, 15)
+      .sort((a, b) => a - b);
+  };
+};
+
 export const randomPick = (): number[] => sampleK(Array.from({ length: 25 }, (_, i) => i + 1), 15, Math.random);
 
 /** Geradores do app (rodada curta: últimos `targets` concursos). */
@@ -73,9 +97,13 @@ export const appContenders = (targets: number): Contender[] => [
  * `freshTargets` = concursos que saíram DEPOIS da escolha do VPE (rodada 1, base até 3738):
  * é a única amostra realmente fora da amostra para o VPE.
  */
+/** Referências do teste pareado (backtest longo e amostra nova). */
+export const LONG_REF = 'vpe';
+export const FRESH_REF = 'vpe (só concursos novos, > 3738)';
+
 export const candidateContenders = (targets: number, freshTargets = 0): Contender[] => [
   { id: 'random (base)', window: APP_WINDOW, targets, run: randomPick },
-  { id: 'vpe', window: Infinity, targets, run: (t) => vpePick(t) },
+  { id: LONG_REF, window: Infinity, targets, run: (t) => vpePick(t) },
   { id: 'vpe decay 0.9995', window: Infinity, targets, run: (t) => vpePick(t, 0.9995) },
   { id: 'vpe janela 500', window: 500, targets, run: (t) => vpePick(t) },
   // Rodada 2 (pré-registrados, uma variante cada):
@@ -83,10 +111,13 @@ export const candidateContenders = (targets: number, freshTargets = 0): Contende
   { id: 'vpe estável (mín. das metades)', window: Infinity, targets, run: stablePick },
   // Rodada 3 (pré-registrados, uma variante cada):
   { id: 'vpe plackett-luce (ordem do sorteio)', window: Infinity, targets, run: plackettLucePicker() },
+  // Rodada 4 (pré-registrado, uma variante):
+  { id: 'consenso vpe + plackett-luce (Borda)', window: Infinity, targets, run: bordaPicker() },
   ...(freshTargets > 0
     ? [
-        { id: 'vpe (só concursos novos, > 3738)', window: Infinity, targets: freshTargets, run: (t: LotofacilResult[]) => vpePick(t) },
+        { id: FRESH_REF, window: Infinity, targets: freshTargets, run: (t: LotofacilResult[]) => vpePick(t) },
         { id: 'random (só concursos novos)', window: APP_WINDOW, targets: freshTargets, run: randomPick },
+        { id: 'plackett-luce (só concursos novos)', window: Infinity, targets: freshTargets, run: plackettLucePicker() },
       ]
     : []),
 ];

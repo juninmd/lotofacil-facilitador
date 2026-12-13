@@ -5,7 +5,8 @@ import { evaluate, runBenchmark, withSeed, type Contender } from './benchmark';
 import { verdict, toMarkdown } from './report';
 import { trainingWindow, frequencyFallback } from '../mlWindow';
 import { generateRandomForestGame } from '../randomForestStrategy';
-import { stablePick, candidateContenders, plackettLucePicker } from './contenders';
+import { stablePick, candidateContenders, plackettLucePicker, bordaPicker, LONG_REF } from './contenders';
+import { pairedVsRefs, pairedVerdict } from './paired';
 
 const game = (numero: number, dezenas: number[]): LotofacilResult => ({
   numero,
@@ -93,7 +94,7 @@ describe('vpe estável', () => {
   it('amostra nova (pós-escolha do VPE) só entra quando existe e usa só os alvos novos', () => {
     expect(candidateContenders(10).some((c) => c.id.includes('novos'))).toBe(false);
     const fresh = candidateContenders(10, 4).filter((c) => c.id.includes('novos'));
-    expect(fresh).toHaveLength(2);
+    expect(fresh).toHaveLength(3);
     for (const c of fresh) expect(c.targets).toBe(4);
   });
   it('plackett-luce usa a ordem do sorteio e cai para jogo válido sem ela', () => {
@@ -107,6 +108,45 @@ describe('vpe estável', () => {
     }));
     const pick = run(ord);
     expect(pick).toHaveLength(15);
+    for (let n = 16; n <= 25; n++) expect(pick).toContain(n);
+  });
+});
+
+describe('pareado contra o VPE', () => {
+  const row = (id: string, hits: number[]) => ({ id, targets: hits.length, avgHits: 0, z: 0, p11: 0, p13: 0, best: 0, returnPerReal: 0, ms: 0, zOld: 0, zNew: 0, hits });
+  it('mede a diferença nos mesmos alvos e ignora quem tem outros alvos', () => {
+    const ref = row(LONG_REF, [9, 9, 9, 9, 9, 9]);
+    const better = row('melhor', [10, 9, 10, 10, 9, 10]);
+    const fresh = row('outros alvos', [12, 12]);
+    const out = pairedVsRefs([better, ref, fresh], [LONG_REF]);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ id: 'melhor', ref: LONG_REF, diff: 0.6667 });
+    expect(out[0].z).toBeGreaterThan(2);
+  });
+  it('sem referência ou sem acertos não pareia', () => {
+    expect(pairedVsRefs([row('a', [9, 9])], [LONG_REF])).toEqual([]);
+    expect(pairedVsRefs([{ ...row(LONG_REF, [9]), hits: undefined }, row('a', [9])], [LONG_REF])).toEqual([]);
+  });
+  it('só supera com z ≥ 2 e nenhuma metade negativa', () => {
+    const p = { id: 'x', ref: 'vpe', targets: 1800, diff: 0.03, z: 2.1, zOld: 2, zNew: 0.1 };
+    expect(pairedVerdict(p)).toContain('supera');
+    expect(pairedVerdict({ ...p, zNew: -0.1 })).toContain('sem prova');
+    expect(pairedVerdict({ ...p, z: -1 })).toContain('não supera');
+    expect(pairedVerdict({ ...p, targets: 50 })).toBe('pouco poder');
+  });
+});
+
+describe('consenso vpe + plackett-luce', () => {
+  it('devolve 15 dezenas válidas e concorda com os dois quando eles concordam', () => {
+    // 16..25 sempre saem e sempre primeiro: VPE e PL preferem os dois 16..25
+    const ord = Array.from({ length: 60 }, (_, i) => {
+      const rest = [0, 1, 2, 3, 4].map((k) => ((i * 5 + k) % 15) + 1);
+      const order = [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, ...rest];
+      return { ...game(60 - i, [...order].sort((a, b) => a - b)), ordemSorteio: order };
+    });
+    const pick = bordaPicker()(ord);
+    expect(pick).toHaveLength(15);
+    expect(new Set(pick).size).toBe(15);
     for (let n = 16; n <= 25; n++) expect(pick).toContain(n);
   });
 });

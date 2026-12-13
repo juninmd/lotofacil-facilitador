@@ -1,4 +1,5 @@
 import type { ContenderResult } from './benchmark';
+import { pairedVerdict, type PairedRow } from './paired';
 
 // Relatório em Markdown do benchmark semanal (vai para docs/benchmarks/).
 
@@ -21,11 +22,20 @@ export const toMarkdownTable = (rows: ContenderResult[]): string => {
   return [head, sep, ...body].join('\n');
 };
 
+const toPairedTable = (rows: PairedRow[]): string => {
+  const head = '| Candidato | Referência | Alvos | Δ acertos/jogo | z | z antigo | z recente | Veredito |';
+  const sep = '|---|---|---:|---:|---:|---:|---:|---|';
+  const body = rows.map((p) =>
+    `| ${p.id} | ${p.ref} | ${p.targets} | ${fmt(p.diff)} | ${fmt(p.z, 2)} | ${fmt(p.zOld, 2)} | ${fmt(p.zNew, 2)} | ${pairedVerdict(p)} |`);
+  return [head, sep, ...body].join('\n');
+};
+
 export interface WeeklyReport {
   date: string;
   lastContest: number;
   shortRun: ContenderResult[];
   longRun: ContenderResult[];
+  paired?: PairedRow[];
 }
 
 export const toMarkdown = (r: WeeklyReport): string => `# Benchmark semanal: ${r.date}
@@ -41,4 +51,8 @@ ${toMarkdownTable(r.shortRun)}
 ## Rodada longa: candidatos baratos (todos os alvos desde o concurso 2001)
 
 ${toMarkdownTable(r.longRun)}
-`;
+${r.paired?.length ? `
+## Pareado contra o VPE (mesmos alvos): só troca o padrão com z ≥ 2 e nenhuma metade negativa
+
+${toPairedTable(r.paired)}
+` : ''}`;
