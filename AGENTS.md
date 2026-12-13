@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Lotofácil Facilitador: a web app (Vite, React, TypeScript, Tailwind) that generates and analyzes number sets for the Lotofácil lottery: generators, statistics, and Monte Carlo simulation. It also covers other "k of n" lotteries (Mega-Sena, Quina, Dupla Sena, Dia de Sorte, Timemania, Lotomania, +Milionária) through the generic engine in `src/games/`.
+Lotofácil Facilitador: a web app (Vite, React, TypeScript, Tailwind) that generates and analyzes number sets for the Lotofácil lottery: generators, statistics, and Monte Carlo simulation. It also covers other "k of n" lotteries (Mega-Sena, Quina, Dupla Sena, Dia de Sorte, Timemania, Lotomania, +Milionária) through the generic engine in `src/games/`, and Super Sete (7 digit columns) in `src/supersete/`.
 
 > **Regra de ouro:** Estatística existe pra dizer o possível, a matemática para fazer o impossível.
 

@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-13",
+  "lastContest": 933,
+  "rows": [
+    {
+      "id": "vpe",
+      "quantity": 7,
+      "targets": 883,
+      "avgHits": 0.6738,
+      "expected": 0.7,
+      "z": -0.98,
+      "zNew": -0.34,
+      "zOld": -1.04,
+      "pPrize": 0.02831,
+      "best": 4,
+      "returnPerReal": 0.0687
+    },
+    {
+      "id": "vpe",
+      "quantity": 14,
+      "targets": 883,
+      "avgHits": 1.3805,
+      "expected": 1.4,
+      "z": -0.55,
+      "zNew": -0.42,
+      "zOld": -0.35,
+      "pPrize": 0.15402,
+      "best": 6,
+      "returnPerReal": 0
+    },
+    {
+      "id": "hot",
+      "quantity": 7,
+      "targets": 883,
+      "avgHits": 0.6693,
+      "expected": 0.7,
+      "z": -1.15,
+      "zNew": 0.2,
+      "zOld": -1.82,
+      "pPrize": 0.02378,
+      "best": 4,
+      "returnPerReal": 0.0815
+    },
+    {
+      "id": "hot",
+      "quantity": 14,
+      "targets": 883,
+      "avgHits": 1.3896,
+      "expected": 1.4,
+      "z": -0.29,
+      "zNew": -0.15,
+      "zOld": -0.26,
+      "pPrize": 0.15062,
+      "best": 5,
+      "returnPerReal": 0
+    },
+    {
+      "id": "late",
+      "quantity": 7,
+      "targets": 883,
+      "avgHits": 0.6784,
+      "expected": 0.7,
+      "z": -0.81,
+      "zNew": -1.66,
+      "zOld": 0.52,
+      "pPrize": 0.01586,
+      "best": 4,
+      "returnPerReal": 0.079
+    },
+    {
+      "id": "late",
+      "quantity": 14,
+      "targets": 883,
+      "avgHits": 1.3669,
+      "expected": 1.4,
+      "z": -0.93,
+      "zNew": -1.5,
+      "zOld": 0.19,
+      "pPrize": 0.13477,
+      "best": 5,
+      "returnPerReal": 0
+    },
+    {
+      "id": "random",
+      "quantity": 7,
+      "targets": 883,
+      "avgHits": 0.6874,
+      "expected": 0.7,
+      "z": -0.47,
+      "zNew": -0.82,
+      "zOld": 0.16,
+      "pPrize": 0.02605,
+      "best": 4,
+      "returnPerReal": 0.0833
+    },
+    {
+      "id": "random",
+      "quantity": 14,
+      "targets": 883,
+      "avgHits": 1.3499,
+      "expected": 1.4,
+      "z": -1.41,
+      "zNew": -0.78,
+      "zOld": -1.2,
+      "pPrize": 0.13024,
+      "best": 5,
+      "returnPerReal": 0
+    }
+  ],
+  "chi": [
+    {
+      "column": 1,
+      "chi2": 5.87,
+      "p": 0.776
+    },
+    {
+      "column": 2,
+      "chi2": 3.75,
+      "p": 0.94
+    },
+    {
+      "column": 3,
+      "chi2": 5.19,
+      "p": 0.841
+    },
+    {
+      "column": 4,
+      "chi2": 8.6,
+      "p": 0.517
+    },
+    {
+      "column": 5,
+      "chi2": 10.83,
+      "p": 0.318
+    },
+    {
+      "column": 6,
+      "chi2": 13.93,
+      "p": 0.169
+    },
+    {
+      "column": 7,
+      "chi2": 2.79,
+      "p": 0.97
+    }
+  ],
+  "vpeZ": [
+    -0.9819743975709216,
+    -1.041701817748727,
+    -0.7711277686323529,
+    -1.1605640584191057,
+    -0.9450283347448393,
+    0.7740593972518194,
+    -2.1383383612090716
+  ]
+}

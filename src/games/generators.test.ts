@@ -94,6 +94,8 @@ describe('seletor de loteria', () => {
     expect(lotteryFromHash('#megasena')).toBe('megasena');
     expect(lotteryFromHash('')).toBe('lotofacil');
     expect(lotteryFromHash('#qualquer')).toBe('lotofacil');
+    expect(lotteryFromHash('#supersete')).toBe('supersete');
+    expect(lotteryFromHash('#maismilionaria')).toBe('maismilionaria');
   });
 
   it('carrega o histórico uma vez por loteria, mais novo primeiro', async () => {

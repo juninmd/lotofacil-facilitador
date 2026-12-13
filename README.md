@@ -16,7 +16,7 @@ Este projeto é uma aplicação web desenvolvida para auxiliar na geração e an
 | 🧮 Chances | Probabilidade exata (hipergeométrica) e custo por quantidade de dezenas marcadas |
 | 🔎 Concursos | Busca de concursos anteriores |
 
-O seletor no topo troca para as outras loterias da Caixa: Mega-Sena, Quina, Dupla Sena, Dia de Sorte, Timemania, Lotomania e +Milionária (`#<id>` na URL abre direto, ex. `#quina`); veja [Outras loterias](#outras-loterias-da-caixa).
+O seletor no topo troca para as outras loterias da Caixa: Mega-Sena, Quina, Dupla Sena, Dia de Sorte, Timemania, Lotomania, +Milionária e Super Sete (`#<id>` na URL abre direto, ex. `#quina`); veja [Outras loterias](#outras-loterias-da-caixa).
 
 | Estatísticas | Monte Carlo | Mobile |
 |---|---|---|
@@ -51,8 +51,8 @@ pnpm dev            # http://localhost:5173
 | `pnpm data:update:mega` | Mesmo, para a Mega-Sena: `src/data/megasena-history.json` |
 | `pnpm bench:mega` | Benchmark walk-forward dos geradores da Mega-Sena; escreve `docs/benchmarks/megasena-*.md` |
 | `pnpm data:update:quina` / `pnpm bench:quina` | Mesmos dois, para a Quina |
-| `node scripts/fetch_history.mjs <id>` | Histórico de qualquer jogo: `duplasena`, `diadesorte`, `timemania`, `lotomania`, `maismilionaria` |
-| `npx vitest run --config vitest.backtest.config.ts src/games -t <id>` | Benchmark de qualquer jogo do motor genérico |
+| `node scripts/fetch_history.mjs <id>` | Histórico de qualquer jogo: `duplasena`, `diadesorte`, `timemania`, `lotomania`, `maismilionaria`, `supersete` |
+| `npx vitest run --config vitest.backtest.config.ts src/games -t <id>` | Benchmark de qualquer jogo do motor genérico (Super Sete: `src/supersete`) |
 | `pnpm lint` | ESLint (Requer atualização da configuração para suportar TypeScript 7) |
 
 ### Dados
@@ -98,7 +98,7 @@ nenhum gerador passa.
 
 ## Outras loterias da Caixa
 
-Todas usam o mesmo motor (`src/games/`), cada uma descrita por um spec em `src/games/catalog.ts`. Preços da tabela de
+As loterias *k de n* usam o mesmo motor (`src/games/`), cada uma descrita por um spec em `src/games/catalog.ts`. Preços da tabela de
 jul/2025; histórico completo versionado em `src/data/`. Rodada 0 de cada uma em `docs/benchmarks/<id>-2026-12-13.md`.
 
 | Jogo | Sorteio | Aposta | Simples | Particularidade |
@@ -109,6 +109,7 @@ jul/2025; histórico completo versionado em `src/data/`. Rodada 0 de cada uma em
 | Timemania | 7 de 80 + time | 10 dezenas fixas | R$ 3,50 | time do coração fica com você (1 em 80) |
 | Lotomania | 20 de 100 (00–99) | 50 dezenas fixas | R$ 3,00 | 0 acertos também paga |
 | +Milionária | 6 de 50 + 2 trevos de 6 | 6 a 12 dezenas e 2 a 6 trevos | R$ 6,00 | 10 faixas dezenas × trevos; trevos ao acaso |
+| Super Sete | 1 dígito em cada uma de 7 colunas | 7 a 21 números (1–3 por coluna) | R$ 3,00 | módulo próprio (`src/supersete/`); paga 3 a 7 colunas |
 
 Nenhum gerador foi promovido. Dois passaram a regra das duas metades por pouco (Dia de Sorte atrasadas com 15 e
 +Milionária quentes com 10), mas entre ~100 combinações testadas isso é esperado do acaso; ficam pré-registrados para

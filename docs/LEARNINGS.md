@@ -146,6 +146,7 @@ permite ([relatórios](benchmarks/)). Barra: z ≥ 2 e z ≥ 1 nas duas metades.
 | Timemania | 2479 | menos disputado 10 | 0,98 (−0,26 / 1,65) | soma lag1 0,149 | −1,25 |
 | Lotomania | 3010 | menos disputado 50 | 0,89 (0,00 / 1,26) | soma lag1 0,104 | −1,16 |
 | +Milionária | 415 | **quentes 10** | **2,88 (1,23 / 2,84)** | variância da soma 0,065 | −0,33 |
+| Super Sete | 933 | quentes 14 | −0,29 (−0,26 / −0,15) | χ² coluna 6 p=0,169 | −2,14 a 0,77 por coluna |
 
 - **Nenhum promovido.** Dois passam a barra, mas foram ~100 combinações (jogo × gerador × tamanho): 2 a 3 com z ≥ 2 é o
   que o acaso entrega. A +Milionária tem só 365 alvos e o VPE walk-forward dela é negativo; no Dia de Sorte o VPE

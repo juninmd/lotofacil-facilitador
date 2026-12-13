@@ -1,7 +1,7 @@
 // Baixa TODO o histórico de uma loteria e salva em src/data/<loteria>-history.json
 // (versionado), para o app/bench não precisarem consultar a API o tempo todo.
 //
-// Uso:  node scripts/fetch_history.mjs [lotofacil|megasena|quina|duplasena|diadesorte|timemania|lotomania|maismilionaria]
+// Uso:  node scripts/fetch_history.mjs [lotofacil|megasena|quina|duplasena|diadesorte|timemania|lotomania|maismilionaria|supersete]
 //       (padrão: lotofacil)
 //
 // Fontes (em ordem): API comunitária (bulk, 1 requisição) -> Caixa (por concurso).
@@ -11,7 +11,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 // k = dezenas sorteadas por concurso (Dupla Sena: 6 + 6); descarta registros incompletos da fonte.
-const GAMES = { lotofacil: 15, megasena: 6, quina: 5, duplasena: 12, diadesorte: 7, timemania: 7, lotomania: 20, maismilionaria: 6 };
+const GAMES = { lotofacil: 15, megasena: 6, quina: 5, duplasena: 12, diadesorte: 7, timemania: 7, lotomania: 20, maismilionaria: 6, supersete: 7 };
 const GAME = process.argv[2] ?? 'lotofacil';
 if (!(GAME in GAMES)) {
   console.error(`Loteria desconhecida: ${GAME}. Use: ${Object.keys(GAMES).join(' | ')}`);
@@ -37,6 +37,8 @@ const toNumber = (x) => (GAME === 'lotomania' && Number(x) === 0 ? 100 : Number(
 // a Caixa manda o 2º sorteio em listaDezenasSegundoSorteio.
 const splitDraws = (d) => {
   const all = (d.dezenas ?? d.listaDezenas ?? []).map(toNumber);
+  // Super Sete: um dígito por coluna, a ordem é a das colunas (não ordenar).
+  if (GAME === 'supersete') return { listaDezenas: all };
   if (GAME !== 'duplasena') return { listaDezenas: asc(all) };
   const second = (d.listaDezenasSegundoSorteio ?? all.slice(6)).map(toNumber);
   return { listaDezenas: asc(all.slice(0, 6)), segundoSorteio: asc(second) };
