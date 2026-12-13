@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Badge, Tabs } from '@juninmd/sonido';
-import LotteryBall from '../../LotteryBall';
+import DrawBalls from './DrawBalls';
 import { Spinner } from '../../components/ui';
 import type { GameSpec } from '../spec';
 import { useGameData } from './useGameData';
@@ -29,7 +29,7 @@ const GameApp: React.FC<{ spec: GameSpec }> = ({ spec }) => {
         {latest && (
           <div className="mx-auto mt-6 flex max-w-3xl flex-col items-center gap-3">
             <p className="flex items-center justify-center gap-2 text-xs text-white/50">Concurso <Badge appearance="count" tone="accent">{latest.numero}</Badge> · {latest.dataApuracao}</p>
-            <div className="flex flex-wrap justify-center gap-1.5">{latest.listaDezenas.map((n, i) => <LotteryBall key={n} number={n} size="sm" delay={i * 30} />)}</div>
+            <DrawBalls spec={spec} game={latest} size="sm" center />
           </div>
         )}
       </header>
@@ -40,7 +40,7 @@ const GameApp: React.FC<{ spec: GameSpec }> = ({ spec }) => {
         {tab === 'generator' && <GameGenerator spec={spec} games={games} disabled={loading || games.length === 0} />}
         {tab === 'stats' && <GameStats spec={spec} games={games} />}
         {tab === 'odds' && <GameOdds spec={spec} />}
-        {tab === 'search' && <GameSearch games={games} />}
+        {tab === 'search' && <GameSearch spec={spec} games={games} />}
       </main>
     </>
   );

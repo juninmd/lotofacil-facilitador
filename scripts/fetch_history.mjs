@@ -1,7 +1,8 @@
 // Baixa TODO o histórico de uma loteria e salva em src/data/<loteria>-history.json
 // (versionado), para o app/bench não precisarem consultar a API o tempo todo.
 //
-// Uso:  node scripts/fetch_history.mjs [lotofacil|megasena|quina]   (padrão: lotofacil)
+// Uso:  node scripts/fetch_history.mjs [lotofacil|megasena|quina|duplasena|diadesorte|timemania|lotomania]
+//       (padrão: lotofacil)
 //
 // Fontes (em ordem): API comunitária (bulk, 1 requisição) -> Caixa (por concurso).
 // Assim, se o IP for bloqueado numa fonte, tentamos a outra.
@@ -9,8 +10,8 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-// k = dezenas sorteadas por concurso; descarta registros incompletos da fonte.
-const GAMES = { lotofacil: 15, megasena: 6, quina: 5 };
+// k = dezenas sorteadas por concurso (Dupla Sena: 6 + 6); descarta registros incompletos da fonte.
+const GAMES = { lotofacil: 15, megasena: 6, quina: 5, duplasena: 12, diadesorte: 7, timemania: 7, lotomania: 20 };
 const GAME = process.argv[2] ?? 'lotofacil';
 if (!(GAME in GAMES)) {
   console.error(`Loteria desconhecida: ${GAME}. Use: ${Object.keys(GAMES).join(' | ')}`);
@@ -28,11 +29,36 @@ const HEADERS = {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const asc = (xs) => [...xs].sort((a, b) => a - b);
+// Lotomania sorteia de 00 a 99: o app usa 1..100, com 100 no lugar do 00.
+const toNumber = (x) => (GAME === 'lotomania' && Number(x) === 0 ? 100 : Number(x));
+
+// Dupla Sena: a API comunitária manda as 12 dezenas juntas (6 do 1º sorteio, 6 do 2º);
+// a Caixa manda o 2º sorteio em listaDezenasSegundoSorteio.
+const splitDraws = (d) => {
+  const all = (d.dezenas ?? d.listaDezenas ?? []).map(toNumber);
+  if (GAME !== 'duplasena') return { listaDezenas: asc(all) };
+  const second = (d.listaDezenasSegundoSorteio ?? all.slice(6)).map(toNumber);
+  return { listaDezenas: asc(all.slice(0, 6)), segundoSorteio: asc(second) };
+};
+
+// Mês da sorte / time do coração: só gravados nos jogos que têm (o JSON dos outros não muda).
+const extras = (d) => {
+  const value = (d.mesSorte ?? d.timeCoracao ?? d.nomeTimeCoracaoMesSorte ?? '').trim();
+  if (!value) return {};
+  if (GAME === 'diadesorte') return { mesSorte: value };
+  if (GAME === 'timemania') return { timeCoracao: value };
+  return {};
+};
+
+const drawnCount = (g) => g.listaDezenas.length + (g.segundoSorteio?.length ?? 0);
+
 // Normaliza um registro (de qualquer fonte) para o formato do app.
 const normalize = (d) => ({
   numero: Number(d.concurso ?? d.numero),
-  listaDezenas: (d.dezenas ?? d.listaDezenas ?? []).map(Number).sort((a, b) => a - b),
-  ordemSorteio: (d.dezenasOrdemSorteio ?? d.ordemSorteio ?? []).map(Number),
+  ...splitDraws(d),
+  ...extras(d),
+  ordemSorteio: (d.dezenasOrdemSorteio ?? d.ordemSorteio ?? []).map(toNumber),
   dataApuracao: d.data ?? d.dataApuracao ?? '',
   listaRateioPremio: (d.premiacoes ?? d.listaRateioPremio ?? []).map((p) => ({
     faixa: p.faixa,
@@ -48,7 +74,27 @@ const fromBulk = async () => {
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const arr = await r.json();
   if (!Array.isArray(arr) || arr.length === 0) throw new Error('resposta vazia');
-  return arr.map(normalize).filter((g) => g.numero && g.listaDezenas.length === DRAWN);
+  const games = arr.map(normalize).filter((g) => g.numero && drawnCount(g) === DRAWN);
+  return fillGaps(games);
+};
+
+// O bulk às vezes vem com buracos (Timemania) ou um concurso atrasado: completa
+// pela rota por concurso da mesma API, inclusive o mais recente.
+const fillGaps = async (games) => {
+  const have = new Set(games.map((g) => g.numero));
+  const max = Math.max(...have);
+  const wanted = [...Array.from({ length: max }, (_, i) => i + 1).filter((n) => !have.has(n)), 'latest'];
+  for (const n of wanted) {
+    try {
+      const r = await fetch(`${BULK}/${n}`, { headers: HEADERS });
+      if (!r.ok) continue;
+      const g = normalize(await r.json());
+      if (g.numero && !have.has(g.numero) && drawnCount(g) === DRAWN) { games.push(g); have.add(g.numero); }
+    } catch { /* buraco continua; o app tolera concursos faltando */ }
+    await sleep(100);
+  }
+  if (wanted.length > 1) console.log(`  ${wanted.length - 1} concurso(s) faltando no bulk; tentei completar um a um.`);
+  return games;
 };
 
 const fromCaixa = async () => {

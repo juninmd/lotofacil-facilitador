@@ -1,4 +1,4 @@
-import type { GameResult, GameSpec } from './spec';
+import { drawsOf, type GameResult, type GameSpec } from './spec';
 
 const cache = new Map<string, Promise<GameResult[]>>();
 
@@ -9,20 +9,20 @@ export const loadHistory = (s: GameSpec): Promise<GameResult[]> => {
   return p;
 };
 
-/** Dezenas do mais antigo ao mais novo, como espera o motor genérico k-de-n. */
+/** Sorteios do mais antigo ao mais novo (2 por concurso na Dupla Sena), como espera o motor k-de-n. */
 export const toDraws = (newestFirst: GameResult[]): number[][] =>
-  [...newestFirst].reverse().map((g) => g.listaDezenas);
+  [...newestFirst].reverse().flatMap(drawsOf);
 
 export const findContest = (history: GameResult[], numero: number): GameResult | null =>
   history.find((g) => g.numero === numero) ?? null;
 
-/** Contagem por dezena (1..n) na janela recente e atraso (concursos desde a última saída). */
+/** Contagem por dezena (1..n) na janela recente e atraso (concursos desde a última saída), em todos os sorteios. */
 export const numberStats = (newestFirst: GameResult[], window: number, n: number) => {
   const count = new Array<number>(n + 1).fill(0);
-  for (const g of newestFirst.slice(0, window)) for (const x of g.listaDezenas) count[x]++;
+  for (const g of newestFirst.slice(0, window)) for (const d of drawsOf(g)) for (const x of d) count[x]++;
   const delay = new Array<number>(n + 1).fill(newestFirst.length);
   for (let x = 1; x <= n; x++) {
-    const i = newestFirst.findIndex((g) => g.listaDezenas.includes(x));
+    const i = newestFirst.findIndex((g) => drawsOf(g).some((d) => d.includes(x)));
     if (i >= 0) delay[x] = i;
   }
   const rows = Array.from({ length: n }, (_, i) => ({ number: i + 1, count: count[i + 1], delay: delay[i + 1] }));

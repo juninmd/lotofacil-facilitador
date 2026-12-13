@@ -16,7 +16,7 @@ const TARGETS = Number(process.env.BENCH_TARGETS ?? 2000);
 
 it.each(GAMES)('benchmark $id de todos os geradores', (s) => {
   const history = (JSON.parse(readFileSync(`src/data/${s.id}-history.json`, 'utf8')) as GameResult[]).sort((a, b) => b.numero - a.numero);
-  const sizes = [...new Set([s.k, 10, 15])].filter((q) => q >= s.minMarks && q <= s.maxMarks);
+  const sizes = [...new Set([s.minMarks, 10, 15])].filter((q) => q >= s.minMarks && q <= s.maxMarks);
   const rows: BenchResult[] = [];
   for (const a of ALGORITHMS) for (const q of sizes) rows.push(evaluate(s, history, a, TARGETS, q));
   const draws = toDraws(history);

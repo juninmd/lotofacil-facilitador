@@ -5,13 +5,20 @@ import { Callout, Card } from '../../components/ui';
 import { formatBRL, formatInt } from '../../format';
 import { ALGORITHMS, findAlgorithm, type AlgorithmId } from '../generators';
 import { oddsFor, ticketCost } from '../rules';
-import { sizesOf, type GameResult, type GameSpec } from '../spec';
+import { ballLabel, sizesOf, type GameResult, type GameSpec } from '../spec';
 
 const GameGenerator: React.FC<{ spec: GameSpec; games: GameResult[]; disabled: boolean }> = ({ spec, games, disabled }) => {
   const [algo, setAlgo] = useState<AlgorithmId>('vpe');
-  const [quantity, setQuantity] = useState(spec.k);
+  const [quantity, setQuantity] = useState(spec.minMarks);
+  const [extra, setExtra] = useState<string | null>(null);
   const [pick, setPick] = useState<number[] | null>(null);
   const odds = oddsFor(spec, pick?.length ?? quantity);
+  const generate = () => {
+    setPick(findAlgorithm(algo).run(spec, games, quantity));
+    // Mês/time não tem viés a explorar: a sugestão é sorteio uniforme.
+    const options = spec.extra?.options;
+    setExtra(options ? options[Math.floor(Math.random() * options.length)] : null);
+  };
   return (
     <Card eyebrow="Gerador" title="Escolha o algoritmo">
       <fieldset className="mb-4">
@@ -25,7 +32,7 @@ const GameGenerator: React.FC<{ spec: GameSpec; games: GameResult[]; disabled: b
           ))}
         </div>
       </fieldset>
-      <div className="border-t border-white/10 pt-4">
+      {sizesOf(spec).length > 1 && <div className="border-t border-white/10 pt-4">
         <p id={`${spec.id}-qty`} className="mb-2 text-sm font-medium text-white/80">Dezenas na aposta</p>
         <div role="group" aria-labelledby={`${spec.id}-qty`} className="flex flex-wrap gap-2">
           {sizesOf(spec).map((q) => (
@@ -35,14 +42,16 @@ const GameGenerator: React.FC<{ spec: GameSpec; games: GameResult[]; disabled: b
             </Button>
           ))}
         </div>
-      </div>
-      <Button type="button" onClick={() => setPick(findAlgorithm(algo).run(spec, games, quantity))} disabled={disabled} size="lg" className="mt-5 w-full">✨ Gerar palpite</Button>
+      </div>}
+      <Button type="button" onClick={generate} disabled={disabled} size="lg" className="mt-5 w-full">✨ Gerar palpite</Button>
       {pick && (
         <div className="animate-rise mt-6 rounded-2xl border border-violet-400/25 bg-violet-500/[0.07] p-4" role="region" aria-label="Palpite gerado">
-          <div className="flex flex-wrap justify-center gap-2">{pick.map((n, i) => <LotteryBall key={n} number={n} size="lg" delay={i * 45} />)}</div>
+          <div className="flex flex-wrap justify-center gap-2">{pick.map((n, i) => <LotteryBall key={n} number={ballLabel(n)} size="lg" delay={i * 45} />)}</div>
+          {extra && <p className="mt-3 text-center text-sm text-white/80">{spec.extra!.label}: <strong className="text-white">{extra}</strong></p>}
           <p className="mt-4 text-center text-sm text-white/70">
             {formatBRL(odds.custo)} · {odds.tiers[0].name}: 1 em {formatInt(odds.umEmTop)} · algum prêmio: 1 em {formatInt(odds.umEmAlgo)}
           </p>
+          {spec.extra && !extra && <p className="mt-2 text-center text-xs text-white/60">Escolha também o {spec.extra.label.toLowerCase()} no volante (1 em {spec.extra.count}).</p>}
         </div>
       )}
       <div className="mt-4"><Callout>Nenhum gerador passou no benchmark (z ≥ 2 e z ≥ 1 nas duas metades). “Menos disputado” não aumenta a chance, só reduz com quantos você divide o prêmio se acertar.</Callout></div>

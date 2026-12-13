@@ -67,14 +67,17 @@ const balanced: GameAlgorithm['run'] = (s, h, q, rng = Math.random) => {
 /**
  * Anti-multidão: muita gente joga datas (1–31) e sequências. Não muda a chance
  * de acertar, só reduz quantos dividem o prêmio SE acertar. Exige ≥ metade
- * acima de 31 e no máximo 1 par de consecutivos.
+ * acima de 31 (quando o volante tem) e não mais pares de consecutivos que a
+ * média do acaso, q(q−1)/n, com mínimo de 1.
  */
 const contrarian: GameAlgorithm['run'] = (s, _h, q, rng = Math.random) => {
+  const needHigh = Math.min(Math.ceil(q / 2), Math.max(0, s.n - DATE_CUT));
+  const maxRuns = Math.max(1, Math.floor((q * (q - 1)) / s.n));
   for (let tries = 0; tries < 2000; tries++) {
     const pick = sample(allOf(s), q, rng);
     const high = pick.filter((n) => n > DATE_CUT).length;
     const runs = pick.filter((n, i) => pick[i + 1] === n + 1).length;
-    if (high >= Math.ceil(q / 2) && runs <= 1) return pick;
+    if (high >= needHigh && runs <= maxRuns) return pick;
   }
   return sample(allOf(s), q, rng);
 };
