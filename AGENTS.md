@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Lotofácil Facilitador: a web app (Vite, React, TypeScript, Tailwind) that generates and analyzes number sets for the Lotofácil lottery: generators, statistics, and Monte Carlo simulation. It also covers other "k of n" lotteries (Mega-Sena, 6 of 60) through the generic engine in `src/games/`.
+Lotofácil Facilitador: a web app (Vite, React, TypeScript, Tailwind) that generates and analyzes number sets for the Lotofácil lottery: generators, statistics, and Monte Carlo simulation. It also covers other "k of n" lotteries (Mega-Sena 6 of 60, Quina 5 of 80) through the generic engine in `src/games/`.
 
 > **Regra de ouro:** Estatística existe pra dizer o possível, a matemática para fazer o impossível.
 
@@ -43,7 +43,7 @@ npx vitest run --config vitest.backtest.config.ts src/utils/weekly   # weekly be
 1. Read `docs/LEARNINGS.md` first. Do not repeat what already failed.
 2. Update the history (`node scripts/fetch_history.mjs`), then run the benchmark command above. It writes `docs/benchmarks/`.
 3. Test new ideas in `src/utils/weekly/contenders.ts` (`candidateContenders`). Promote an idea to the app only if it has z ≥ 2 **and** z ≥ 1 in each half (old and recent) of the long backtest. Picking the best of many variants on one sample is overfitting. Confirm on a separate period.
-4. Mega-Sena: `pnpm data:update:mega` then `pnpm bench:mega`; same promotion rule.
+4. Mega-Sena and Quina: `pnpm data:update:mega` / `pnpm data:update:quina`, then `pnpm bench:mega` / `pnpm bench:quina`; same promotion rule.
 5. Record what worked and what failed in `docs/LEARNINGS.md`, with numbers, and open a PR.
 
 ## Conventions

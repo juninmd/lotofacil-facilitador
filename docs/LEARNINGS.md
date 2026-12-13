@@ -133,3 +133,15 @@ Walk-forward sem lookahead, 2.000 alvos, apostas de 6, 10 e 15 dezenas
   anteriores). Próximo: repetir o χ² só depois do concurso ~1000 e testar VPE com janela recente.
 - Lag, soma e variância da soma: compatíveis com uniforme (p ≥ 0,22).
 
+## Quina, rodada 0 (2026-12-13), base até o concurso 7183
+
+Walk-forward sem lookahead, 2.000 alvos, apostas de 5, 10 e 15 dezenas
+([relatório](benchmarks/quina-2026-12-13.md)).
+
+- **Nenhum gerador passa.** O mais perto é o VPE: z=1,95 com 5 dezenas, mas as metades são 0,09 (antiga) e 2,67
+  (recente). Com 10 e 15 dezenas a recente sobe (3,29 e 3,37) e a antiga fica negativa. Sinal só na era recente:
+  **não promover**. Critério pré-registrado para a próxima rodada: VPE da Quina nos concursos posteriores a 7183,
+  z ≥ 2 nos novos alvos, sem reajustar nada.
+- Menos disputado com 5: z=1,78 (0,93 e 1,59). Ele não usa o histórico, então é acaso; não muda a chance por construção.
+- Retorno/R$ dos "padrões reais" com 5 dezenas (1,58) vem de uma única quadra (4 acertos) no rateio real: sorte, não método.
+- **Perícia:** χ² de frequência p=0,065, lag p=0,070, persistência p=0,080; VPE walk-forward z=0,90. Nada abaixo de 0,05.

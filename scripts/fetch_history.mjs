@@ -1,7 +1,7 @@
 // Baixa TODO o histórico de uma loteria e salva em src/data/<loteria>-history.json
 // (versionado), para o app/bench não precisarem consultar a API o tempo todo.
 //
-// Uso:  node scripts/fetch_history.mjs [lotofacil|megasena]   (padrão: lotofacil)
+// Uso:  node scripts/fetch_history.mjs [lotofacil|megasena|quina]   (padrão: lotofacil)
 //
 // Fontes (em ordem): API comunitária (bulk, 1 requisição) -> Caixa (por concurso).
 // Assim, se o IP for bloqueado numa fonte, tentamos a outra.
@@ -10,7 +10,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 // k = dezenas sorteadas por concurso; descarta registros incompletos da fonte.
-const GAMES = { lotofacil: 15, megasena: 6 };
+const GAMES = { lotofacil: 15, megasena: 6, quina: 5 };
 const GAME = process.argv[2] ?? 'lotofacil';
 if (!(GAME in GAMES)) {
   console.error(`Loteria desconhecida: ${GAME}. Use: ${Object.keys(GAMES).join(' | ')}`);

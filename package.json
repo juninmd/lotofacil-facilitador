@@ -14,6 +14,8 @@
     "data:update": "node scripts/fetch_history.mjs",
     "data:update:mega": "node scripts/fetch_history.mjs megasena",
     "bench:mega": "vitest run --config vitest.backtest.config.ts src/games -t megasena",
+    "data:update:quina": "node scripts/fetch_history.mjs quina",
+    "bench:quina": "vitest run --config vitest.backtest.config.ts src/games -t quina",
     "preview": "vite preview",
     "tailwind:init": "npx tailwindcss init -p"
   },

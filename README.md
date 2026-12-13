@@ -16,7 +16,7 @@ Este projeto é uma aplicação web desenvolvida para auxiliar na geração e an
 | 🧮 Chances | Probabilidade exata (hipergeométrica) e custo por quantidade de dezenas marcadas |
 | 🔎 Concursos | Busca de concursos anteriores |
 
-O seletor no topo troca para a **Mega-Sena** (`#megasena` na URL abre direto nela); veja [Mega-Sena](#mega-sena-6-de-60).
+O seletor no topo troca para a **Mega-Sena** (`#megasena`) ou a **Quina** (`#quina`); veja [Mega-Sena](#mega-sena-6-de-60) e [Quina](#quina-5-de-80).
 
 | Estatísticas | Monte Carlo | Mobile |
 |---|---|---|
@@ -50,6 +50,7 @@ pnpm dev            # http://localhost:5173
 | `pnpm data:update` | Baixa o histórico completo para `src/data/lotofacil-history.json` (API comunitária, com fallback para a Caixa) |
 | `pnpm data:update:mega` | Mesmo, para a Mega-Sena: `src/data/megasena-history.json` |
 | `pnpm bench:mega` | Benchmark walk-forward dos geradores da Mega-Sena; escreve `docs/benchmarks/megasena-*.md` |
+| `pnpm data:update:quina` / `pnpm bench:quina` | Mesmos dois, para a Quina |
 | `pnpm lint` | ESLint (Requer atualização da configuração para suportar TypeScript 7) |
 
 ### Dados
@@ -92,6 +93,12 @@ surpresinha) e um benchmark walk-forward sem lookahead com o mesmo critério de 
 duas metades). O app lê só o histórico versionado: a API da Caixa não libera CORS no navegador.
 Resultado da primeira rodada em [docs/benchmarks/megasena-2026-12-11.md](docs/benchmarks/megasena-2026-12-11.md):
 nenhum gerador passa.
+
+## Quina (5 de 80)
+
+Mesmo motor da Mega-Sena (`QUINA` em `src/games/catalog.ts`): simples a R$ 3,00, 5 a 15 dezenas, custo C(m,5)·R$ 3,
+prêmios de 2 a 5 acertos (duque, terno, quadra e quina). Histórico completo desde o concurso 1.
+Rodada 0 em [docs/benchmarks/quina-2026-12-13.md](docs/benchmarks/quina-2026-12-13.md): nenhum gerador passa.
 
 ## Loterias internacionais (sem dados brasileiros)
 
