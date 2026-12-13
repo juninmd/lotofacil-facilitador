@@ -25,6 +25,7 @@ pnpm data:update:mega    # node scripts/fetch_history.mjs megasena
 pnpm bench:mega          # Mega-Sena benchmark, writes docs/benchmarks/megasena-*.md (~10 s)
 npx vitest run --config vitest.backtest.config.ts src/games -t <id>   # benchmark of any game in src/games/catalog.ts
 npx vitest run --config vitest.backtest.config.ts src/utils/weekly   # weekly benchmark, writes docs/benchmarks/
+npx vitest run --config vitest.backtest.config.ts src/utils/weekly/era src/utils/weekly/antiShare   # ERA and VPE-R, writes docs/benchmarks/era-*.md (~30 s)
 ```
 
 ## Structure

@@ -1,8 +1,10 @@
 import type { LotofacilResult } from '../../game';
 import { ALGORITHMS } from '../../algorithms';
 import { estimateBias, topByBias } from '../bias/biasModel';
+import { eraPredictive, eraTop15, type EraState } from '../bias/eraBocpd';
 import { fitPlackettLuce, plTop15 } from '../bias/plackettLuce';
 import { sampleK } from '../mc/rng';
+import { antiSharePick, fitPopularity } from '../popularity';
 import { generateMax15Game } from '../statistics';
 import type { Contender } from './benchmark';
 
@@ -78,13 +80,37 @@ export const bordaPicker = () => {
   };
 };
 
+/**
+ * ERA (rodada 5, algoritmo próprio): detecção Bayesiana de mudança de era.
+ * Um passe online sobre o histórico dá a previsão de TODO prefixo; o cache só é
+ * reaproveitado se o treino for prefixo do que já foi processado (mesmas pontas).
+ */
+export const eraPicker = () => {
+  let seq: LotofacilResult[] = [];
+  let state: EraState | undefined;
+  return (train: LotofacilResult[]): number[] => {
+    const L = train.length;
+    const hit = L > 0 && L <= seq.length && seq[L - 1].numero === train[0].numero && seq[0].numero === train[L - 1].numero;
+    if (!state || !hit) {
+      seq = [...train].reverse();
+      state = eraPredictive(seq.map((g) => g.listaDezenas));
+    }
+    return eraTop15(state.probs[L]);
+  };
+};
+
+/** VPE-R (rodada 5): núcleo do VPE + fronteira com as dezenas que menos dividem o prêmio. */
+export const vpeAntiSharePick = (train: LotofacilResult[]): number[] =>
+  antiSharePick(estimateBias(oldestFirst(train), 1, false).probs, fitPopularity(train));
+
 export const randomPick = (): number[] => sampleK(Array.from({ length: 25 }, (_, i) => i + 1), 15, Math.random);
 
 /** Geradores do app (rodada curta: últimos `targets` concursos). */
 export const appContenders = (targets: number): Contender[] => [
   { id: 'random (base)', window: APP_WINDOW, targets, run: randomPick },
   { id: 'vpe (histórico todo)', window: Infinity, targets, run: (t) => vpePick(t) },
-  ...ALGORITHMS.filter((a) => a.id !== 'vpe').map((a) => ({
+  // vpe e vpeR leem o JSON completo (lookahead): entram recalculados só com o passado.
+  ...ALGORITHMS.filter((a) => a.id !== 'vpe' && a.id !== 'vpeR').map((a) => ({
     id: a.id,
     window: APP_WINDOW,
     targets: Math.min(targets, SLOW[a.id] ?? targets),
@@ -100,6 +126,7 @@ export const appContenders = (targets: number): Contender[] => [
 /** Referências do teste pareado (backtest longo e amostra nova). */
 export const LONG_REF = 'vpe';
 export const FRESH_REF = 'vpe (só concursos novos, > 3738)';
+export const ERA_ID = 'era (mudança de era, BOCPD)';
 
 export const candidateContenders = (targets: number, freshTargets = 0): Contender[] => [
   { id: 'random (base)', window: APP_WINDOW, targets, run: randomPick },
@@ -113,11 +140,15 @@ export const candidateContenders = (targets: number, freshTargets = 0): Contende
   { id: 'vpe plackett-luce (ordem do sorteio)', window: Infinity, targets, run: plackettLucePicker() },
   // Rodada 4 (pré-registrado, uma variante):
   { id: 'consenso vpe + plackett-luce (Borda)', window: Infinity, targets, run: bordaPicker() },
+  // Rodada 5 (pré-registrado, uma variante: H=1/2000, κ=50):
+  { id: ERA_ID, window: Infinity, targets, run: eraPicker() },
+  { id: 'vpe-r (anti-rateio)', window: Infinity, targets, run: vpeAntiSharePick },
   ...(freshTargets > 0
     ? [
         { id: FRESH_REF, window: Infinity, targets: freshTargets, run: (t: LotofacilResult[]) => vpePick(t) },
         { id: 'random (só concursos novos)', window: APP_WINDOW, targets: freshTargets, run: randomPick },
         { id: 'plackett-luce (só concursos novos)', window: Infinity, targets: freshTargets, run: plackettLucePicker() },
+        { id: 'era (só concursos novos)', window: Infinity, targets: freshTargets, run: eraPicker() },
       ]
     : []),
 ];
