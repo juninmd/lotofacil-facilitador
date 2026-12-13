@@ -5,7 +5,7 @@ import { evaluate, runBenchmark, withSeed, type Contender } from './benchmark';
 import { verdict, toMarkdown } from './report';
 import { trainingWindow, frequencyFallback } from '../mlWindow';
 import { generateRandomForestGame } from '../randomForestStrategy';
-import { stablePick, candidateContenders, plackettLucePicker, bordaPicker, LONG_REF } from './contenders';
+import { stablePick, candidateContenders, plackettLucePicker, bordaPicker, eraPicker, LONG_REF } from './contenders';
 import { pairedVsRefs, pairedVerdict } from './paired';
 
 const game = (numero: number, dezenas: number[]): LotofacilResult => ({
@@ -94,7 +94,7 @@ describe('vpe estável', () => {
   it('amostra nova (pós-escolha do VPE) só entra quando existe e usa só os alvos novos', () => {
     expect(candidateContenders(10).some((c) => c.id.includes('novos'))).toBe(false);
     const fresh = candidateContenders(10, 4).filter((c) => c.id.includes('novos'));
-    expect(fresh).toHaveLength(3);
+    expect(fresh).toHaveLength(4);
     for (const c of fresh) expect(c.targets).toBe(4);
   });
   it('plackett-luce usa a ordem do sorteio e cai para jogo válido sem ela', () => {
@@ -148,5 +148,20 @@ describe('consenso vpe + plackett-luce', () => {
     expect(pick).toHaveLength(15);
     expect(new Set(pick).size).toBe(15);
     for (let n = 16; n <= 25; n++) expect(pick).toContain(n);
+  });
+});
+
+describe('era (mudança de era)', () => {
+  it('reaproveita o passe online sem lookahead: prefixo dá o mesmo que recalcular', () => {
+    const cached = eraPicker();
+    cached(history.slice(1)); // treino mais longo primeiro, como no backtest
+    for (const i of [5, 40, 90]) expect(cached(history.slice(i))).toEqual(eraPicker()(history.slice(i)));
+  });
+  it('recalcula quando o treino não é prefixo do que já viu', () => {
+    const run = eraPicker();
+    run(history.slice(10));
+    const other = history.slice(0, 50).map((g) => ({ ...g, numero: g.numero + 1000 }));
+    expect(run(other)).toEqual(eraPicker()(other));
+    expect(run(history)).toHaveLength(15);
   });
 });

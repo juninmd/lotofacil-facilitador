@@ -210,3 +210,20 @@ permite ([relatórios](benchmarks/)). Barra: z ≥ 2 e z ≥ 1 nas duas metades.
   faixa por posição pagava o prêmio do 0 a quem fez 15 (retorno de 55 a 101 por real). O prêmio agora vem da descrição
   da faixa quando o rateio a tem.
 - Perícia: nada abaixo de p = 0,02 em ~35 testes; compatível com sorteios uniformes.
+
+## Rodada 5 (2026-12-13): algoritmo próprio ERA, base até o concurso 3851
+
+Pesquisa ampla de estratégias em [`PESQUISA-ALGORITMOS.md`](PESQUISA-ALGORITMOS.md). Resumo: quase tudo que circula
+(quentes/frias, atrasadas, repetidas do anterior, moldura, pares/ímpares, soma, linhas/colunas, LSTM) é filtro de
+**forma**, não de probabilidade; os únicos casos históricos de vantagem real vieram de **viés físico** (roleta de Jagger
+e Pelayo), de **regras do jogo** (roll-down do Cash WinFall) e de **não dividir prêmio** (dezenas impopulares).
+
+**Ideia (pré-registrada ANTES de medir, uma variante só):** o VPE mistura eras. ERA (`src/utils/bias/eraBocpd.ts`) é
+detecção Bayesiana online de ponto de mudança (Adams & MacKay, 2007): a previsão de cada dezena é a média sobre
+todos os inícios possíveis da era atual, ponderada pela posterior. Sem quebra vira o VPE encolhido; com quebra,
+esquece o passado. Não é transformação monótona da frequência total (lição da rodada 2), então pode mudar o top-15.
+Hiperparâmetros fixos: H = 1/2000 (era média ≈ 2.000 concursos), κ = 50 (prior Beta em 60%).
+
+**Critério de promoção (fixado antes):** pareado contra o VPE no backtest longo (≥ 2001) com z ≥ 2 e nenhuma metade
+negativa; **e** no período independente 1001–2000 não pode perder do VPE (Δ ≥ 0); **e** na amostra nova (> 3738)
+não pode perder do VPE.
