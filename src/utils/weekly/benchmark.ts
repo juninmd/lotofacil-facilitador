@@ -20,6 +20,8 @@ export interface ContenderResult extends HitStats {
   ms: number; // tempo médio por palpite
   zOld: number; // z na metade mais antiga dos alvos
   zNew: number; // z na metade mais nova: vantagem real aparece nas DUAS
+  /** Acertos por alvo (mais novo primeiro), para testes pareados; não vai para o JSON. */
+  hits?: number[];
 }
 
 /** Troca Math.random por um PRNG semeado durante `fn` (restaura sempre). */
@@ -52,6 +54,7 @@ export const evaluate = async (history: LotofacilResult[], c: Contender, seed = 
     ms: stats.targets ? Math.round((Date.now() - t0) / stats.targets) : 0,
     zNew: zOf(acc.hits.slice(0, half)),
     zOld: zOf(acc.hits.slice(half)),
+    hits: acc.hits,
   };
 };
 

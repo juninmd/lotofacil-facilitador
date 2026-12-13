@@ -1,8 +1,9 @@
 import { it, expect } from 'vitest';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { loadHistory } from '../loadHistory.bench';
-import { runBenchmark } from './benchmark';
-import { appContenders, candidateContenders } from './contenders';
+import { runBenchmark, type ContenderResult } from './benchmark';
+import { appContenders, candidateContenders, FRESH_REF, LONG_REF } from './contenders';
+import { pairedVsRefs } from './paired';
 import { toMarkdown, type WeeklyReport } from './report';
 
 // Benchmark SEMANAL (fora do CI). Rode:
@@ -18,11 +19,14 @@ it('benchmark semanal de todos os geradores', async () => {
   const history = await loadHistory();
   const longTargets = history.filter((g) => g.numero >= LONG_FROM).length;
   const freshTargets = history.filter((g) => g.numero > VPE_CHOSEN_AT).length;
+  const strip = (rows: ContenderResult[]) => rows.map((r) => ({ ...r, hits: undefined })); // JSON.stringify omite undefined
+  const longRun = await runBenchmark(history, candidateContenders(longTargets, freshTargets));
   const report: WeeklyReport = {
     date: new Date().toISOString().slice(0, 10),
     lastContest: history[0].numero,
-    shortRun: await runBenchmark(history, appContenders(SHORT_TARGETS)),
-    longRun: await runBenchmark(history, candidateContenders(longTargets, freshTargets)),
+    shortRun: strip(await runBenchmark(history, appContenders(SHORT_TARGETS))),
+    longRun: strip(longRun),
+    paired: pairedVsRefs(longRun, [LONG_REF, FRESH_REF]),
   };
   mkdirSync('docs/benchmarks', { recursive: true });
   writeFileSync('docs/benchmarks/latest.json', JSON.stringify(report, null, 2));

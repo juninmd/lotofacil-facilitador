@@ -133,3 +133,53 @@ Walk-forward sem lookahead, 2.000 alvos, apostas de 6, 10 e 15 dezenas
   anteriores). Próximo: repetir o χ² só depois do concurso ~1000 e testar VPE com janela recente.
 - Lag, soma e variância da soma: compatíveis com uniforme (p ≥ 0,22).
 
+
+## Rodada 4 (2026-12-13), base até o concurso 3851
+
+**Base:** a rede liberou de novo: 5 concursos novos (3847–3851). Checagem de dados: todos os 3.851 concursos têm
+`ordemSorteio` com 15 dezenas iguais a `listaDezenas`, e nenhum vem em ordem crescente (a ordem é a real de extração;
+o PL não está aprendendo um artefato de ordenação). Média da 1ª bola por era entre 12,6 e 13,8 (uniforme = 13).
+
+**Infra:** o teste **pareado contra o VPE** (critério pré-registrado na rodada 3) agora sai no relatório
+(`src/utils/weekly/paired.ts`): mesma lista de alvos, diferença por alvo, z total e nas duas metades. Veredito
+"supera" só com z ≥ 2 e nenhuma metade negativa. A amostra nova (> 3738) é pareada com o VPE da amostra nova.
+
+**Ideias testadas (pré-registradas, uma variante cada)**
+
+| Ideia | Alvos | Acertos/jogo | z vs acaso | Δ vs VPE | z pareado | z antigo | z recente | Decisão |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| vpe plackett-luce | 1851 | 9,094 | 3,28 | +0,026 | 1,65 | 2,12 | −0,06 | não promovido |
+| consenso vpe + PL (Borda dos postos) | 1851 | 9,085 | 3,00 | +0,018 | 1,34 | 1,17 | 0,69 | não promovido |
+| vpe (referência) | 1851 | 9,067 | 2,35 | — | — | — | — | segue padrão |
+| PL só concursos novos | 113 | 9,027 | 0,23 | +0,097 | 1,69 | 0,53 | 1,70 | acumulando |
+| vpe só concursos novos | 113 | 8,929 | −0,61 | — | — | — | — | acumulando |
+
+- **Consenso Borda:** é o único candidato positivo sobre o VPE nas **duas** metades (1,17 e 0,69), mas o z total é
+  1,34 < 2. Ele dilui a parte do PL que ganha na metade antiga. Não promovido; fica no benchmark.
+- **PL:** praticamente igual à rodada 3 (só 5 alvos novos). Metade recente pareada segue ≈ 0. Na amostra nova o PL
+  está +0,10 sobre o VPE (z=1,69): a única evidência a favor do PL fora da amostra. Precisa de ~4× mais concursos.
+- **PL encolhido (próximo passo 2 da rodada 3) não foi testado de propósito:** encolher os log-pesos para a média por um
+  fator comum é transformação monótona, então o top-15 é o mesmo do PL (mesma lição da rodada 2 com o VPE).
+- **Rodada curta:** todos dentro do ruído, exceto `smart` com z=−2,22 (rodada 3: −1,89). Com 18 geradores, um |z|>2 é
+  esperado por acaso (p≈0,03 cada); vigiar, não corrigir às cegas.
+- `vpe decay 0.9995` e `vpe janela 500` caíram para "sinal fraco" (metade recente < 1): confirma que recência não ajuda.
+
+**Período independente 1001–2000** (nunca usado para escolher nada; walk-forward, treino só com concursos ≤ alvo−1):
+
+| Gerador | Alvos | Acertos/jogo | z vs acaso | z antigo | z recente | Δ vs VPE | z pareado |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| vpe | 1000 | 8,980 | −0,52 | −1,24 | 0,51 | — | — |
+| plackett-luce | 1000 | 8,992 | −0,21 | −0,55 | 0,26 | +0,012 | 0,54 |
+| consenso Borda | 1000 | 8,992 | −0,21 | −0,69 | 0,40 | +0,012 | 0,65 |
+
+- **Achado importante e desconfortável:** nos concursos 1001–2000 **nem o VPE bate o acaso** (z=−0,52). A vantagem
+  do VPE só aparece a partir do 2001. Ou o viés físico surgiu/mudou por volta do concurso 2000 (troca de globo ou de
+  bolas?), ou o z=2,35 do backtest longo é em parte sorte do período. Isso **enfraquece** a tese do "viés persistente"
+  e explica por que a amostra nova (> 3738) também não confirma. PL e Borda ficam levemente à frente do VPE, sem poder.
+
+**Próximos passos (rodada 5)**
+1. Seguir somando a amostra nova (PL vs VPE pareado); decidir o PL só quando a amostra nova tiver ≥ 300 alvos.
+2. Localizar a quebra: CUSUM/teste de ponto de mudança na frequência por dezena ao longo dos concursos (a perícia já
+   viu deriva com p=0,008). Se houver uma era física, o VPE deveria treinar só dentro da era atual. Pré-registrar a
+   regra de corte ANTES de medir o ganho.
+3. Investigar `smart` se cair de novo abaixo de −2 (possível bug de anti-viés).
