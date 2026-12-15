@@ -26,6 +26,23 @@ describe('comb (coeficiente binomial)', () => {
     expect(comb(5, 0)).toBe(1);
     expect(comb(4, 5)).toBe(0);
   });
+
+  // Issue #102: acima de 2^53 o produto em ponto flutuante errava a parte inteira.
+  const exact = (n: number, r: number): bigint => {
+    let x = 1n;
+    for (let i = 0; i < r; i++) x = (x * BigInt(n - i)) / BigInt(i + 1);
+    return x;
+  };
+
+  it('é exato acima de 2^53 (n >= 56)', () => {
+    expect(BigInt(comb(56, 23))).toBe(exact(56, 23));
+  });
+
+  it('coincide com o valor exato arredondado para todo 0 <= r <= n <= 100', () => {
+    for (let n = 0; n <= 100; n++) {
+      for (let r = 0; r <= n; r++) expect(comb(n, r)).toBe(Number(exact(n, r)));
+    }
+  });
 });
 
 describe('distribuição hipergeométrica', () => {

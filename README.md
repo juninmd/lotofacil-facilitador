@@ -10,11 +10,12 @@ Este projeto é uma aplicação web desenvolvida para auxiliar na geração e an
 
 | Aba | O que faz |
 |---|---|
-| ✨ Gerador | Gera jogos com 14 estratégias (heurísticas, Markov, ML, genético, ensemble) e desdobramento |
+| ✨ Gerador | Começa pelo VPE e VPE-R (os únicos que passaram fora da amostra); outras 17 estratégias ficam em "Explorar". Mostra quanto o jogo dividiria o prêmio de 14/15 |
 | 🎲 Monte Carlo | Portfólio de jogos com pouca sobreposição e jogos "menos disputados" |
 | 📊 Estatísticas | Frequência, atrasos e dezenas faltantes no ciclo, com o último concurso |
 | 🧮 Chances | Probabilidade exata (hipergeométrica) e custo por quantidade de dezenas marcadas |
 | 🔎 Concursos | Busca de concursos anteriores |
+| ⭐ Meus jogos | Guarda apostas no navegador e confere sozinho quando o concurso sai (acertos e prêmio do rateio) |
 
 O seletor no topo troca para as outras loterias da Caixa: Mega-Sena, Quina, Dupla Sena, Dia de Sorte, Timemania, Lotomania, +Milionária e Super Sete (`#<id>` na URL abre direto, ex. `#quina`); veja [Outras loterias](#outras-loterias-da-caixa).
 
@@ -57,7 +58,7 @@ pnpm dev            # http://localhost:5173
 
 ### Dados
 
-O histórico fica versionado em `src/data/lotofacil-history.json`; `pnpm data:update` o atualiza. Não há variáveis de ambiente obrigatórias.
+O histórico fica versionado em `src/data/<loteria>-history.json`; `pnpm data:update` (ou `node scripts/fetch_history.mjs <id>`) o atualiza. O workflow `data.yml` faz isso todo dia às 23h (Brasília) para as 9 loterias: commita só `src/data/` depois de lint, tipos e testes e dispara o deploy. O script recusa gravar um histórico menor que o salvo (falha parcial da fonte); `--force` libera. A aba da Lotofácil abre com esse histórico e só pede à API da Caixa os concursos mais novos. Não há variáveis de ambiente obrigatórias.
 
 ### Deploy
 
@@ -68,7 +69,9 @@ Para fazer o deploy manualmente:
 1. `pnpm build` — gera os arquivos em `dist/`
 2. `pnpm preview` — visualiza localmente o build antes de publicar
 
-O workflow `.github/workflows/pages.yml` cuida do restante: compila, comuta para a branch `gh-pages` e empurra os artefatos para o GitHub Pages.
+O workflow `.github/workflows/pages.yml` cuida do restante: o job `check` roda `pnpm lint`, `tsc -b` e `pnpm test`, e só se passarem o job `deploy` compila e publica no GitHub Pages.
+
+**Rollback:** reverta o commit em `master` (`git revert <sha>` e push, ou PR de revert); o deploy roda de novo com a versão anterior. Para republicar sem commit novo, use *Run workflow* em `Deploy to GitHub Pages` (`workflow_dispatch`).
 
 Também há um workflow de `auto-merge-billing-blocked.yml` que garante que os checks de spending limit não bloqueiem o merge automático dos PRs.
 

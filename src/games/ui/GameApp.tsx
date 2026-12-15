@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { Badge, Tabs } from '@juninmd/sonido';
 import DrawBalls from './DrawBalls';
 import { Spinner } from '../../components/ui';
-import { ofGame, type GameSpec } from '../spec';
+import { ballLabel, drawsOf, ofGame, type GameSpec } from '../spec';
+import MyGamesPanel from '../../mygames/ui/MyGamesPanel';
+import { gamePrize } from '../../mygames/gameCheck';
 import { useGameData } from './useGameData';
 import GameGenerator from './GameGenerator';
 import GameStats from './GameStats';
@@ -14,6 +16,7 @@ const TABS = [
   { key: 'stats', label: 'Estatísticas', icon: '📊' },
   { key: 'odds', label: 'Chances', icon: '🧮' },
   { key: 'search', label: 'Concursos', icon: '🔎' },
+  { key: 'mygames', label: 'Meus jogos', icon: '⭐' },
 ] as const;
 type GameTab = (typeof TABS)[number]['key'];
 
@@ -41,6 +44,7 @@ const GameApp: React.FC<{ spec: GameSpec }> = ({ spec }) => {
         {tab === 'stats' && <GameStats spec={spec} games={games} />}
         {tab === 'odds' && <GameOdds spec={spec} />}
         {tab === 'search' && <GameSearch spec={spec} games={games} />}
+        {tab === 'mygames' && <MyGamesPanel lottery={spec.id} volante={spec} history={games} checker={{ draws: drawsOf, prize: (nums, c) => gamePrize(spec, nums, c), label: ballLabel }} />}
       </main>
     </>
   );

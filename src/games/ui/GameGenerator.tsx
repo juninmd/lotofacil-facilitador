@@ -7,6 +7,7 @@ import { ALGORITHMS, findAlgorithm, sample, type AlgorithmId } from '../generato
 import { oddsFor, ticketCost } from '../rules';
 import { ballLabel, sizesOf, type GameResult, type GameSpec } from '../spec';
 import BonusPicker from './BonusPicker';
+import SaveTicketButton from '../../mygames/ui/SaveTicketButton';
 
 const GameGenerator: React.FC<{ spec: GameSpec; games: GameResult[]; disabled: boolean }> = ({ spec, games, disabled }) => {
   const [algo, setAlgo] = useState<AlgorithmId>('vpe');
@@ -58,6 +59,7 @@ const GameGenerator: React.FC<{ spec: GameSpec; games: GameResult[]; disabled: b
           <p className="mt-4 text-center text-sm text-white/70">
             {formatBRL(odds.custo)} · {odds.tiers[0].name}: 1 em {formatInt(odds.umEmTop)} · algum prêmio: 1 em {formatInt(odds.umEmAlgo)}
           </p>
+          <div className="mt-3 flex justify-center"><SaveTicketButton lottery={spec.id} numbers={pick} label={`${findAlgorithm(algo).label} · ${pick.length} dezenas`} nextContest={games[0] ? games[0].numero + 1 : null} /></div>
           {spec.extra && !extra && <p className="mt-2 text-center text-xs text-white/60">Escolha também o {spec.extra.label.toLowerCase()} no volante (1 em {spec.extra.count}).</p>}
         </div>
       )}

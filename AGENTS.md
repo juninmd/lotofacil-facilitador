@@ -37,7 +37,9 @@ npx vitest run --config vitest.backtest.config.ts src/utils/weekly/era src/utils
 - `docs/benchmarks/`: output of the weekly benchmark.
 - `scripts/`: data update (`fetch_history.mjs`) and verification scripts.
 - `.Jules/palette.md`: notes kept by the Jules agent. Read it before UI work.
-- `.github/workflows/`: `pages.yml` (GitHub Pages), `validate.yml` (base-actions), `sast.yml`, `security.yml`, `release-drafter.yml`.
+- `.github/workflows/`: `pages.yml` (GitHub Pages, deploy só depois do job `check`), `data.yml` (históricos das 9 loterias, diário, commit direto em `master` de `src/data/`), `validate.yml` (base-actions), `sast.yml`, `security.yml`, `release-drafter.yml`.
+- `src/lotofacil/`: histórico embutido como fonte primária da aba e o modelo de popularidade (VPE-R e medidor de disputa).
+- `src/mygames/`: "Meus jogos" (armazenamento local, conferência e prêmio), usado pela Lotofácil e pelo motor genérico.
 
 ## Weekly improvement round (required for agents)
 

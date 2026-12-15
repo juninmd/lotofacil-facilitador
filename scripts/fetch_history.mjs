@@ -1,18 +1,18 @@
 // Baixa TODO o histórico de uma loteria e salva em src/data/<loteria>-history.json
 // (versionado), para o app/bench não precisarem consultar a API o tempo todo.
 //
-// Uso:  node scripts/fetch_history.mjs [lotofacil|megasena|quina|duplasena|diadesorte|timemania|lotomania|maismilionaria|supersete]
-//       (padrão: lotofacil)
+// Uso:  node scripts/fetch_history.mjs [lotofacil|megasena|quina|duplasena|diadesorte|timemania|lotomania|maismilionaria|supersete] [--force]
+//       (padrão: lotofacil; --force aceita um histórico menor que o salvo)
 //
 // Fontes (em ordem): API comunitária (bulk, 1 requisição) -> Caixa (por concurso).
 // Assim, se o IP for bloqueado numa fonte, tentamos a outra.
 
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 // k = dezenas sorteadas por concurso (Dupla Sena: 6 + 6); descarta registros incompletos da fonte.
 const GAMES = { lotofacil: 15, megasena: 6, quina: 5, duplasena: 12, diadesorte: 7, timemania: 7, lotomania: 20, maismilionaria: 6, supersete: 7 };
-const GAME = process.argv[2] ?? 'lotofacil';
+const GAME = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? 'lotofacil';
 if (!(GAME in GAMES)) {
   console.error(`Loteria desconhecida: ${GAME}. Use: ${Object.keys(GAMES).join(' | ')}`);
   process.exit(1);
@@ -131,6 +131,17 @@ const fromCaixa = async () => {
   return games;
 };
 
+// O job diário roda sem ninguém olhando: uma fonte que devolve menos concursos (falha
+// parcial) não pode encolher o histórico versionado. `--force` libera de propósito.
+const assertNoShrink = (games) => {
+  if (!existsSync(OUT) || process.argv.includes('--force')) return;
+  const old = JSON.parse(readFileSync(OUT, 'utf8'));
+  const oldMax = Math.max(...old.map((g) => g.numero));
+  if (games.length < old.length || games[0].numero < oldMax) {
+    throw new Error(`fonte devolveu ${games.length} concursos até o ${games[0].numero}; o arquivo tem ${old.length} até o ${oldMax}. Mantive o arquivo (use --force para sobrescrever).`);
+  }
+};
+
 const run = async () => {
   let games;
   try {
@@ -140,6 +151,7 @@ const run = async () => {
     games = await fromCaixa();
   }
   games.sort((a, b) => b.numero - a.numero); // mais novo primeiro
+  assertNoShrink(games);
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify(games));
   console.log(`OK: ${games.length} concursos salvos em ${OUT} (nº ${games[games.length - 1].numero}–${games[0].numero}).`);
