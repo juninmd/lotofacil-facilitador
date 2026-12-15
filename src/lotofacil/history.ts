@@ -24,7 +24,8 @@ export const fetchNewer = async (knownMax: number, fetchGame: FetchGame): Promis
   const from = Math.max(knownMax + 1, latest.numero - MAX_CATCH_UP + 1);
   const missing = Array.from({ length: latest.numero - from }, (_, i) => from + i);
   const games = [latest];
-  let failed = false;
+  // Concursos abaixo do teto ficam de fora: é falha parcial, e a tela avisa.
+  let failed = from > knownMax + 1;
   for (let i = 0; i < missing.length; i += BATCH) {
     const got = await Promise.all(missing.slice(i, i + BATCH).map((n) => safe(fetchGame, n)));
     for (const r of got) if (r) games.push(r); else failed = true;

@@ -28,6 +28,24 @@ export const lotofacilPrize = (ticket: number[], contest: LotofacilResult): numb
 
 export type Status = { kind: 'waiting' | 'ready'; contest: number };
 
-/** O jogo disputa `firstContest`; antes de ele sair (ou sem dados), fica aguardando. */
-export const statusOf = (firstContest: number, latest: number | null): Status =>
-  latest !== null && latest >= firstContest ? { kind: 'ready', contest: firstContest } : { kind: 'waiting', contest: firstContest };
+/** "dd/mm/aaaa" da Caixa → "aaaa-mm-dd", comparável com a data ISO de `savedAt`. */
+const isoDay = (br: string | null): string | null => {
+  const m = br ? /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(br) : null;
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : null;
+};
+
+/**
+ * O jogo disputa `firstContest`. Como a base pode estar um dia atrasada ao salvar, um
+ * concurso sorteado antes do dia em que o jogo foi salvo não vale: passa ao seguinte.
+ * Sorteios são à noite (≈ 23h UTC), então o dia UTC de `savedAt` basta como corte.
+ */
+export const statusOf = (firstContest: number, latest: number | null, savedAt = '', drawnOn: (n: number) => string | null = () => null): Status => {
+  const saved = /^\d{4}-\d{2}-\d{2}/.test(savedAt) ? savedAt.slice(0, 10) : null;
+  let n = firstContest;
+  while (saved && latest !== null && n <= latest) {
+    const day = isoDay(drawnOn(n));
+    if (!day || day >= saved) break;
+    n++;
+  }
+  return latest !== null && latest >= n ? { kind: 'ready', contest: n } : { kind: 'waiting', contest: n };
+};

@@ -21,7 +21,7 @@ const isTicket = (t: unknown): t is Ticket => {
   const x = t as Ticket;
   return !!x && typeof x.id === 'string' && typeof x.label === 'string' && typeof x.savedAt === 'string'
     && Number.isInteger(x.firstContest) && Array.isArray(x.numbers) && x.numbers.length > 0
-    && x.numbers.every((n) => Number.isInteger(n) && n >= 1 && n <= 100);
+    && x.numbers.every((n) => Number.isInteger(n) && n >= 1 && n <= 100) && new Set(x.numbers).size === x.numbers.length;
 };
 
 export const createMyGames = (lottery: string, kv: KeyValue, deps: Deps) => {

@@ -51,4 +51,14 @@ describe('statusOf', () => {
     expect(statusOf(3850, 3852)).toEqual({ kind: 'ready', contest: 3850 });
     expect(statusOf(3850, null)).toEqual({ kind: 'waiting', contest: 3850 });
   });
+
+  // Base desatualizada: salvo dia 15, mas o 3852 já tinha saído dia 14; o jogo vale para o 3853.
+  it('pula concursos sorteados antes do dia em que o jogo foi salvo', () => {
+    const dates: Record<number, string> = { 3852: '14/12/2026', 3853: '15/12/2026' };
+    const drawnOn = (n: number) => dates[n] ?? null;
+    expect(statusOf(3852, 3853, '2026-12-15T13:00:00.000Z', drawnOn)).toEqual({ kind: 'ready', contest: 3853 });
+    expect(statusOf(3852, 3852, '2026-12-15T13:00:00.000Z', drawnOn)).toEqual({ kind: 'waiting', contest: 3853 });
+    expect(statusOf(3853, 3853, '2026-12-15T13:00:00.000Z', drawnOn)).toEqual({ kind: 'ready', contest: 3853 });
+    expect(statusOf(3852, 3853, 'data ruim', drawnOn)).toEqual({ kind: 'ready', contest: 3852 });
+  });
 });

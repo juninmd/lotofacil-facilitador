@@ -48,5 +48,6 @@ describe('fetchNewer', () => {
     const r = await fetchNewer(10, fetchGame);
     expect(r.games).toHaveLength(MAX_CATCH_UP);
     expect(Math.min(...nums(r.games))).toBe(1000 - MAX_CATCH_UP + 1);
+    expect(r.failed).toBe(true); // ficou um buraco: a tela precisa avisar
   });
 });

@@ -46,7 +46,7 @@ describe('createMyGames', () => {
   it('ignora conteúdo corrompido ou adulterado no armazenamento', () => {
     kv.setItem('lf_mygames_lotofacil', '{nope');
     expect(createMyGames('lotofacil', kv, deps).list()).toEqual([]);
-    kv.setItem('lf_mygames_lotofacil', JSON.stringify([{ id: 'a', numbers: ['<img>'], label: 1, savedAt: '', firstContest: 1 }, { id: 'b', numbers: [1, 2], label: 'ok', savedAt: '', firstContest: 2 }]));
+    kv.setItem('lf_mygames_lotofacil', JSON.stringify([{ id: 'a', numbers: ['<img>'], label: 1, savedAt: '', firstContest: 1 }, { id: 'b', numbers: [1, 2], label: 'ok', savedAt: '', firstContest: 2 }, { id: 'c', numbers: [1, 1, 2], label: 'dup', savedAt: '', firstContest: 2 }]));
     expect(createMyGames('lotofacil', kv, deps).list().map((t) => t.id)).toEqual(['b']);
   });
 

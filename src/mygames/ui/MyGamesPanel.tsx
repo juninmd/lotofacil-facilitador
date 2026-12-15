@@ -52,7 +52,7 @@ const MyGamesPanel: React.FC<Props> = ({ lottery, volante, history, checker }) =
         {!latest && tickets.length > 0 && <p role="status" className="mb-3 text-sm text-violet-300">Carregando os concursos para conferir…</p>}
         {tickets.length === 0
           ? <p className="text-sm text-white/60">Gere um palpite e toque em “☆ Salvar em Meus jogos”, ou digite abaixo o jogo que você fez na lotérica. Quando o concurso sair, o resultado aparece aqui.</p>
-          : <ul className="grid gap-3">{tickets.map((t) => <TicketCard key={t.id} ticket={t} contest={byNumero.get(t.firstContest) ?? null} latest={latest?.numero ?? null} checker={checker} onRemove={() => remove(t.id)} />)}</ul>}
+          : <ul className="grid gap-3">{tickets.map((t) => <TicketCard key={t.id} ticket={t} contestOf={(n) => byNumero.get(n) ?? null} latest={latest?.numero ?? null} checker={checker} onRemove={() => remove(t.id)} />)}</ul>}
         <p className="mt-3 text-xs text-white/45">Os jogos ficam só neste navegador.</p>
       </Card>
       <Card eyebrow="Conferir" title="Conferir ou salvar um jogo">

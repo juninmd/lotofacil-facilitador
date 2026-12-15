@@ -33,7 +33,7 @@ export const useLotofacilData = () => {
       if (!alive) return;
       if (games.length) setHistory((h) => mergeNewestFirst(h, games));
       const top = Math.max(knownMax, ...games.map((g) => g.numero));
-      if (failed) setNotice(`A Caixa não respondeu agora. Mostrando o histórico até o concurso ${top}.`);
+      if (failed) setNotice(`A Caixa não entregou todos os concursos novos agora. O histórico vai até o concurso ${top} e pode ter lacunas recentes.`);
     })();
     return () => { alive = false; };
   }, []);
