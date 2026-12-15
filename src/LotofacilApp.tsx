@@ -17,7 +17,8 @@ function LotofacilApp() {
     <>
       <Header latest={data.latest} />
       <Tabs active={tab} onChange={setTab} />
-      {data.loading && <p role="status" className="mb-4 flex items-center justify-center gap-2 text-sm text-violet-300"><Spinner /> Carregando dados da Lotofácil…</p>}
+      {data.loading && <p role="status" className="mb-4 flex items-center justify-center gap-2 text-sm text-violet-300"><Spinner /> Carregando o histórico da Lotofácil…</p>}
+      {data.notice && <p role="status" className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-center text-sm text-amber-100">{data.notice}</p>}
       {data.error && <p role="alert" className="mb-4 rounded-xl border border-rose-400/30 bg-rose-400/10 p-3 text-center text-sm text-rose-200">{data.error}</p>}
       <main id={panelDomId(tab)} role="tabpanel" aria-labelledby={tabDomId(tab)} tabIndex={0}>
         {tab === 'generator' && <GeneratorPanel games={data.games} disabled={data.loading || data.games.length === 0} />}

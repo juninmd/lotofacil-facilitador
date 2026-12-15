@@ -14,6 +14,7 @@ import { generateBiLstmGame } from './utils/biLstmStrategy';
 import { generateOptimizedGame } from './utils/optimizedGenerator';
 import { estimateBias, topByBias } from './utils/bias/biasModel';
 import { antiSharePick, fitPopularity } from './utils/popularity';
+import { loadBundled } from './lotofacil/history';
 
 // Registro único dos geradores (DRY): a UI itera sobre esta lista em vez de
 // repetir um bloco de JSX por algoritmo.
@@ -31,13 +32,12 @@ export interface Algorithm {
 }
 
 // VPE usa o histórico COMPLETO (viés é sutil: precisa de milhares de concursos), carregado sob demanda.
-const loadAll = () => import('./data/lotofacil-history.json').then((m) => m.default as unknown as LotofacilResult[]);
 let vpeModel: Promise<ReturnType<typeof estimateBias>> | null = null;
-const loadVpe = () => (vpeModel ??= loadAll().then((all) =>
+const loadVpe = () => (vpeModel ??= loadBundled().then((all) =>
   estimateBias([...all].sort((a, b) => a.numero - b.numero).map((g) => g.listaDezenas))));
 // VPE-R: mesmo núcleo do VPE; a fronteira troca por dezenas que menos dividem o prêmio 14/15.
 let popModel: Promise<number[]> | null = null;
-const loadPop = () => (popModel ??= loadAll().then(fitPopularity));
+const loadPop = () => (popModel ??= loadBundled().then(fitPopularity));
 
 export const ALGORITHMS: Algorithm[] = [
   { id: 'vpe', label: 'VPE (viés persistente)', hint: 'Bayes empírico, único com evidência', group: 'Estatístico', run: async (_h, q) => topByBias(await loadVpe(), q) },
