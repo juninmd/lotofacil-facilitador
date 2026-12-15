@@ -68,7 +68,9 @@ Para fazer o deploy manualmente:
 1. `pnpm build` — gera os arquivos em `dist/`
 2. `pnpm preview` — visualiza localmente o build antes de publicar
 
-O workflow `.github/workflows/pages.yml` cuida do restante: compila, comuta para a branch `gh-pages` e empurra os artefatos para o GitHub Pages.
+O workflow `.github/workflows/pages.yml` cuida do restante: o job `check` roda `pnpm lint`, `tsc -b` e `pnpm test`, e só se passarem o job `deploy` compila e publica no GitHub Pages.
+
+**Rollback:** reverta o commit em `master` (`git revert <sha>` e push, ou PR de revert); o deploy roda de novo com a versão anterior. Para republicar sem commit novo, use *Run workflow* em `Deploy to GitHub Pages` (`workflow_dispatch`).
 
 Também há um workflow de `auto-merge-billing-blocked.yml` que garante que os checks de spending limit não bloqueiem o merge automático dos PRs.
 
