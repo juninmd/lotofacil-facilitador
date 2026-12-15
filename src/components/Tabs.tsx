@@ -7,6 +7,7 @@ export const TABS = [
   { id: 'stats', label: 'Estatísticas', icon: '📊' },
   { id: 'odds', label: 'Chances', icon: '🧮' },
   { id: 'search', label: 'Concursos', icon: '🔎' },
+  { id: 'mygames', label: 'Meus jogos', icon: '⭐' },
 ] as const;
 export type TabId = (typeof TABS)[number]['id'];
 

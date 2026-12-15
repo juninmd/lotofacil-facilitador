@@ -8,6 +8,12 @@ import OddsPanel from './components/OddsPanel';
 import SearchPanel from './components/SearchPanel';
 import { Spinner } from './components/ui';
 import { useLotofacilData } from './hooks/useLotofacilData';
+import MyGamesPanel from './mygames/ui/MyGamesPanel';
+import type { Checker } from './mygames/ui/TicketCard';
+import { lotofacilPrize } from './mygames/check';
+
+const VOLANTE = { n: 25, minMarks: 15, maxMarks: 20 };
+const CHECKER: Checker = { draws: (c) => [c.listaDezenas], prize: lotofacilPrize, label: (n) => n };
 
 function LotofacilApp() {
   const [tab, setTab] = useState<TabId>('generator');
@@ -26,6 +32,7 @@ function LotofacilApp() {
         {tab === 'stats' && <StatsPanel latest={data.latest} frequency={data.frequency} delays={data.delays} missingInCycle={data.missingInCycle} total={data.games.length} />}
         {tab === 'odds' && <OddsPanel />}
         {tab === 'search' && <SearchPanel />}
+        {tab === 'mygames' && <MyGamesPanel lottery="lotofacil" volante={VOLANTE} history={data.history} checker={CHECKER} />}
       </main>
     </>
   );

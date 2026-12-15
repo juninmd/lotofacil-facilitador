@@ -3,10 +3,11 @@ import { Button } from '@juninmd/sonido';
 import LotteryBall from '../LotteryBall';
 import { Callout, Meter, Stat } from './ui';
 import ShareMeter from './ShareMeter';
+import SaveTicketButton from '../mygames/ui/SaveTicketButton';
 import { formatBRL } from '../format';
 import type { BacktestResult, ProjectedStats } from '../utils/statistics';
 
-interface Props { game: number[]; confidence: number; projected: ProjectedStats | null; backtest: BacktestResult | null }
+interface Props { game: number[]; confidence: number; projected: ProjectedStats | null; backtest: BacktestResult | null; label: string; nextContest: number | null }
 
 const copy = async (text: string, flag: (v: boolean) => void) => {
   try { await navigator.clipboard.writeText(text); flag(true); setTimeout(() => flag(false), 1800); } catch { /* sem permissão de clipboard */ }
@@ -16,7 +17,7 @@ const copy = async (text: string, flag: (v: boolean) => void) => {
 const clickerScript = (g: number[]) =>
   `(function(){[${g.join(',')}].forEach(n=>{const el=document.getElementById('n'+String(n).padStart(2,'0'));if(el)el.click();});})();`;
 
-const GameResult: React.FC<Props> = ({ game, confidence, projected, backtest }) => {
+const GameResult: React.FC<Props> = ({ game, confidence, projected, backtest, label, nextContest }) => {
   const [copied, setCopied] = useState(false);
   const [jsCopied, setJsCopied] = useState(false);
   return (
@@ -37,6 +38,7 @@ const GameResult: React.FC<Props> = ({ game, confidence, projected, backtest }) 
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         <Button variant="ghost" size="sm" onClick={() => copy(game.join(' '), setCopied)}>{copied ? '✓ Copiado' : 'Copiar dezenas'}</Button>
         <Button variant="ghost" size="sm" onClick={() => copy(clickerScript(game), setJsCopied)}>{jsCopied ? '✓ Script copiado' : 'Copiar script do volante'}</Button>
+        <SaveTicketButton lottery="lotofacil" numbers={game} label={label} nextContest={nextContest} />
       </div>
       {backtest && (
         <div className="mt-5 border-t border-white/10 pt-4">

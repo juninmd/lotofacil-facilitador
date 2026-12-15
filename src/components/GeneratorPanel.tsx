@@ -32,13 +32,14 @@ const GeneratorPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }> 
   const [quantity, setQuantity] = useState(15);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ game: number[]; confidence: number; projected: ProjectedStats; backtest: BacktestResult } | null>(null);
+  const [result, setResult] = useState<{ algo: AlgorithmId; game: number[]; confidence: number; projected: ProjectedStats; backtest: BacktestResult } | null>(null);
 
   const generate = async () => {
     setBusy(true); setError(null);
     try {
       const game = await findAlgorithm(algo).run(games, quantity);
       setResult({
+        algo,
         game,
         confidence: calculateConfidence(game, games),
         projected: calculateProjectedStats(game, games),
@@ -73,7 +74,7 @@ const GeneratorPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }> 
           {busy ? 'Gerando…' : '✨ Gerar palpite'}
         </Button>
         {error && <p role="alert" className="mt-3 text-sm text-rose-300">{error}</p>}
-        {result && <GameResult {...result} />}
+        {result && <GameResult {...result} label={`${findAlgorithm(result.algo).label} · ${result.game.length} dezenas`} nextContest={games[0] ? games[0].numero + 1 : null} />}
       </Card>
       <SimulationPanel games={games} disabled={disabled} />
     </div>
