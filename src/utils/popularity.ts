@@ -71,3 +71,23 @@ export const antiSharePick = (probs: ArrayLike<number>, beta: number[], k = 15):
   const fill = rank.slice(keep, keep + 10).sort((a, b) => beta[a - 1] - beta[b - 1] || a - b);
   return [...rank.slice(0, keep), ...fill.slice(0, k - keep)].sort((a, b) => a - b);
 };
+
+/**
+ * Quanto a mais (+) ou a menos (−) de ganhadores dividiria 14/15 pontos, contra um jogo
+ * médio. Uma aposta de k dezenas contém C(k,15) jogos; a média de Σβ entre eles é
+ * (15/k)·Σβ, e o jogo médio do volante tem 0,6·Σβ de todas as dezenas.
+ */
+export const shareVsAverage = (beta: number[], ticket: number[]): number => {
+  if (ticket.length === 0) return 0;
+  const all = beta.reduce((a, b) => a + b, 0);
+  return Math.exp((15 / ticket.length) * ticketPopularity(beta, ticket) - (15 / N) * all) - 1;
+};
+
+/** Troca de uma dezena que mais reduz a divisão do prêmio, ou null se nenhuma reduz. */
+export const bestSwap = (beta: number[], ticket: number[]): { out: number; in: number } | null => {
+  const has = new Set(ticket);
+  const b = (n: number) => beta[n - 1] ?? 0;
+  const out = [...has].sort((x, y) => b(y) - b(x) || x - y)[0];
+  const inn = Array.from({ length: N }, (_, i) => i + 1).filter((n) => !has.has(n)).sort((x, y) => b(x) - b(y) || x - y)[0];
+  return out !== undefined && inn !== undefined && b(inn) < b(out) ? { out, in: inn } : null;
+};

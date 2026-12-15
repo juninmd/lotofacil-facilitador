@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@juninmd/sonido';
 import LotteryBall from '../LotteryBall';
 import { Callout, Meter, Stat } from './ui';
+import ShareMeter from './ShareMeter';
 import { formatBRL } from '../format';
 import type { BacktestResult, ProjectedStats } from '../utils/statistics';
 
@@ -32,6 +33,7 @@ const GameResult: React.FC<Props> = ({ game, confidence, projected, backtest }) 
         {projected && <Stat label="Acertos esperados" value={projected.averageHits.toFixed(2)} sub="média histórica do jogo" />}
         {projected && <Stat label="Prêmio médio" value={formatBRL(projected.estimatedPrize)} tone="warn" sub="por concurso (histórico)" />}
       </div>
+      <div className="mt-3"><ShareMeter ticket={game} /></div>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         <Button variant="ghost" size="sm" onClick={() => copy(game.join(' '), setCopied)}>{copied ? '✓ Copiado' : 'Copiar dezenas'}</Button>
         <Button variant="ghost" size="sm" onClick={() => copy(clickerScript(game), setJsCopied)}>{jsCopied ? '✓ Script copiado' : 'Copiar script do volante'}</Button>

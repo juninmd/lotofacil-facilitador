@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { LotofacilResult } from '../game';
 import { mulberry32, sampleK } from './mc/rng';
-import { antiSharePick, fitPopularity, ticketPopularity } from './popularity';
+import { antiSharePick, bestSwap, fitPopularity, shareVsAverage, ticketPopularity } from './popularity';
 
 const ALL = Array.from({ length: 25 }, (_, i) => i + 1);
 // Concurso sintético: quanto mais dezenas "populares" saem, mais ganhadores de 14.
@@ -64,5 +64,36 @@ describe('antiSharePick', () => {
     expect(pick).toHaveLength(20);
     expect(pick).toContain(25);
     expect(pick.slice(0, 15)).toEqual(ALL.slice(0, 15));
+  });
+});
+
+describe('shareVsAverage / bestSwap', () => {
+  const beta = ALL.map((n) => (n <= 5 ? 0.04 : n >= 21 ? -0.04 : 0));
+
+  it('sem modelo (β = 0) o jogo divide como a média e não há troca', () => {
+    const zero = new Array(25).fill(0);
+    expect(shareVsAverage(zero, ALL.slice(0, 15))).toBe(0);
+    expect(bestSwap(zero, ALL.slice(0, 15))).toBeNull();
+  });
+
+  it('o volante inteiro é a própria média (qualquer tamanho de aposta)', () => {
+    expect(shareVsAverage(beta, ALL)).toBeCloseTo(0, 12);
+  });
+
+  it('dezenas populares dividem mais que a média; impopulares, menos', () => {
+    expect(shareVsAverage(beta, ALL.slice(0, 15))).toBeGreaterThan(0);
+    expect(shareVsAverage(beta, ALL.slice(10))).toBeLessThan(0);
+  });
+
+  it('a troca sugerida tira a dezena mais popular e reduz a divisão', () => {
+    const t = ALL.slice(0, 15);
+    const swap = bestSwap(beta, t);
+    expect(swap).toEqual({ out: 1, in: 21 });
+    const after = t.filter((n) => n !== swap!.out).concat(swap!.in);
+    expect(shareVsAverage(beta, after)).toBeLessThan(shareVsAverage(beta, t));
+  });
+
+  it('jogo já sem dezena trocável vantajosa não sugere troca', () => {
+    expect(bestSwap(beta, ALL.slice(10))).toBeNull();
   });
 });
