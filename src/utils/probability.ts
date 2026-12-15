@@ -9,15 +9,17 @@ export const DRAWN = 15; // dezenas sorteadas
 export const UNIVERSE = 25; // dezenas do volante
 const BASE_PRICE = 3.5; // preço da aposta simples de 15 dezenas (R$)
 
-// Coeficiente binomial C(n, r) exato (multiplicativo, estável até os valores da Lotofácil).
+// Coeficiente binomial C(n, r). Conta em BigInt porque acima de 2^53 (n >= 56) o
+// produto em ponto flutuante erra a parte inteira (issue #102); o retorno é o
+// Number mais próximo do valor exato.
 export const comb = (n: number, r: number): number => {
   if (r < 0 || r > n) return 0;
   r = Math.min(r, n - r);
-  let result = 1;
+  let result = 1n;
   for (let i = 0; i < r; i++) {
-    result = (result * (n - i)) / (i + 1);
+    result = (result * BigInt(n - i)) / BigInt(i + 1);
   }
-  return Math.round(result);
+  return Number(result);
 };
 
 // P(exatamente `hits` acertos ao marcar `marks` dezenas).
