@@ -12,8 +12,8 @@ importers:
   .:
     dependencies:
       '@juninmd/sonido':
-        specifier: ^2.16.0
-        version: 2.16.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^3.21.0
+        version: 3.21.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tensorflow/tfjs':
         specifier: ^4.22.0
         version: 4.22.0(seedrandom@3.0.5)
@@ -264,13 +264,13 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@juninmd/sonido@2.16.0':
-    resolution: {integrity: sha512-7V4f38yrBZw5s0+W3ipUMTRvPlK3D59dDDnjVKrp+RdN6/fGjqEqykbOkCrvdsbdmmCiUp3x9PIxgYc6Rsi4wA==}
+  '@juninmd/sonido@3.21.0':
+    resolution: {integrity: sha512-iRxZsknh3wm1IOu+o1PNUigA7uWHdmFxqBbwuZMvyei8IyppcB76z7R7PtBSkwyWm/5upiNEu5pjYla1UrboeQ==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
-      react: '>=18'
-      react-dom: '>=18'
+      react: '>=19'
+      react-dom: '>=19'
 
   '@keyv/bigmap@1.3.1':
     resolution: {integrity: sha512-WbzE9sdmQtKy8vrNPa9BRnwZh5UF4s1KTmSK0KUVLo3eff5BlQNNWDnFOouNpKfPKDnms9xynJjsMYjMaT/aFQ==}
@@ -1983,7 +1983,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@juninmd/sonido@2.16.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@juninmd/sonido@3.21.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
