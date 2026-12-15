@@ -5,15 +5,17 @@ name: Update lottery data
 on:
   schedule: [{ cron: '0 2 * * *' }] # 23h em Brasília, depois dos sorteios do dia
   workflow_dispatch:
-permissions: { contents: write, actions: write }
+permissions: { contents: read }
 concurrency: { group: data, cancel-in-progress: false }
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60 # 9 loterias × até 5 min cada, mais lint e testes
+    permissions: { contents: write, actions: write }
     steps:
+      # Sem credencial persistida: install e fetch (JSON de terceiros) não enxergam o token.
       - uses: actions/checkout@v7
-        with: { ref: master }
+        with: { ref: master, persist-credentials: false }
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: pnpm }
@@ -21,7 +23,7 @@ jobs:
       - name: Baixar históricos
         run: |
           for id in lotofacil megasena quina duplasena diadesorte timemania lotomania maismilionaria supersete; do
-            timeout 600 node scripts/fetch_history.mjs "$id" || echo "::warning::$id não atualizou; o histórico anterior foi mantido"
+            timeout 300 node scripts/fetch_history.mjs "$id" || echo "::warning::$id não atualizou; o histórico anterior foi mantido"
           done
       - id: diff
         run: git diff --quiet -- src/data || echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -33,7 +35,11 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add src/data
           git commit -m "chore(data): atualiza históricos das loterias"
-          git push origin HEAD:master
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          # master pode ter andado durante o job: o commit só toca src/data/, então rebase é seguro.
+          git pull --rebase "$remote" master
+          git push "$remote" HEAD:master
+        env: { GH_TOKEN: '${{ github.token }}' }
       - if: steps.diff.outputs.changed == 'true'
         run: gh workflow run pages.yml --ref master
         env: { GH_TOKEN: '${{ github.token }}' }
