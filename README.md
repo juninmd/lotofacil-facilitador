@@ -10,11 +10,12 @@ Este projeto é uma aplicação web desenvolvida para auxiliar na geração e an
 
 | Aba | O que faz |
 |---|---|
-| ✨ Gerador | Gera jogos com 14 estratégias (heurísticas, Markov, ML, genético, ensemble) e desdobramento |
+| ✨ Gerador | Começa pelo VPE e VPE-R (os únicos que passaram fora da amostra); outras 17 estratégias ficam em "Explorar". Mostra quanto o jogo dividiria o prêmio de 14/15 |
 | 🎲 Monte Carlo | Portfólio de jogos com pouca sobreposição e jogos "menos disputados" |
 | 📊 Estatísticas | Frequência, atrasos e dezenas faltantes no ciclo, com o último concurso |
 | 🧮 Chances | Probabilidade exata (hipergeométrica) e custo por quantidade de dezenas marcadas |
 | 🔎 Concursos | Busca de concursos anteriores |
+| ⭐ Meus jogos | Guarda apostas no navegador e confere sozinho quando o concurso sai (acertos e prêmio do rateio) |
 
 O seletor no topo troca para as outras loterias da Caixa: Mega-Sena, Quina, Dupla Sena, Dia de Sorte, Timemania, Lotomania, +Milionária e Super Sete (`#<id>` na URL abre direto, ex. `#quina`); veja [Outras loterias](#outras-loterias-da-caixa).
 
