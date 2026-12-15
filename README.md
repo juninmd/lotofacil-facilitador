@@ -57,7 +57,7 @@ pnpm dev            # http://localhost:5173
 
 ### Dados
 
-O histórico fica versionado em `src/data/lotofacil-history.json`; `pnpm data:update` o atualiza. Não há variáveis de ambiente obrigatórias.
+O histórico fica versionado em `src/data/<loteria>-history.json`; `pnpm data:update` (ou `node scripts/fetch_history.mjs <id>`) o atualiza. O workflow `data.yml` faz isso todo dia às 23h (Brasília) para as 9 loterias: commita só `src/data/` depois de lint, tipos e testes e dispara o deploy. O script recusa gravar um histórico menor que o salvo (falha parcial da fonte); `--force` libera. A aba da Lotofácil abre com esse histórico e só pede à API da Caixa os concursos mais novos. Não há variáveis de ambiente obrigatórias.
 
 ### Deploy
 

@@ -1,0 +1,39 @@
+name: Update lottery data
+# Mantém os históricos versionados em dia sem ninguém rodar script. Commit só de
+# src/data/, depois de lint, tipos e testes; push feito com GITHUB_TOKEN não dispara
+# o deploy, então ele é chamado por workflow_dispatch (que ainda roda o próprio check).
+on:
+  schedule: [{ cron: '0 2 * * *' }] # 23h em Brasília, depois dos sorteios do dia
+  workflow_dispatch:
+permissions: { contents: write, actions: write }
+concurrency: { group: data, cancel-in-progress: false }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: master }
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Baixar históricos
+        run: |
+          for id in lotofacil megasena quina duplasena diadesorte timemania lotomania maismilionaria supersete; do
+            timeout 600 node scripts/fetch_history.mjs "$id" || echo "::warning::$id não atualizou; o histórico anterior foi mantido"
+          done
+      - id: diff
+        run: git diff --quiet -- src/data || echo "changed=true" >> "$GITHUB_OUTPUT"
+      - if: steps.diff.outputs.changed == 'true'
+        run: pnpm lint && pnpm exec tsc -b && pnpm test
+      - if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add src/data
+          git commit -m "chore(data): atualiza históricos das loterias"
+          git push origin HEAD:master
+      - if: steps.diff.outputs.changed == 'true'
+        run: gh workflow run pages.yml --ref master
+        env: { GH_TOKEN: '${{ github.token }}' }
