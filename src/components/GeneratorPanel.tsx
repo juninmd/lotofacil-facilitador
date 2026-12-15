@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from '@juninmd/sonido';
-import { ALGORITHMS, GROUPS, findAlgorithm, type AlgorithmId } from '../algorithms';
+import { ALGORITHMS, DEFAULT_ALGORITHM, GROUPS, findAlgorithm, type Algorithm, type AlgorithmId } from '../algorithms';
 import type { LotofacilResult } from '../game';
 import { backtestGame, calculateConfidence, calculateProjectedStats, type BacktestResult, type ProjectedStats } from '../utils/statistics';
 import { ticketCost } from '../utils/probability';
@@ -10,9 +10,25 @@ import GameResult from './GameResult';
 import SimulationPanel from './SimulationPanel';
 
 const SIZES = [15, 16, 17, 18, 19, 20];
+const RECOMMENDED = ALGORITHMS.filter((a) => a.recommended);
+const OTHERS = ALGORITHMS.filter((a) => !a.recommended);
+
+const AlgoGroup: React.FC<{ legend: string; list: Algorithm[]; algo: AlgorithmId; onPick: (id: AlgorithmId) => void }> = ({ legend, list, algo, onPick }) => (
+  <fieldset className="mb-4 last:mb-0">
+    <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-white/45">{legend}</legend>
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+      {list.map((a) => (
+        <Button key={a.id} type="button" aria-pressed={algo === a.id} onClick={() => onPick(a.id)} size="sm" variant={algo === a.id ? 'primary' : 'ghost'} appearance={algo === a.id ? 'solid' : 'outline'} className="lc-algo">
+          <strong>{a.label}</strong>
+          <span>{a.hint}</span>
+        </Button>
+      ))}
+    </div>
+  </fieldset>
+);
 
 const GeneratorPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }> = ({ games, disabled }) => {
-  const [algo, setAlgo] = useState<AlgorithmId>('smart');
+  const [algo, setAlgo] = useState<AlgorithmId>(DEFAULT_ALGORITHM);
   const [quantity, setQuantity] = useState(15);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,19 +53,11 @@ const GeneratorPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }> 
   return (
     <div className="grid gap-6">
       <Card eyebrow="Gerador" title="Escolha o algoritmo">
-        {GROUPS.map((g) => (
-          <fieldset key={g} className="mb-4 last:mb-0">
-            <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-white/45">{g}</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-              {ALGORITHMS.filter((a) => a.group === g).map((a) => (
-                <Button key={a.id} type="button" aria-pressed={algo === a.id} onClick={() => setAlgo(a.id)} size="sm" variant={algo === a.id ? 'primary' : 'ghost'} appearance={algo === a.id ? 'solid' : 'outline'} className="lc-algo">
-                  <strong>{a.label}</strong>
-                  <span>{a.hint}</span>
-                </Button>
-              ))}
-            </div>
-          </fieldset>
-        ))}
+        <AlgoGroup legend="Recomendados · passaram fora da amostra" list={RECOMMENDED} algo={algo} onPick={setAlgo} />
+        <details className="mt-3">
+          <summary className="cursor-pointer py-2 text-sm font-semibold text-violet-200">Explorar outros {OTHERS.length} algoritmos</summary>
+          {GROUPS.map((g) => <AlgoGroup key={g} legend={g} list={OTHERS.filter((a) => a.group === g)} algo={algo} onPick={setAlgo} />)}
+        </details>
         <div className="mt-5 border-t border-white/10 pt-4">
           <p id="qty" className="mb-2 text-sm font-medium text-white/80">Dezenas na aposta</p>
           <div role="group" aria-labelledby="qty" className="flex flex-wrap gap-2">

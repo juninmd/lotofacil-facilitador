@@ -28,6 +28,8 @@ export interface Algorithm {
   label: string;
   hint: string;
   group: 'Estatístico' | 'Machine Learning' | 'Probabilístico';
+  /** Passou no critério de promoção fora da amostra (docs/LEARNINGS.md): vai para o topo do gerador. */
+  recommended?: true;
   run: (history: LotofacilResult[], quantity: number) => number[] | Promise<number[]>;
 }
 
@@ -40,8 +42,8 @@ let popModel: Promise<number[]> | null = null;
 const loadPop = () => (popModel ??= loadBundled().then(fitPopularity));
 
 export const ALGORITHMS: Algorithm[] = [
-  { id: 'vpe', label: 'VPE (viés persistente)', hint: 'Bayes empírico, único com evidência', group: 'Estatístico', run: async (_h, q) => topByBias(await loadVpe(), q) },
-  { id: 'vpeR', label: 'VPE-R (anti-rateio)', hint: 'VPE que divide menos o prêmio 14/15', group: 'Estatístico', run: async (_h, q) => antiSharePick((await loadVpe()).probs, await loadPop(), q) },
+  { id: 'vpe', label: 'VPE (viés persistente)', hint: 'Bayes empírico, único com evidência', group: 'Estatístico', recommended: true, run: async (_h, q) => topByBias(await loadVpe(), q) },
+  { id: 'vpeR', label: 'VPE-R (anti-rateio)', hint: 'VPE que divide menos o prêmio 14/15', group: 'Estatístico', recommended: true, run: async (_h, q) => antiSharePick((await loadVpe()).probs, await loadPop(), q) },
   { id: 'smart', label: 'Smart', hint: 'Gaussiana e pesos', group: 'Estatístico', run: (h, q) => generateSmartGame(h, undefined, q) },
   { id: 'optimized', label: 'Padrões reais', hint: 'Filtra pelos limites empíricos', group: 'Estatístico', run: (h, q) => generateOptimizedGame(h, q) },
   { id: 'consensus', label: 'Consenso', hint: 'União ponderada dos melhores', group: 'Estatístico', run: (h, q) => generateConsensusGame(h, q) },
@@ -62,4 +64,5 @@ export const ALGORITHMS: Algorithm[] = [
 ];
 
 export const GROUPS: Algorithm['group'][] = ['Estatístico', 'Probabilístico', 'Machine Learning'];
+export const DEFAULT_ALGORITHM: AlgorithmId = 'vpe';
 export const findAlgorithm = (id: AlgorithmId): Algorithm => ALGORITHMS.find((a) => a.id === id) ?? ALGORITHMS[0];
