@@ -54,7 +54,7 @@ function LotteryPage<T extends string>({ badge, title, lead, latest, balls, tabs
         hasPanels
         className="lc-tabs mx-auto mb-6 max-w-3xl"
       />
-      <div className="mx-auto mb-4 grid max-w-3xl gap-3 empty:hidden">
+      <div className="mb-4 grid gap-3 empty:hidden">
         {loading && <Alert icon={<Spinner />}>{loading}</Alert>}
         {notice && <Alert tone="warning">{notice}</Alert>}
         {error && <Alert tone="danger">{error}</Alert>}

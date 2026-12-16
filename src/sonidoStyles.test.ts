@@ -38,6 +38,16 @@ describe('sonidoStyles', () => {
     for (const name of withOwnCss) expect(imported, `${name}.css`).toContain(`@juninmd/sonido/css/${name}.css'`);
   });
 
+  it('declares the cascade layer order before any Sonido CSS', () => {
+    // Sem isto o preflight do Tailwind vence o Sonido e os botões perdem fundo, borda e padding.
+    const first = imported.indexOf("import './layers.css'");
+    expect(first).toBeGreaterThan(-1);
+    expect(first).toBeLessThan(imported.indexOf("@juninmd/sonido/css/"));
+    const order = readFileSync(join(SRC, 'layers.css'), 'utf8').match(/@layer ([^;]+);/)?.[1].split(',').map((s) => s.trim()) ?? [];
+    expect(order.indexOf('base')).toBeLessThan(order.indexOf('sonido.components'));
+    expect(order.indexOf('sonido.motion')).toBeLessThan(order.indexOf('utilities'));
+  });
+
   it('keeps the shared base (tokens, themes, reset) and not the full bundle', () => {
     expect(imported).toContain("@juninmd/sonido/css/base.css'");
     for (const file of sourceFiles(SRC)) expect(readFileSync(file, 'utf8'), file).not.toContain("'@juninmd/sonido/styles.css'");

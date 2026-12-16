@@ -28,7 +28,7 @@ function LotofacilApp() {
       lead="Portfólios otimizados por simulação, jogos menos disputados e matemática transparente, sem prometer o que nenhum método consegue entregar."
       latest={data.latest}
       balls={data.latest && (
-        <div className="flex max-w-md flex-wrap justify-center gap-1.5">
+        <div className="flex flex-wrap justify-center gap-1.5">
           {data.latest.listaDezenas.map((n, i) => <LotteryBall key={n} number={n} size="sm" delay={i * 30} />)}
         </div>
       )}

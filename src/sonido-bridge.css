@@ -25,12 +25,35 @@
   --sn-font-display: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --sn-radius: 0.85rem;
   --sn-radius-lg: 1.25rem;
+  /* Ação principal em violeta (o tema escuro do Sonido usa branco). Branco sobre
+     violet-600: 5,7:1. A barra preenchida dos sliders usa o gradiente da marca. */
+  --sn-color-btn-primary-bg: #7c3aed;
+  --sn-color-btn-primary-fg: #fff;
+  --sn-color-btn-primary-border: #7c3aed;
+  --sn-color-btn-primary-press: #5b21b6;
+  /* O Sonido reserva 72 px no topo (e 76 no pé) para barras fixas que este app não
+     tem: ao rolar até o palpite, sobrava uma faixa do cartão anterior no topo. */
+  scroll-padding-top: var(--sn-space-4);
+  scroll-padding-bottom: var(--sn-space-4);
 }
 
-/* No celular o cartão devolve 8 px de cada lado ao conteúdo (bolas, volante 10×10). */
+/* No celular o cartão devolve 8 px de cada lado ao conteúdo (bolas, volante 10×10).
+   Vai no próprio cartão: `.sn-card--pad-md` redefine a variável e ignoraria a do :root. */
 @media (max-width: 40rem) {
-  :root { --sn-card-pad: 16px; }
+  .sn-card--pad-md { --sn-card-pad: 16px; }
 }
+
+/* Trilho visível e parte preenchida no gradiente da marca. O trilho do Sonido 3.21 põe
+   uma cor (não uma imagem) na primeira camada do `background`; a declaração inteira
+   fica inválida e o Chrome desenha só o polegar. */
+.sn-slider {
+  --lc-rail: #3d3d5c;
+}
+.sn-slider__input::-webkit-slider-runnable-track {
+  background: var(--sn-gradient) 0 0 / var(--sn-pct) 100% no-repeat, var(--lc-rail);
+}
+.sn-slider__input::-moz-range-track { background: var(--lc-rail); }
+.sn-slider__input::-moz-range-progress { background: var(--sn-gradient); }
 
 /* Abas principais em largura total. Workaround: o Tabs do Sonido ainda não tem
    `fullWidth` (vem no PR 214). Em grade, as 5–6 abas quebram em 2 linhas no
@@ -72,11 +95,18 @@
 }
 
 /* Chips de seleção (algoritmo e dezenas) continuam com duas linhas, agora
-   desenhados pelo Button do Sonido em modo outline/xs. */
+   desenhados pelo Button do Sonido em modo outline. Cantos de cartão (não de
+   pílula), porque o conteúdo tem duas linhas e o texto quebra. */
 .lc-algo.sn-button,
 .lc-chip.sn-button {
   height: auto;
   padding: 0.6rem 0.75rem;
+  border-radius: var(--sn-radius);
+  white-space: normal;
+}
+.lc-algo.sn-button:not([aria-pressed="true"]),
+.lc-chip.sn-button:not([aria-pressed="true"]) {
+  --sn-btn-bg: var(--sn-color-surface-2);
 }
 .lc-algo.sn-button {
   justify-content: flex-start;
@@ -107,4 +137,8 @@
   font-weight: 400;
   white-space: normal;
 }
-
+/* Selecionado: fundo violeta, então as duas linhas herdam o branco do botão. */
+.lc-algo[aria-pressed="true"] .sn-button__label :is(strong, span),
+.lc-chip[aria-pressed="true"] .sn-button__label :is(strong, span) {
+  color: inherit;
+}

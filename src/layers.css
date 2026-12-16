@@ -1,0 +1,9 @@
+/*
+ * Ordem das camadas de cascata, declarada antes de qualquer CSS (é o primeiro import
+ * de sonidoStyles.ts). Sem ela, a primeira menção às camadas do Sonido vem antes das
+ * do Tailwind e o preflight (`* { padding: 0; border: 0 }`, `button { background:
+ * transparent }`) vence os componentes do Sonido: botões viram texto solto e cartões
+ * e StatTiles perdem o padding. É a ordem que o guia de Tailwind do Sonido indica;
+ * `properties` (valores iniciais das variáveis --tw-*) fica por baixo de tudo.
+ */
+@layer properties, theme, base, sonido.tokens, sonido.base, sonido.components, sonido.motion, components, utilities;

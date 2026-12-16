@@ -3,6 +3,8 @@
 // arquivo de componente já inclui as dependências internas dele.
 // Ao usar um componente novo do Sonido, importe o CSS dele aqui — o teste
 // `sonidoStyles.test.ts` falha se faltar algum.
+// `layers.css` vem antes de tudo: fixa a ordem Tailwind base < Sonido < utilitários.
+import './layers.css';
 import '@juninmd/sonido/css/base.css';
 import '@juninmd/sonido/css/Alert.css';
 import '@juninmd/sonido/css/Badge.css';
