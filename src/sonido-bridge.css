@@ -27,18 +27,31 @@
   --sn-radius-lg: 1.25rem;
 }
 
-/* Abas principais: o card segmentado do app em largura total. */
+/* No celular o cartão devolve 8 px de cada lado ao conteúdo (bolas, volante 10×10). */
+@media (max-width: 40rem) {
+  :root { --sn-card-pad: 16px; }
+}
+
+/* Abas principais em largura total. Workaround: o Tabs do Sonido ainda não tem
+   `fullWidth` (vem no PR 214). Em grade, as 5–6 abas quebram em 2 linhas no
+   celular em vez de espremer o texto abaixo de 13 px. */
 .lc-tabs.sn-tabs--pill {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
+  gap: 4px;
   width: 100%;
+  border-radius: var(--sn-radius-lg);
 }
 .lc-tabs .sn-tab {
-  flex: 1;
   justify-content: center;
-  border-radius: 0.75rem;
-  padding: 0 6px;
-  gap: 4px;
-  font-size: 12px;
+  min-height: var(--sn-hit);
+  border-radius: var(--sn-radius);
+  padding: 0 8px;
+  gap: 6px;
+  font-size: var(--sn-text-xs);
+}
+@media (max-width: 30rem) {
+  .lc-tab-icon { display: none; }
 }
 
 /* Valores longos ("1 em 3.268.760") precisam quebrar em cards estreitos. */
@@ -52,7 +65,7 @@
 /* A barra do Sonido mantém o gradiente de ação; estas variantes preservam
    o verde/neutro que o comparativo de algoritmos já usava. */
 .lc-meter--gain .sn-progress__bar {
-  background: linear-gradient(90deg, #34d399, #14b8a6);
+  background: linear-gradient(90deg, var(--color-gain), #14b8a6);
 }
 .lc-meter--neutral .sn-progress__bar {
   background: linear-gradient(90deg, #94a3b8, #64748b);
@@ -90,7 +103,8 @@
 .lc-algo .sn-button__label span,
 .lc-chip .sn-button__label span {
   color: var(--sn-color-text-dim);
-  font-size: 11px;
+  font-size: var(--sn-text-xs);
   font-weight: 400;
+  white-space: normal;
 }
 
