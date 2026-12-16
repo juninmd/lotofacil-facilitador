@@ -8,7 +8,7 @@ import { Spinner } from './components/ui';
 // Demais loterias em chunk próprio: quem só usa a Lotofácil não baixa os históricos delas.
 const GameApp = lazy(() => import('./games/ui/GameApp'));
 const SuperSeteApp = lazy(() => import('./supersete/ui/SuperSeteApp'));
-const fallback = <p role="status" className="flex justify-center"><Spinner /></p>;
+const fallback = <p role="status" className="flex items-center justify-center gap-2 py-10 text-sm text-fg-dim"><Spinner /> Carregando a loteria…</p>;
 
 function App() {
   const [lottery, setLottery] = useState<LotteryId>(() => lotteryFromHash(window.location.hash));
@@ -21,9 +21,9 @@ function App() {
       {game && <Suspense fallback={fallback}><GameApp key={game.id} spec={game} /></Suspense>}
       {lottery === 'supersete' && <Suspense fallback={fallback}><SuperSeteApp /></Suspense>}
       {lottery === 'lotofacil' && <LotofacilApp />}
-      <footer className="mt-10 text-center text-xs text-white/40">
-        <p className="mb-1 italic text-white/60">“Estatística existe pra dizer o possível, a matemática para fazer o impossível.”</p>
-        Aposta é entretenimento, não investimento. O sorteio é uniforme e independente — jogue com responsabilidade. +18.
+      <footer className="mt-12 border-t border-line pt-6 text-center text-xs text-fg-faint">
+        <p className="mb-1.5 text-sm italic text-fg-dim">“Estatística existe pra dizer o possível, a matemática para fazer o impossível.”</p>
+        <p>Aposta é entretenimento, não investimento. O sorteio é uniforme e independente: jogue com responsabilidade. +18.</p>
       </footer>
     </div>
   );

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Badge, Tabs } from '@juninmd/sonido';
+import LotteryPage from '../../components/LotteryPage';
 import LotteryBall from '../../LotteryBall';
-import { Spinner } from '../../components/ui';
 import { loadSuperHistory, type SuperResult } from '../history';
 import SuperGenerator from './SuperGenerator';
 import { SuperOddsCard, SuperStats } from './SuperInfo';
@@ -29,26 +28,23 @@ const SuperSeteApp: React.FC = () => {
   }, []);
   const latest = games[0];
   return (
-    <>
-      <header className="animate-rise mb-8 text-center">
-        <Badge tone="violet" dot className="uppercase tracking-[0.16em]">7 colunas de 0 a 9 · Probabilidade exata</Badge>
-        <h1 className="text-gradient mt-4 text-4xl font-black tracking-tight sm:text-6xl">Super Sete Facilitador</h1>
-        {latest && (
-          <div className="mx-auto mt-6 flex max-w-3xl flex-col items-center gap-3">
-            <p className="flex items-center justify-center gap-2 text-xs text-white/50">Concurso <Badge appearance="count" tone="accent">{latest.numero}</Badge> · {latest.dataApuracao}</p>
-            <div className="flex flex-wrap justify-center gap-1.5">{latest.listaDezenas.map((d, c) => <LotteryBall key={c} number={d} pad={false} size="sm" delay={c * 30} />)}</div>
-          </div>
-        )}
-      </header>
-      <Tabs items={TABS.map((t) => ({ key: t.key, label: t.label, icon: t.icon }))} value={tab} onChange={setTab} label="Seções do Super Sete" variant="pill" idPrefix="supersete-tab" hasPanels className="lc-tabs mx-auto mb-6 max-w-3xl" />
-      {loading && <p role="status" className="mb-4 flex items-center justify-center gap-2 text-sm text-violet-300"><Spinner /> Carregando dados do Super Sete…</p>}
-      {error && <p role="alert" className="mb-4 rounded-xl border border-rose-400/30 bg-rose-400/10 p-3 text-center text-sm text-rose-200">{error}</p>}
-      <main id={`supersete-tab-panel-${tab}`} role="tabpanel" aria-labelledby={`supersete-tab-${tab}`} tabIndex={0}>
-        {tab === 'generator' && <SuperGenerator games={games} disabled={loading || games.length === 0} />}
-        {tab === 'stats' && <SuperStats games={games} />}
-        {tab === 'odds' && <SuperOddsCard />}
-      </main>
-    </>
+    <LotteryPage
+      badge="7 colunas de 0 a 9 · Probabilidade exata"
+      title="Super Sete Facilitador"
+      latest={latest ?? null}
+      balls={latest && <div className="flex flex-wrap justify-center gap-1.5">{latest.listaDezenas.map((d, c) => <LotteryBall key={c} number={d} pad={false} size="sm" delay={c * 30} />)}</div>}
+      tabs={TABS}
+      tab={tab}
+      onTab={setTab}
+      idPrefix="supersete-tab"
+      tabsLabel="Seções do Super Sete"
+      loading={loading && 'Carregando dados do Super Sete…'}
+      error={error}
+    >
+      {tab === 'generator' && <SuperGenerator games={games} disabled={loading || games.length === 0} />}
+      {tab === 'stats' && <SuperStats games={games} />}
+      {tab === 'odds' && <SuperOddsCard />}
+    </LotteryPage>
   );
 };
 
