@@ -1,0 +1,1 @@
+var e=(e,t)=>{if(t<0||t>e)return 0;t=Math.min(t,e-t);let n=1n;for(let r=0;r<t;r++)n=n*BigInt(e-r)/BigInt(r+1);return Number(n)},t=(t,n)=>t<15||t>25||n<Math.max(0,t-10)||n>Math.min(15,t)?0:e(15,n)*e(10,t-n)/e(25,t),n=(e,n)=>{let r=0,i=Math.min(15,e);for(let a=n;a<=i;a++)r+=t(e,a);return r},r=t=>e(t,15),i=(e,t=3.5)=>r(e)*t;export{i as a,t as i,r as n,n as r,e as t};
