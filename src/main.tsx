@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@juninmd/sonido/styles.css'
+import './sonidoStyles'
 import './sonido-bridge.css'
 import './index.css'
 import App from './App.tsx'
