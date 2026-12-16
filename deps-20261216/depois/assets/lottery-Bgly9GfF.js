@@ -1,0 +1,1 @@
+var e=(e,t)=>{let n=new Float64Array(t);for(let t of e)for(let e of t)n[e-1]++;return n},t=(t,n)=>{let r=n.k/n.n,i=r*(1-r)/Math.max(1,t.length),a=Array.from(e(t,n.n),e=>e/Math.max(1,t.length)),o=a.reduce((e,t)=>e+(t-r)**2,0)/n.n,s=Math.max(o-i,1e-10),c=s/(s+i);return{probs:a.map(e=>r+c*(e-r)),sigma:Math.sqrt(s),shrink:c}};export{t};
