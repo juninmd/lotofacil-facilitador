@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Button } from '@juninmd/sonido';
 import LotteryBall from '../LotteryBall';
-import { Callout, Meter, Stat } from './ui';
+import { Callout, Card, Label, Meter, Stat, TierRow } from './ui';
+import { useReveal } from './dom';
 import ShareMeter from './ShareMeter';
 import SaveTicketButton from '../mygames/ui/SaveTicketButton';
 import { formatBRL } from '../format';
@@ -20,38 +21,33 @@ const clickerScript = (g: number[]) =>
 const GameResult: React.FC<Props> = ({ game, confidence, projected, backtest, label, nextContest }) => {
   const [copied, setCopied] = useState(false);
   const [jsCopied, setJsCopied] = useState(false);
+  useReveal('palpite', game);
   return (
-    <div className="animate-rise mt-6 rounded-2xl border border-violet-400/25 bg-violet-500/[0.07] p-4 sm:p-5" role="region" aria-label="Palpite gerado">
-      <div className="flex flex-wrap justify-center gap-2">
+    <Card id="palpite" eyebrow="Seu palpite" title={label}>
+      <div className="flex flex-wrap justify-center gap-2 py-2">
         {game.map((n, i) => <LotteryBall key={n} number={n} size="lg" delay={i * 45} />)}
       </div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-white/50">Aderência ao histórico</p>
-          <p className="mt-1 text-2xl font-bold text-white">{confidence}%</p>
+      <div className="flex flex-wrap justify-center gap-2">
+        <SaveTicketButton lottery="lotofacil" numbers={game} label={label} nextContest={nextContest} primary />
+        <Button variant="ghost" appearance="outline" onClick={() => copy(game.join(' '), setCopied)}>{copied ? '✓ Copiado' : 'Copiar dezenas'}</Button>
+        <Button variant="ghost" appearance="outline" onClick={() => copy(clickerScript(game), setJsCopied)}>{jsCopied ? '✓ Script copiado' : 'Copiar script do volante'}</Button>
+      </div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        {/* Workaround: StatTile ainda não aceita filhos (PR 214 do Sonido); o bloco imita o tile para caber a barra. */}
+        <div className="lc-tile">
+          <Label>Aderência ao histórico</Label>
+          <p className="mt-1 mb-2 text-2xl font-bold tabular-nums text-fg">{confidence}%</p>
           <Meter value={confidence / 100} label="Aderência ao histórico" />
         </div>
         {projected && <Stat label="Acertos esperados" value={projected.averageHits.toFixed(2)} sub="média histórica do jogo" />}
         {projected && <Stat label="Prêmio médio" value={formatBRL(projected.estimatedPrize)} tone="warn" sub="por concurso (histórico)" />}
       </div>
-      <div className="mt-3"><ShareMeter ticket={game} /></div>
-      <div className="mt-4 flex flex-wrap justify-center gap-2">
-        <Button variant="ghost" size="sm" onClick={() => copy(game.join(' '), setCopied)}>{copied ? '✓ Copiado' : 'Copiar dezenas'}</Button>
-        <Button variant="ghost" size="sm" onClick={() => copy(clickerScript(game), setJsCopied)}>{jsCopied ? '✓ Script copiado' : 'Copiar script do volante'}</Button>
-        <SaveTicketButton lottery="lotofacil" numbers={game} label={label} nextContest={nextContest} />
-      </div>
+      <ShareMeter ticket={game} />
       {backtest && (
-        <div className="mt-5 border-t border-white/10 pt-4">
-          <h3 className="mb-3 text-sm font-bold text-white/90">Backtest · últimos {backtest.totalGames} concursos</h3>
-          <div className="grid grid-cols-5 gap-2 text-center">
-            {([11, 12, 13, 14, 15] as const).map((k) => (
-              <div key={k} className="rounded-xl border border-white/10 bg-white/[0.04] py-2">
-                <p className="text-lg font-bold tabular-nums text-white">{backtest[k]}</p>
-                <p className="text-[11px] text-white/50">{k} pts</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+        <div className="mt-3 border-t border-line pt-5">
+          <h3 className="mb-3 text-sm font-bold text-fg">Backtest nos últimos {backtest.totalGames} concursos</h3>
+          <TierRow items={([11, 12, 13, 14, 15] as const).map((k) => ({ value: backtest[k], label: `${k} pontos` }))} />
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <Stat label="Custo" value={formatBRL(backtest.totalCost)} tone="loss" />
             <Stat label="Prêmios" value={formatBRL(backtest.totalPrize)} tone="gain" />
             <Stat label="Saldo" value={formatBRL(backtest.netProfit)} tone={backtest.netProfit >= 0 ? 'gain' : 'loss'} />
@@ -59,7 +55,7 @@ const GameResult: React.FC<Props> = ({ game, confidence, projected, backtest, la
           <div className="mt-3"><Callout tone="warn">Backtest descreve o passado. O sorteio é uniforme e independente: nenhum gerador altera a chance de acertar.</Callout></div>
         </div>
       )}
-    </div>
+    </Card>
   );
 };
 

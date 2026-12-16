@@ -20,7 +20,7 @@ const TONES: Record<BallTone, string> = {
   hit: 'from-emerald-300 via-emerald-500 to-teal-700 text-white shadow-emerald-900/50',
   ghost: 'from-white/10 to-white/5 text-white/40 shadow-none',
 };
-const SIZES: Record<BallSize, string> = { sm: 'w-8 h-8 text-xs', md: 'w-11 h-11 text-base', lg: 'w-14 h-14 text-xl' };
+const SIZES: Record<BallSize, string> = { sm: 'w-8 h-8 text-xs', md: 'w-9 h-9 text-sm sm:w-11 sm:h-11 sm:text-base', lg: 'w-14 h-14 text-xl' };
 
 /** Bola de loteria com relevo: gradiente, brilho especular e sombra. */
 const LotteryBall: React.FC<LotteryBallProps> = ({ number, tone = 'brand', size = 'md', delay = 0, pad = true }) => (

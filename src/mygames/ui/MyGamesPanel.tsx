@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Button, TextField } from '@juninmd/sonido';
+import { Alert, Button, EmptyState, TextField } from '@juninmd/sonido';
 import type { LotofacilResult } from '../../game';
 import { Callout, Card } from '../../components/ui';
 import { formatBRL } from '../../format';
@@ -49,21 +49,21 @@ const MyGamesPanel: React.FC<Props> = ({ lottery, volante, history, checker }) =
     <div className="grid gap-6">
       <Card eyebrow="Meus jogos" title={tickets.length ? `${tickets.length} jogo(s) salvo(s)` : 'Nenhum jogo salvo'}>
         {!store && <Callout tone="warn">Este navegador não deixa salvar dados; os jogos não ficam guardados.</Callout>}
-        {!latest && tickets.length > 0 && <p role="status" className="mb-3 text-sm text-violet-300">Carregando os concursos para conferir…</p>}
+        {!latest && tickets.length > 0 && <Alert>Carregando os concursos para conferir…</Alert>}
         {tickets.length === 0
-          ? <p className="text-sm text-white/60">Gere um palpite e toque em “☆ Salvar em Meus jogos”, ou digite abaixo o jogo que você fez na lotérica. Quando o concurso sair, o resultado aparece aqui.</p>
+          ? <EmptyState icon={<span aria-hidden>⭐</span>} title="Seus jogos aparecem aqui" description="Gere um palpite e toque em “☆ Salvar em Meus jogos”, ou digite abaixo o jogo que você fez na lotérica. Quando o concurso sair, o resultado aparece aqui." />
           : <ul className="grid gap-3">{tickets.map((t) => <TicketCard key={t.id} ticket={t} contestOf={(n) => byNumero.get(n) ?? null} latest={latest?.numero ?? null} checker={checker} onRemove={() => remove(t.id)} />)}</ul>}
-        <p className="mt-3 text-xs text-white/45">Os jogos ficam só neste navegador.</p>
+        <p className="text-xs text-fg-dim">Os jogos ficam só neste navegador.</p>
       </Card>
       <Card eyebrow="Conferir" title="Conferir ou salvar um jogo">
         <form onSubmit={(e) => { e.preventDefault(); check(); }} className="grid gap-3">
           <TextField id={`${lottery}-ticket`} label={`Dezenas (${volante.minMarks === volante.maxMarks ? volante.minMarks : `${volante.minMarks} a ${volante.maxMarks}`})`} inputMode="numeric" placeholder="ex.: 01 02 05 07 …" value={text} onChange={(e) => setText(e.target.value)} />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={!latest}>Conferir no concurso {latest?.numero ?? '…'}</Button>
-            {store && <Button type="button" variant="ghost" onClick={save} disabled={!latest}>☆ Salvar para o {latest ? latest.numero + 1 : '…'}</Button>}
+            {store && <Button type="button" variant="ghost" appearance="outline" onClick={save} disabled={!latest}>☆ Salvar para o {latest ? latest.numero + 1 : '…'}</Button>}
           </div>
         </form>
-        {msg && <p role={msg.ok ? 'status' : 'alert'} className={`mt-3 text-sm ${msg.ok ? 'text-emerald-200' : 'text-rose-300'}`}>{msg.text}</p>}
+        {msg && <Alert tone={msg.ok ? 'success' : 'danger'}>{msg.text}</Alert>}
       </Card>
     </div>
   );

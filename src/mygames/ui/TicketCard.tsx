@@ -29,15 +29,15 @@ const TicketCard: React.FC<{ ticket: Ticket; contestOf: (n: number) => Lotofacil
     ? (status.kind === 'ready' ? `Resultado do concurso ${status.contest} indisponível agora` : `Aguardando o concurso ${status.contest}`)
     : `${hits.length > 1 ? hits.map((h, i) => `${i + 1}º sorteio: ${h}`).join(' · ') : `${hits[0]} acertos`} · ${prizeText(checker.prize(ticket.numbers, contest))}`;
   return (
-    <li className="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
+    <li className="rounded-xl border border-line bg-well p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-white">{ticket.label} <span className="font-normal text-white/50">· concurso {status.contest}</span></p>
-        <Button variant="ghost" size="sm" onClick={onRemove} aria-label={`Remover ${ticket.label} do concurso ${ticket.firstContest}`}>Remover</Button>
+        <p className="text-sm font-semibold text-fg">{ticket.label} <span className="font-normal text-fg-dim">· concurso {status.contest}</span></p>
+        <Button variant="ghost" onClick={onRemove} aria-label={`Remover ${ticket.label} do concurso ${ticket.firstContest}`}>Remover</Button>
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {ticket.numbers.map((n) => <LotteryBall key={n} number={checker.label(n)} size="sm" tone={ready ? (hitSet.has(n) ? 'hit' : 'ghost') : 'brand'} />)}
       </div>
-      <p className={`mt-2 text-sm ${ready ? 'text-emerald-200' : 'text-amber-200'}`}>{summary}</p>
+      <p className={`mt-2 text-sm ${ready ? 'text-gain' : 'text-warn'}`}>{summary}</p>
     </li>
   );
 };
