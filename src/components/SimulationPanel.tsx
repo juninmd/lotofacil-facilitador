@@ -26,7 +26,7 @@ const SimulationPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }>
 
   return (
     <Card eyebrow="Validação" title="Comparativo de algoritmos" aside={
-      <Button variant="ghost" size="sm" onClick={run} loading={busy} disabled={disabled || games.length < 50}>
+      <Button variant="ghost" appearance="outline" onClick={run} loading={busy} disabled={disabled || games.length < 50}>
         Rodar simulação
       </Button>
     }>
@@ -40,13 +40,13 @@ const SimulationPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }>
         <>
           <ul className="grid gap-2">
             {rows.map((r) => (
-              <li key={r.id} className="relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
-                <div aria-hidden className="absolute inset-y-0 left-0 bg-violet-500/20" style={{ width: `${(r.avg / 15) * 100}%` }} />
+              <li key={r.id} className="relative overflow-hidden rounded-xl border border-line bg-well px-3 py-2.5">
+                <div aria-hidden className="absolute inset-y-0 left-0 bg-brand/20" style={{ width: `${(r.avg / 15) * 100}%` }} />
                 <div className="relative flex items-center justify-between gap-3 text-sm">
-                  <span className="font-medium text-white/90">{NAMES[r.id] ?? r.id}</span>
-                  <span className="flex items-center gap-3 tabular-nums text-white/60">
-                    <span className="text-[11px]">14: {r.p14} · 15: {r.p15}</span>
-                    <strong className="text-white">{r.avg.toFixed(2)}</strong>
+                  <span className="font-medium text-fg">{NAMES[r.id] ?? r.id}</span>
+                  <span className="flex items-center gap-3 tabular-nums text-fg-dim">
+                    <span className="text-xs">14: {r.p14} · 15: {r.p15}</span>
+                    <strong className="text-fg">{r.avg.toFixed(2)}</strong>
                   </span>
                 </div>
               </li>

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Badge, Button, Switch } from '@juninmd/sonido';
+import { Alert, Badge, Button, Slider, Switch } from '@juninmd/sonido';
 import LotteryBall from '../LotteryBall';
 import { useCrowdContext } from '../hooks/useCrowdContext';
 import { buildPlan, type McPlan } from '../utils/mc/plan';
 import { formatBRL, formatPct } from '../format';
-import { Callout, Card, Meter, Stat } from './ui';
+import { Callout, Card, Meter, Stat, TierRow } from './ui';
 import BiasCard from './BiasCard';
 
 const MonteCarloPanel: React.FC<{ accumulated: number }> = ({ accumulated }) => {
@@ -28,27 +28,22 @@ const MonteCarloPanel: React.FC<{ accumulated: number }> = ({ accumulated }) => 
   return (
     <div className="grid gap-6">
       <Card eyebrow="Otimizador" title="Portfólio Monte Carlo">
-        <p className="mb-5 text-sm leading-relaxed text-white/60">
-          Simula milhares de sorteios para montar jogos <strong className="text-white/85">espalhados</strong> (pouca sobreposição),
+        <p className="mb-2 text-sm leading-relaxed text-fg-dim">
+          Simula milhares de sorteios para montar jogos <strong className="text-fg">espalhados</strong> (pouca sobreposição),
           o que eleva a chance de pegar <em>pelo menos um</em> prêmio. Opcionalmente evita formatos que muita gente aposta, para
           dividir 14/15 acertos com menos gente.
         </p>
         <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label htmlFor="mc-games" className="mb-2 flex justify-between text-sm font-medium text-white/80">
-              <span>Número de jogos</span><span className="tabular-nums text-violet-300">{games} · {formatBRL(games * 3.5)}</span>
-            </label>
-            <input id="mc-games" type="range" min={2} max={40} value={games} onChange={(e) => setGames(+e.target.value)} className="w-full accent-violet-500" />
-          </div>
+          <Slider label="Número de jogos" min={2} max={40} value={games} onChange={setGames} format={(n) => `${n} · ${formatBRL(n * 3.5)}`} className="content-center" />
           <div className="grid content-center gap-3">
             <Switch checked={avoidCrowd} onChange={setAvoidCrowd} label="Evitar jogos populares" description="Poisson nos rateios reais" />
             <Switch checked={useBias} onChange={setUseBias} label="Usar viés persistente (VPE)" description="Bayes empírico sobre 3.738 concursos" />
           </div>
         </div>
-        <Button type="button" onClick={run} loading={busy || (!ctx && !failed)} disabled={!ctx} size="lg" className="mt-5 w-full">
+        <Button type="button" onClick={run} loading={busy || (!ctx && !failed)} disabled={!ctx} size="lg" className="mt-3 w-full">
           {busy ? 'Simulando 126 mil sorteios…' : !ctx && !failed ? 'Carregando histórico…' : '🎲 Otimizar portfólio'}
         </Button>
-        {failed && <p role="alert" className="mt-3 text-sm text-rose-300">Falha ao carregar o histórico local.</p>}
+        {failed && <Alert tone="danger">Falha ao carregar o histórico local.</Alert>}
       </Card>
 
       {plan && (
@@ -56,12 +51,12 @@ const MonteCarloPanel: React.FC<{ accumulated: number }> = ({ accumulated }) => 
           <Card eyebrow="Resultado" title="Chance de ao menos 1 prêmio (11+ acertos)">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <p className="mb-1 flex justify-between text-sm"><span className="text-white/70">Portfólio otimizado</span><strong className="text-emerald-300">{formatPct(plan.optimized.pAtLeast[11])}</strong></p>
-                <Meter value={plan.optimized.pAtLeast[11]} label="Otimizado" color="from-emerald-400 to-teal-500" />
+                <p className="mb-1 flex justify-between text-sm"><span className="text-fg-dim">Portfólio otimizado</span><strong className="text-gain">{formatPct(plan.optimized.pAtLeast[11])}</strong></p>
+                <Meter value={plan.optimized.pAtLeast[11]} label="Otimizado" tone="gain" />
               </div>
               <div>
-                <p className="mb-1 flex justify-between text-sm"><span className="text-white/70">Jogos aleatórios</span><strong className="text-white/80">{formatPct(plan.baseline.pAtLeast[11])}</strong></p>
-                <Meter value={plan.baseline.pAtLeast[11]} label="Aleatório" color="from-slate-400 to-slate-500" />
+                <p className="mb-1 flex justify-between text-sm"><span className="text-fg-dim">Jogos aleatórios</span><strong className="text-fg">{formatPct(plan.baseline.pAtLeast[11])}</strong></p>
+                <Meter value={plan.baseline.pAtLeast[11]} label="Aleatório" tone="neutral" />
               </div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -75,14 +70,7 @@ const MonteCarloPanel: React.FC<{ accumulated: number }> = ({ accumulated }) => 
                 ? `O último concurso acumulou (${accumulated}×): o jackpot está maior, então o retorno esperado hoje é mais alto (${plan.rea.roiPct.toFixed(0)}% em vez de cerca de −60%). Ainda negativo.`
                 : `Sem acúmulo: retorno esperado ≈ ${plan.rea.roiPct.toFixed(0)}%. Quando o jackpot acumula, ele sobe — mas nunca chega a positivo.`}
             </Callout></div>
-            <div className="mt-4 grid grid-cols-5 gap-2 text-center text-xs">
-              {[11, 12, 13, 14, 15].map((k) => (
-                <div key={k} className="rounded-xl border border-white/10 bg-white/[0.04] py-2">
-                  <p className="font-bold tabular-nums text-white">{formatPct(plan.optimized.pAtLeast[k], k >= 14 ? 3 : 1)}</p>
-                  <p className="text-white/45">≥ {k}</p>
-                </div>
-              ))}
-            </div>
+            <div className="mt-4"><TierRow items={[11, 12, 13, 14, 15].map((k) => ({ value: formatPct(plan.optimized.pAtLeast[k], k >= 14 ? 3 : 1), label: `≥ ${k}` }))} /></div>
           </Card>
           <BiasCard bias={ctx!.bias} plan={plan} />
           {plan.multiBet16 && (
@@ -97,10 +85,10 @@ const MonteCarloPanel: React.FC<{ accumulated: number }> = ({ accumulated }) => 
           <Card eyebrow="Jogos" title={`${plan.tickets.length} apostas otimizadas`}>
             <ol className="grid gap-2.5">
               {plan.tickets.map((t, i) => (
-                <li key={i} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
-                  <span className="w-6 text-xs font-bold text-white/40">{String(i + 1).padStart(2, '0')}</span>
+                <li key={i} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-well px-3 py-2.5">
+                  <span className="w-6 text-xs font-bold text-fg-faint">{String(i + 1).padStart(2, '0')}</span>
                   <div className="flex flex-1 flex-wrap gap-1">{t.map((n) => <LotteryBall key={n} number={n} size="sm" tone={n <= 13 ? 'brand' : 'cold'} />)}</div>
-                  <span className="flex items-center gap-1 text-[11px] text-white/60">
+                  <span className="flex items-center gap-1 text-xs text-fg-dim">
                     multidão <Badge appearance="count" tone={plan.crowdIndexes[i] < 1 ? 'success' : 'neutral'}>{plan.crowdIndexes[i].toFixed(2)}</Badge>×
                   </span>
                 </li>

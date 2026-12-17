@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Alert } from '@juninmd/sonido';
 import GameSearchForm from '../GameSearchForm';
 import LotteryBall from '../LotteryBall';
 import { getGame, type LotofacilResult } from '../game';
@@ -22,10 +23,10 @@ const SearchPanel: React.FC = () => {
   return (
     <Card eyebrow="Consulta" title="Buscar concurso">
       <GameSearchForm onSearch={search} searching={searching} />
-      {error && <p role="alert" className="mt-3 text-sm text-rose-300">{error}</p>}
+      {error && <Alert tone="danger">{error}</Alert>}
       {result && (
-        <div className="animate-rise mt-5 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.06] p-4" role="region" aria-label="Resultado da busca">
-          <p className="mb-3 text-sm font-semibold text-emerald-100">Concurso {result.numero} · {result.dataApuracao}</p>
+        <div className="animate-rise mt-2 border-t border-line pt-5" role="region" aria-label="Resultado da busca">
+          <p className="mb-3 text-sm font-semibold text-fg">Concurso {result.numero} <span className="font-normal text-fg-dim">· {result.dataApuracao}</span></p>
           <div className="flex flex-wrap gap-2">{result.listaDezenas.map((n, i) => <LotteryBall key={n} number={n} tone="hit" delay={i * 30} />)}</div>
         </div>
       )}

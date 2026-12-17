@@ -1,40 +1,53 @@
-import { useState } from 'react';
-import Header from './components/Header';
-import Tabs, { panelDomId, tabDomId, type TabId } from './components/Tabs';
+import { lazy, useState } from 'react';
+import LotteryPage from './components/LotteryPage';
+import { TABS, type TabId } from './components/Tabs';
 import GeneratorPanel from './components/GeneratorPanel';
-import MonteCarloPanel from './components/MonteCarloPanel';
 import StatsPanel from './components/StatsPanel';
 import OddsPanel from './components/OddsPanel';
 import SearchPanel from './components/SearchPanel';
-import { Spinner } from './components/ui';
+import LotteryBall from './LotteryBall';
 import { useLotofacilData } from './hooks/useLotofacilData';
-import MyGamesPanel from './mygames/ui/MyGamesPanel';
 import type { Checker } from './mygames/ui/TicketCard';
 import { lotofacilPrize } from './mygames/check';
 
+// Monte Carlo (simulação e modelo de viés) e Meus jogos só baixam quando a aba abre.
+const MonteCarloPanel = lazy(() => import('./components/MonteCarloPanel'));
+const MyGamesPanel = lazy(() => import('./mygames/ui/MyGamesPanel'));
 const VOLANTE = { n: 25, minMarks: 15, maxMarks: 20 };
 const CHECKER: Checker = { draws: (c) => [c.listaDezenas], prize: lotofacilPrize, label: (n) => n };
+const PAGE_TABS = TABS.map((t) => ({ key: t.id, label: t.label, icon: t.icon }));
 
 function LotofacilApp() {
   const [tab, setTab] = useState<TabId>('generator');
   const data = useLotofacilData();
 
   return (
-    <>
-      <Header latest={data.latest} />
-      <Tabs active={tab} onChange={setTab} />
-      {data.loading && <p role="status" className="mb-4 flex items-center justify-center gap-2 text-sm text-violet-300"><Spinner /> Carregando o histórico da Lotofácil…</p>}
-      {data.notice && <p role="status" className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-center text-sm text-amber-100">{data.notice}</p>}
-      {data.error && <p role="alert" className="mb-4 rounded-xl border border-rose-400/30 bg-rose-400/10 p-3 text-center text-sm text-rose-200">{data.error}</p>}
-      <main id={panelDomId(tab)} role="tabpanel" aria-labelledby={tabDomId(tab)} tabIndex={0}>
-        {tab === 'generator' && <GeneratorPanel games={data.games} disabled={data.loading || data.games.length === 0} />}
-        {tab === 'montecarlo' && <MonteCarloPanel accumulated={data.accumulated} />}
-        {tab === 'stats' && <StatsPanel latest={data.latest} frequency={data.frequency} delays={data.delays} missingInCycle={data.missingInCycle} total={data.games.length} />}
-        {tab === 'odds' && <OddsPanel />}
-        {tab === 'search' && <SearchPanel />}
-        {tab === 'mygames' && <MyGamesPanel lottery="lotofacil" volante={VOLANTE} history={data.history} checker={CHECKER} />}
-      </main>
-    </>
+    <LotteryPage
+      badge="Monte Carlo · Probabilidade exata"
+      title="Lotofácil Facilitador"
+      lead="Portfólios otimizados por simulação, jogos menos disputados e matemática transparente, sem prometer o que nenhum método consegue entregar."
+      latest={data.latest}
+      balls={data.latest && (
+        <div className="flex flex-wrap justify-center gap-1.5">
+          {data.latest.listaDezenas.map((n, i) => <LotteryBall key={n} number={n} size="sm" delay={i * 30} />)}
+        </div>
+      )}
+      tabs={PAGE_TABS}
+      tab={tab}
+      onTab={setTab}
+      idPrefix="tab"
+      tabsLabel="Seções"
+      loading={data.loading && 'Carregando o histórico da Lotofácil…'}
+      notice={data.notice}
+      error={data.error}
+    >
+      {tab === 'generator' && <GeneratorPanel games={data.games} disabled={data.loading || data.games.length === 0} />}
+      {tab === 'montecarlo' && <MonteCarloPanel accumulated={data.accumulated} />}
+      {tab === 'stats' && <StatsPanel latest={data.latest} frequency={data.frequency} delays={data.delays} missingInCycle={data.missingInCycle} total={data.games.length} />}
+      {tab === 'odds' && <OddsPanel />}
+      {tab === 'search' && <SearchPanel />}
+      {tab === 'mygames' && <MyGamesPanel lottery="lotofacil" volante={VOLANTE} history={data.history} checker={CHECKER} />}
+    </LotteryPage>
   );
 }
 
