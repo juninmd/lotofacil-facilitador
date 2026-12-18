@@ -19,10 +19,43 @@ const gameCache = new Map<number, Promise<LotofacilResult | null>>();
 // Persistent cache: sorteios concluídos são imutáveis, então guardamos em
 // localStorage para tornar recargas quase instantâneas (evita rebuscar a API).
 const LS_PREFIX = 'lf_game_';
+
+// localStorage é entrada não confiável (usuário/extensão/versão antiga): só aceita
+// um concurso completo e coerente com a chave pedida.
+const normalizeGame = (data: unknown, expected?: number): LotofacilResult | null => {
+  if (!data || typeof data !== 'object') return null;
+  const raw = data as Record<string, unknown>;
+  const numero = Number(raw.numero);
+  if (!Number.isInteger(numero) || numero < 1 || (expected !== undefined && numero !== expected)) return null;
+  if (!Array.isArray(raw.listaDezenas)) return null;
+  const listaDezenas = raw.listaDezenas.map((n) => Number(n));
+  if (!listaDezenas.length || listaDezenas.some((n) => !Number.isFinite(n))) return null;
+  const rateio = Array.isArray(raw.listaRateioPremio) ? raw.listaRateioPremio : [];
+  const listaRateioPremio = rateio
+    .filter((p): p is Record<string, unknown> => !!p && typeof p === 'object')
+    .map((p) => ({
+      faixa: Number(p.faixa),
+      numeroDeGanhadores: Number(p.numeroDeGanhadores ?? 0),
+      valorPremio: Number(p.valorPremio ?? 0),
+      descricaoFaixa: typeof p.descricaoFaixa === 'string' ? p.descricaoFaixa : '',
+    }));
+  return {
+    ...(raw as unknown as LotofacilResult),
+    numero,
+    listaDezenas,
+    dataApuracao: typeof raw.dataApuracao === 'string' ? raw.dataApuracao : '',
+    listaRateioPremio,
+  };
+};
+
 const readGameFromStorage = (n: number): LotofacilResult | null => {
+  const key = LS_PREFIX + n;
   try {
-    const raw = localStorage.getItem(LS_PREFIX + n);
-    return raw ? (JSON.parse(raw) as LotofacilResult) : null;
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const game = normalizeGame(JSON.parse(raw), n);
+    if (!game) localStorage.removeItem?.(key);
+    return game;
   } catch {
     return null;
   }
@@ -73,26 +106,14 @@ export const getGame = async (gameNumber?: number): Promise<LotofacilResult | nu
       }
 
       const data: unknown = await response.json();
+      const result = normalizeGame(data, gameNumber);
 
-      if (
-        data &&
-        typeof data === 'object' &&
-        'listaDezenas' in data &&
-        Array.isArray((data as { listaDezenas: unknown[] }).listaDezenas)
-      ) {
-        const result = data as LotofacilResult;
-        // Ensure dezenas are numbers
-        result.listaDezenas = result.listaDezenas.map((d: string | number) => Number(d));
-
+      if (result) {
         // If we fetched the latest game (gameNumber undefined), cache it now that we know the number
-        if (!gameNumber && result.numero) {
-           gameCache.set(result.numero, Promise.resolve(result));
-        }
+        if (!gameNumber) gameCache.set(result.numero, Promise.resolve(result));
 
         // Persiste o concurso (imutável) para acelerar recargas futuras.
-        if (result.numero) {
-          writeGameToStorage(result);
-        }
+        writeGameToStorage(result);
 
         return result;
       } else {

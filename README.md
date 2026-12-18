@@ -1,5 +1,10 @@
 # Lotofácil Facilitador
 
+[![Deploy to GitHub Pages](https://github.com/juninmd/lotofacil-facilitador/actions/workflows/pages.yml/badge.svg)](https://github.com/juninmd/lotofacil-facilitador/actions/workflows/pages.yml)
+[![Validate](https://github.com/juninmd/lotofacil-facilitador/actions/workflows/validate.yml/badge.svg)](https://github.com/juninmd/lotofacil-facilitador/actions/workflows/validate.yml)
+![Node 22](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
+![pnpm 10](https://img.shields.io/badge/pnpm-10-F69220?logo=pnpm&logoColor=white)
+
 Este projeto é uma aplicação web desenvolvida para auxiliar na geração e análise de números para a Lotofácil. Ele oferece geradores, análise estatística e simulação para escolher dezenas. Nenhum método prevê o sorteio (veja [A verdade matemática](#a-verdade-matemática-leia-antes-de-apostar)).
 
 > **App:** https://juninmd.github.io/lotofacil-facilitador/
@@ -25,7 +30,17 @@ O seletor no topo troca para as outras loterias da Caixa: Mega-Sena, Quina, Dupl
 
 ## Tecnologias
 
-React 19, TypeScript, Vite, Tailwind CSS 4, React-Bootstrap, TensorFlow.js (estratégias de ML), Vitest. Componentes de UI: [`@juninmd/sonido`](https://github.com/juninmd/sonido) (ver `docs/sonido-migration/`). Gerenciador de pacotes: **pnpm** (`pnpm-lock.yaml`).
+React 19, TypeScript, Vite 8, Tailwind CSS 4, TensorFlow.js (estratégias de ML) e Vitest. Componentes de UI: [`@juninmd/sonido`](https://github.com/juninmd/sonido) (ver `docs/sonido-migration/`). Gerenciador de pacotes: **pnpm** (`pnpm-lock.yaml`).
+
+## Arquitetura
+
+- `src/App.tsx` e `src/lottery.ts`: seletor das 9 loterias, com estado sincronizado ao hash da URL (`#quina`, `#supersete` etc.).
+- `src/LotofacilApp.tsx` + `src/components/`: abas da Lotofácil (gerador, Monte Carlo, estatísticas, chances, concursos e Meus jogos), carregadas sob demanda.
+- `src/games/`: motor genérico *k de n* (`catalog.ts` descreve cada loteria; regras, geradores, benchmark e UI leem o `GameSpec`). Históricos em `src/data/` são importados dinamicamente por jogo.
+- `src/supersete/`: módulo próprio para as 7 colunas de dígitos do Super Sete.
+- `src/lotofacil/`: histórico embutido e modelo de popularidade usado pelo VPE-R.
+- `src/mygames/`: "Meus jogos" em `localStorage`, com validação de entrada e conferência contra o histórico.
+- `src/utils/`: probabilidade, estatística, Monte Carlo, VPE/perícia, fórmulas e benchmarks. `docs/` guarda os relatórios e aprendizados.
 
 ## Como rodar
 
@@ -44,6 +59,7 @@ pnpm dev            # http://localhost:5173
 |---|---|
 | `pnpm dev` | Servidor de desenvolvimento (Vite) |
 | `pnpm build` | `tsc -b` + build de produção em `dist/` |
+| `pnpm typecheck` | Checagem de tipos (`tsc -b`) |
 | `pnpm preview` | Serve o build |
 | `pnpm test` | Suíte determinística (Vitest) |
 | `pnpm test:coverage` | Relatório de cobertura |
@@ -54,7 +70,7 @@ pnpm dev            # http://localhost:5173
 | `pnpm data:update:quina` / `pnpm bench:quina` | Mesmos dois, para a Quina |
 | `node scripts/fetch_history.mjs <id>` | Histórico de qualquer jogo: `duplasena`, `diadesorte`, `timemania`, `lotomania`, `maismilionaria`, `supersete` |
 | `npx vitest run --config vitest.backtest.config.ts src/games -t <id>` | Benchmark de qualquer jogo do motor genérico (Super Sete: `src/supersete`) |
-| `pnpm lint` | ESLint (Requer atualização da configuração para suportar TypeScript 7) |
+| `pnpm lint` | ESLint (TypeScript/React) |
 
 ### Dados
 
@@ -62,7 +78,7 @@ O histórico fica versionado em `src/data/<loteria>-history.json`; `pnpm data:up
 
 ### Deploy
 
-O deploy para produção roda automaticamente a cada push na branch `master`, publicando no GitHub Pages via o workflow `.github/workflows/pages.yml`. O `Vite` constrói o site com o caminho base `/lotofacil-facilitador/` (`vite build --base=/lotofacil-facilitador/`), que depois é publicado automaticamente pelo GitHub Actions.
+O deploy para produção roda automaticamente a cada push na branch `master`, publicando no GitHub Pages via o workflow `.github/workflows/pages.yml`. `pnpm build` local usa a base `/`; no deploy o build usa o caminho `/lotofacil-facilitador/` (`vite build --base=/lotofacil-facilitador/`), que depois é publicado automaticamente pelo GitHub Actions.
 
 Para fazer o deploy manualmente:
 
@@ -154,8 +170,8 @@ com jackpot acumulado sobe, sem nunca ficar positivo. "Rotação cíclica" (comu
 
 ## Homologação & Testes
 
-O projeto usa **vitest**. Testes cobrem invariantes dos 14 geradores, funções
-estatísticas puras, probabilidade exata (hipergeométrica) e desdobramento.
+O projeto usa **vitest**. Testes cobrem invariantes dos 19 geradores, funções
+estatísticas puras, probabilidade exata (hipergeométrica), conferência de jogos e desdobramento.
 
 ```bash
 pnpm test            # suite determinística (entra no CI)

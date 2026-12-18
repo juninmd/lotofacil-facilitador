@@ -28,30 +28,31 @@ try {
   process.exit(1);
 }
 
-const md = (s) => String(s).replace(/([_*[\]()~`>#+\-=|{}.!])/g, '\\$1');
+// Telegram HTML: escapa só os valores dinâmicos para não quebrar a formatação.
+const esc = (s) =>
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const tradeoff = report.tradeoffDezenas
-  .map((t) => `\`${t.dezenas}\` dez | E=${t.E_acertos} | P≥14=${(t['P>=14'] * 100).toFixed(3)}% | R$${t.custoR$}`)
+  .map((t) => `<code>${esc(t.dezenas)}</code> dez | E=${esc(t.E_acertos)} | P≥14=${esc(((t['P>=14'] ?? 0) * 100).toFixed(3))}% | R$${esc(t.custoR$)}`)
   .join('\n');
 
 const topStrats = report.estrategias
   .slice(0, 5)
-  .map((s, i) => `${i + 1}. ${s.estrategia}: ${s.mediaAcertos} acertos/jogo`)
+  .map((s, i) => `${i + 1}. ${esc(s.estrategia)}: ${esc(s.mediaAcertos)} acertos/jogo`)
   .join('\n');
 
-const text = md(
-  `🎰 *Homologação Lotofácil* (concurso ${report.ultimoConcurso}, ${report.jogosAnalisados} jogos)\n\n` +
-    `📊 *A verdade matemática*: a Lotofácil é sorteio uniforme. Nenhuma estratégia PREVÊ resultado — todas empatam na esperança de 9,0 acertos ao marcar 15 dezenas.\n\n` +
-    `*Top 5 estratégias (cartela de 15):*\n${topStrats}\n\n` +
-    `✅ *A ÚNICA forma real de acertar mais números* = marcar mais dezenas (custo × probabilidade):\n${tradeoff}\n\n` +
-    `🧮 Desdobramento garante acertos mínimos de forma matemática (não por sorte).\n` +
-    `⚠️ Jogue com responsabilidade: aposta é entretenimento, não investimento.`,
-);
+const text =
+  `🎰 <b>Homologação Lotofácil</b> (concurso ${esc(report.ultimoConcurso)}, ${esc(report.jogosAnalisados)} jogos)\n\n` +
+  `📊 <b>A verdade matemática</b>: a Lotofácil é sorteio uniforme. Nenhuma estratégia PREVÊ resultado — todas empatam na esperança de 9,0 acertos ao marcar 15 dezenas.\n\n` +
+  `<b>Top 5 estratégias (cartela de 15):</b>\n${topStrats}\n\n` +
+  `✅ <b>A ÚNICA forma real de acertar mais números</b> = marcar mais dezenas (custo × probabilidade):\n${tradeoff}\n\n` +
+  `🧮 Desdobramento garante acertos mínimos de forma matemática (não por sorte).\n` +
+  `⚠️ Jogue com responsabilidade: aposta é entretenimento, não investimento.`;
 
 const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'MarkdownV2' }),
+  body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' }),
 });
 
 const body = await res.json();

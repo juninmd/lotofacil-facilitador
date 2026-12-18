@@ -43,7 +43,11 @@ const Ranking: React.FC<{ items: { number: number; count: number }[]; unit: stri
   );
 };
 
-const StatsPanel: React.FC<Props> = ({ latest, frequency, delays, missingInCycle, total }) => (
+const StatsPanel: React.FC<Props> = ({ latest, frequency, delays, missingInCycle, total }) => {
+  // Depois que o ciclo fecha no último concurso o conjunto volta a ficar vazio,
+  // então `missingInCycle` traz as 25 dezenas; com histórico carregado isso é fechamento de ciclo.
+  const cycleClosed = latest !== null && missingInCycle.length === 25;
+  return (
   <div className="grid gap-6 lg:grid-cols-2">
     <Card eyebrow="Volante" title={`Frequência nos últimos ${total} concursos`} className="lg:row-span-2">
       <HeatGrid frequency={frequency} total={total} />
@@ -54,16 +58,17 @@ const StatsPanel: React.FC<Props> = ({ latest, frequency, delays, missingInCycle
       <div className="mt-4"><Callout>Cada dezena tem 60% de chance por concurso. Variações de poucos pontos percentuais são o esperado do acaso.</Callout></div>
     </Card>
     <Card eyebrow="Ciclo" title="Dezenas que faltam no ciclo">
-      {missingInCycle.length ? (
+      {cycleClosed ? (
+        <Alert tone="success">Ciclo fechado no último concurso: todas as dezenas saíram. Um novo ciclo começa.</Alert>
+      ) : missingInCycle.length ? (
         <div className="flex flex-wrap gap-2">{missingInCycle.map((n) => <LotteryBall key={n} number={n} tone="hot" size="sm" />)}</div>
-      ) : (
-        <Alert tone="success">Ciclo fechado: todas as dezenas saíram. Um novo ciclo começa.</Alert>
-      )}
+      ) : null}
       {latest && <p className="mt-3 text-xs text-fg-faint">Base: concurso {latest.numero} e anteriores.</p>}
     </Card>
     <Card eyebrow="Atrasos" title="Mais atrasadas"><Ranking items={delays.slice(0, 6)} unit="jogos" tone="cold" bar="bg-heat-cold/20" /></Card>
     <Card eyebrow="Quentes" title="Mais sorteadas" className="lg:col-span-2"><Ranking items={frequency.slice(0, 6)} unit="vezes" tone="hot" bar="bg-warn/20" wide /></Card>
   </div>
-);
+  );
+};
 
 export default StatsPanel;
