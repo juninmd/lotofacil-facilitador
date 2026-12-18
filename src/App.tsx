@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import LotofacilApp from './LotofacilApp';
 import LotterySwitch from './components/LotterySwitch';
 import { lotteryFromHash, type LotteryId } from './lottery';
@@ -13,7 +13,17 @@ const fallback = <p role="status" className="flex items-center justify-center ga
 function App() {
   const [lottery, setLottery] = useState<LotteryId>(() => lotteryFromHash(window.location.hash));
   const game = findGame(lottery);
-  const choose = (l: LotteryId) => { setLottery(l); window.history.replaceState(null, '', `#${l}`); };
+  useEffect(() => {
+    const sync = () => setLottery(lotteryFromHash(window.location.hash));
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    return () => { window.removeEventListener('hashchange', sync); window.removeEventListener('popstate', sync); };
+  }, []);
+  const choose = (l: LotteryId) => {
+    if (l === lottery) return;
+    window.history.pushState(null, '', `#${l}`);
+    setLottery(l);
+  };
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">

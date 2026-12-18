@@ -29,11 +29,16 @@ export const useLotofacilData = () => {
       setHistory(base);
       setLoading(false);
       const knownMax = base[0]?.numero ?? 0;
-      const { games, failed } = await fetchNewer(knownMax, getGame);
-      if (!alive) return;
-      if (games.length) setHistory((h) => mergeNewestFirst(h, games));
-      const top = Math.max(knownMax, ...games.map((g) => g.numero));
-      if (failed) setNotice(`A Caixa não entregou todos os concursos novos agora. O histórico vai até o concurso ${top} e pode ter lacunas recentes.`);
+      try {
+        const { games, failed } = await fetchNewer(knownMax, getGame);
+        if (!alive) return;
+        if (games.length) setHistory((h) => mergeNewestFirst(h, games));
+        const top = Math.max(knownMax, ...games.map((g) => g.numero));
+        if (failed) setNotice(`A Caixa não entregou todos os concursos novos agora. O histórico vai até o concurso ${top} e pode ter lacunas recentes.`);
+      } catch (e) {
+        console.error('Erro ao atualizar o histórico da Lotofácil:', e);
+        if (alive) setNotice(`Não foi possível consultar a Caixa agora. O histórico vai até o concurso ${knownMax}.`);
+      }
     })();
     return () => { alive = false; };
   }, []);

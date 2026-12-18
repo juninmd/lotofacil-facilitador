@@ -37,7 +37,8 @@ export interface Algorithm {
 // VPE usa o histórico COMPLETO (viés é sutil: precisa de milhares de concursos), carregado sob demanda.
 let vpeModel: Promise<ReturnType<typeof estimateBias>> | null = null;
 const loadVpe = () => (vpeModel ??= loadBundled().then((all) =>
-  estimateBias([...all].sort((a, b) => a.numero - b.numero).map((g) => g.listaDezenas))));
+  estimateBias([...all].sort((a, b) => a.numero - b.numero).map((g) => g.listaDezenas)))
+  .catch((e) => { vpeModel = null; throw e; }));
 
 export const ALGORITHMS: Algorithm[] = [
   { id: 'vpe', label: 'VPE (viés persistente)', hint: 'Bayes empírico, único com evidência', group: 'Estatístico', recommended: true, run: async (_h, q) => topByBias(await loadVpe(), q) },

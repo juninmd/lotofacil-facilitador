@@ -5,7 +5,12 @@ const cache = new Map<string, Promise<GameResult[]>>();
 /** Histórico completo versionado (mais novo primeiro), carregado uma vez por loteria. */
 export const loadHistory = (s: GameSpec): Promise<GameResult[]> => {
   let p = cache.get(s.id);
-  if (!p) cache.set(s.id, (p = s.load().then((h) => [...h].sort((a, b) => b.numero - a.numero))));
+  if (!p) {
+    p = s.load()
+      .then((h) => [...h].sort((a, b) => b.numero - a.numero))
+      .catch((e) => { cache.delete(s.id); throw e; });
+    cache.set(s.id, p);
+  }
   return p;
 };
 

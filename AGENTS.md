@@ -6,7 +6,7 @@ Lotofácil Facilitador: a web app (Vite, React, TypeScript, Tailwind) that gener
 
 ## Stack
 
-- Vite, React, TypeScript, Tailwind, Bootstrap; TensorFlow.js for the model-based generators.
+- Vite, React 19, TypeScript, Tailwind CSS 4; TensorFlow.js for the model-based generators. UI components from `@juninmd/sonido`.
 - Vitest for unit tests and the backtest. ESLint with `eslint.config.js`.
 - pnpm (`pnpm-lock.yaml`).
 
@@ -17,6 +17,7 @@ pnpm install
 pnpm dev                 # Vite dev server
 pnpm build               # tsc -b && vite build
 pnpm lint                # eslint .
+pnpm typecheck           # tsc -b
 pnpm test                # vitest run
 pnpm test:coverage       # vitest run --coverage
 pnpm test:backtest       # vitest run --config vitest.backtest.config.ts
@@ -62,7 +63,7 @@ npx vitest run --config vitest.backtest.config.ts src/utils/weekly/era src/utils
 ## Gotchas
 
 - Every push to `master` deploys to GitHub Pages (`pages.yml`). Merging to `master` is a publish.
-- The README says the build uses `--base=/lotofacil-facilitador/`, but `package.json` and `vite.config.ts` do not set it. Check the Pages base before relying on it.
+- O build local (`pnpm build`) usa a base `/`; o deploy no GitHub Pages passa `--base=/lotofacil-facilitador/` no workflow `pages.yml`. Confira a base ao publicar caminhos absolutos.
 - `scripts/verify_*.ts` are standalone checks that no script or workflow runs. Run them by hand.
 
 <!-- base-actions-main-policy -->

@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
@@ -16,15 +17,12 @@
     "bench:mega": "vitest run --config vitest.backtest.config.ts src/games -t megasena",
     "data:update:quina": "node scripts/fetch_history.mjs quina",
     "bench:quina": "vitest run --config vitest.backtest.config.ts src/games -t quina",
-    "preview": "vite preview",
-    "tailwind:init": "npx tailwindcss init -p"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@juninmd/sonido": "^3.21.1",
     "@tensorflow/tfjs": "^4.22.0",
-    "bootstrap": "^5.3.9",
     "react": "^19.3.1",
-    "react-bootstrap": "^2.10.10",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {

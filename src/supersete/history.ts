@@ -10,7 +10,8 @@ let cache: Promise<SuperResult[]> | null = null;
 /** Histórico versionado (mais novo primeiro), em chunk sob demanda. */
 export const loadSuperHistory = (): Promise<SuperResult[]> =>
   (cache ??= import('../data/supersete-history.json').then((m) =>
-    [...(m.default as unknown as SuperResult[])].sort((a, b) => b.numero - a.numero)));
+    [...(m.default as unknown as SuperResult[])].sort((a, b) => b.numero - a.numero))
+    .catch((e) => { cache = null; throw e; }));
 
 /** Frequência e atraso de cada dígito, por coluna: stats[coluna][dígito]. */
 export const columnStats = (newestFirst: SuperResult[], window: number) =>
