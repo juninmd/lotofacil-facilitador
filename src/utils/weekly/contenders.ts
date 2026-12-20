@@ -5,6 +5,7 @@ import { eraPredictive, eraTop15, type EraState } from '../bias/eraBocpd';
 import { fitPlackettLuce, plTop15 } from '../bias/plackettLuce';
 import { sampleK } from '../mc/rng';
 import { antiSharePick, fitPopularity } from '../popularity';
+import { fitShareModel, shapeAwarePick } from '../sharePopularity';
 import { generateMax15Game } from '../statistics';
 import type { Contender } from './benchmark';
 
@@ -103,6 +104,10 @@ export const eraPicker = () => {
 export const vpeAntiSharePick = (train: LotofacilResult[]): number[] =>
   antiSharePick(estimateBias(oldestFirst(train), 1, false).probs, fitPopularity(train));
 
+/** VPE-R2 (rodada 6): VPE-R com a forma do jogo (pares consecutivos) no critério de rateio. */
+export const vpeShapeSharePick = (train: LotofacilResult[]): number[] =>
+  shapeAwarePick(estimateBias(oldestFirst(train), 1, false).probs, fitShareModel(train));
+
 export const randomPick = (): number[] => sampleK(Array.from({ length: 25 }, (_, i) => i + 1), 15, Math.random);
 
 /** Geradores do app (rodada curta: últimos `targets` concursos). */
@@ -143,6 +148,8 @@ export const candidateContenders = (targets: number, freshTargets = 0): Contende
   // Rodada 5 (pré-registrado, uma variante: H=1/2000, κ=50):
   { id: ERA_ID, window: Infinity, targets, run: eraPicker() },
   { id: 'vpe-r (anti-rateio)', window: Infinity, targets, run: vpeAntiSharePick },
+  // Rodada 6 (pré-registrado, uma variante): rateio com dezenas + faixas de pares consecutivos.
+  { id: 'vpe-r2 (anti-rateio + forma)', window: Infinity, targets, run: vpeShapeSharePick },
   ...(freshTargets > 0
     ? [
         { id: FRESH_REF, window: Infinity, targets: freshTargets, run: (t: LotofacilResult[]) => vpePick(t) },

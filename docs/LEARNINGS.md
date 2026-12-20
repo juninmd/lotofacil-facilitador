@@ -264,3 +264,60 @@ o do VPE. Exploração prévia (splits 1–1500→1501–2000 e 2001–3300→33
 2. Popularidade além da dezena: sequências, linhas/colunas cheias, repetidas do concurso anterior (apostadores
    perseguem o último resultado?). Mesmo protocolo: ajuste só com o passado, prever ganhadores do concurso seguinte.
 3. Anti-rateio nas outras loterias (Mega-Sena, Quina: a sena/quina é quase todo o valor esperado e é de rateio).
+
+## Rodada 6 (2026-12-20), base até o concurso 3858
+
+**Base:** 3858 (o job diário de dados já tinha trazido os 7 concursos novos; `fetch_history.mjs` funcionou na nuvem).
+[Relatório semanal](benchmarks/2026-12-20.md) · [popularidade e VPE-R2](benchmarks/era-2026-12-20.md).
+
+**Rodada longa sem surpresa** (7 alvos a mais que a rodada 4/5): VPE 9,066 (z 2,31), PL 9,092 (pareado 1,65, recente
+−0,06), Borda pareado 1,26, ERA pareado 0,96, VPE-R pareado 0,48. Amostra nova (> 3738, 120 alvos): ERA +0,133 e PL
++0,092 sobre o VPE, ainda sem poder. **`smart` de novo em −2,40** (rodadas 3/4: −1,89/−2,22), mas a rodada curta usa
+quase os mesmos 300 alvos toda semana: não é evidência nova. O código é heurística de forma (frequência + atraso +
+"momentum"), sem bug visível. Não mexer.
+
+**Ideia 1 (pré-registrada, passo 2 da rodada 5): popularidade além da dezena.** Três formas que NÃO são combinação
+linear das 25 indicadoras (moldura, soma e pares/ímpares são, e já estão no modelo por dezena): repetidas do concurso
+anterior, pares consecutivos (n e n+1 juntos) e linhas/colunas cheias no volante 5×5 (`src/utils/popularityFeatures.ts`).
+Critério: ganho incremental fora da amostra (walk-forward, ridge λ=5, reajuste a cada 25) com z ≥ 2 e metades ≥ 1.
+
+| Período | Alvos | r só dezenas | r com forma | Ganho incremental z (antigo / recente) | Coef. repetidas | Coef. pares | Coef. linhas |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| independente 1001–2000 | 1000 | 0,163 | 0,497 | 15,10 (10,77 / 10,60) | +0,004 | −0,163 | +0,034 |
+| longo ≥ 2001 | 1858 | 0,162 | 0,502 | 20,75 (15,09 / 14,23) | +0,003 | −0,153 | +0,017 |
+
+- **O maior sinal já achado no projeto.** A forma triplica o poder de prever quantos dividem o 14 (r 0,16 → 0,50),
+  igual nos dois períodos. Quem faz tudo é o nº de **pares consecutivos**: apostadores evitam sequências e espalham as
+  dezenas no volante. Jogo "espalhado" (≤ 6 pares) divide ~90% mais que o médio (8 pares); 9–10 pares dividem ~13% menos.
+- **Ninguém persegue o último resultado:** repetidas do anterior ≈ 0 nos dois períodos. Linhas/colunas cheias ≈ 0.
+- **Não é linear:** acima de 10 pares o efeito some (resíduo real −0,02 com 11+, o linear previa −0,37). Por isso o
+  modelo do app usa faixas (≤6, 7, 8, 9, ≥10), não uma reta. Sem artefato: com apostas uniformes a razão 14/11 é a
+  mesma para todo sorteio por simetria; o efeito só pode vir do comportamento dos apostadores.
+
+**Ideia 2 (pré-registrada depois da 1, uma variante): VPE-R2** (`src/utils/sharePopularity.ts`). Igual ao VPE-R (10
+dezenas de maior p̂ ficam), mas entre as C(10,5)=252 escolhas das 5 seguintes do ranking pega a que menos divide o
+prêmio no modelo dezenas + faixas de pares. Critério: acertos pareados contra o VPE z > −2 e divisão prevista menor que
+a do VPE e a do VPE-R, nos dois períodos.
+
+| Período | Gerador | Acertos/jogo | Δ vs VPE (z; antigo / recente) | Divisão 14/15 prevista vs VPE |
+|---|---|---:|---:|---:|
+| 1001–2000 | vpe-r | 9,031 | +0,051 (1,42; 0,66 / 1,29) | −7,4% |
+| 1001–2000 | **vpe-r2** | 9,035 | +0,055 (1,59; 1,41 / 0,88) | **−11,5%** |
+| ≥ 2001 | vpe-r | 9,079 | +0,013 (0,48; 0,68 / 0,03) | −5,4% |
+| ≥ 2001 | **vpe-r2** | 9,083 | +0,018 (0,65; 0,93 / 0,03) | **−15,0%** |
+
+- **Promovido ao app** como o VPE-R em jogos de 15 dezenas (com 16+ dezenas segue o VPE-R por dezena; a forma de
+  uma aposta de k dezenas é a de C(k,15) jogos, fica para depois). Não perde acerto e divide ~10% menos que o VPE-R.
+- **Ressalva honesta:** a divisão é medida pelo mesmo tipo de modelo que o VPE-R2 otimiza (não dá para observar quantos
+  dividiriam um jogo que não saiu). O que sustenta é que o modelo de forma prevê o nº REAL de ganhadores fora da amostra
+  com z = 15 num período nunca usado, e as faixas foram calibradas fora da amostra nos dois períodos.
+- **VPE-R2 entrou em `candidateContenders`** (não estava na rodada semanal de hoje, que já rodava).
+
+**Próximos passos (rodada 7)**
+1. `ShareMeter` (medidor de disputa) ainda usa só o modelo por dezena: passar para o modelo com forma em 15 dezenas,
+   e mostrar "pares consecutivos" ao usuário (é a dica mais acionável do app).
+2. Forma em apostas de 16–20 dezenas: média do score nos C(k,15) subjogos (amostrar se for caro).
+3. Outras formas comportamentais pré-registradas, uma de cada vez:
+   diagonais e "desenhos" no volante, dezenas da surpresinha. Mesmo protocolo: incremental z ≥ 2 nos dois períodos.
+4. Anti-rateio com forma na Mega-Sena e Quina (a sena/quina é quase todo o valor esperado e é de rateio).
+5. Seguir somando a amostra nova para ERA, PL e VPE (decidir com ≥ 300 alvos).

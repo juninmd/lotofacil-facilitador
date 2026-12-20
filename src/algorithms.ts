@@ -15,7 +15,8 @@ import { generateOptimizedGame } from './utils/optimizedGenerator';
 import { estimateBias, topByBias } from './utils/bias/biasModel';
 import { antiSharePick } from './utils/popularity';
 import { loadBundled } from './lotofacil/history';
-import { loadPopularity } from './lotofacil/popularityModel';
+import { loadPopularity, loadShareModel } from './lotofacil/popularityModel';
+import { shapeAwarePick } from './utils/sharePopularity';
 
 // Registro único dos geradores (DRY): a UI itera sobre esta lista em vez de
 // repetir um bloco de JSX por algoritmo.
@@ -43,7 +44,11 @@ const loadVpe = () => (vpeModel ??= loadBundled().then((all) =>
 export const ALGORITHMS: Algorithm[] = [
   { id: 'vpe', label: 'VPE (viés persistente)', hint: 'Bayes empírico, único com evidência', group: 'Estatístico', recommended: true, run: async (_h, q) => topByBias(await loadVpe(), q) },
   // VPE-R: mesmo núcleo do VPE; a fronteira troca por dezenas que menos dividem o prêmio 14/15.
-  { id: 'vpeR', label: 'VPE-R (anti-rateio)', hint: 'VPE que divide menos o prêmio 14/15', group: 'Estatístico', recommended: true, run: async (_h, q) => antiSharePick((await loadVpe()).probs, await loadPopularity(), q) },
+  { id: 'vpeR', label: 'VPE-R (anti-rateio)', hint: 'VPE que divide menos o prêmio 14/15', group: 'Estatístico', recommended: true, run: async (_h, q) => {
+    const { probs } = await loadVpe();
+    // Rodada 6: em 15 dezenas a forma (pares consecutivos) também muda a divisão do prêmio.
+    return q === 15 ? shapeAwarePick(probs, await loadShareModel()) : antiSharePick(probs, await loadPopularity(), q);
+  } },
   { id: 'smart', label: 'Smart', hint: 'Gaussiana e pesos', group: 'Estatístico', run: (h, q) => generateSmartGame(h, undefined, q) },
   { id: 'optimized', label: 'Padrões reais', hint: 'Filtra pelos limites empíricos', group: 'Estatístico', run: (h, q) => generateOptimizedGame(h, q) },
   { id: 'consensus', label: 'Consenso', hint: 'União ponderada dos melhores', group: 'Estatístico', run: (h, q) => generateConsensusGame(h, q) },
