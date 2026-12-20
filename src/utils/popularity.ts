@@ -16,7 +16,7 @@ const winners = (g: LotofacilResult, faixa: number): number =>
   g.listaRateioPremio?.find((r) => r.faixa === faixa)?.numeroDeGanhadores ?? 0;
 
 /** Resolve A·x = b (Gauss com pivô parcial). A é pequena (25×25) e bem condicionada pelo ridge. */
-const solve = (A: number[][], b: number[]): number[] => {
+export const solve = (A: number[][], b: number[]): number[] => {
   const M = A.map((row, i) => [...row, b[i]]);
   const n = b.length;
   for (let i = 0; i < n; i++) {

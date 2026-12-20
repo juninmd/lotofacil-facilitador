@@ -12,4 +12,14 @@ describe('registro de algoritmos', () => {
     expect(new Set(ALGORITHMS.map((a) => a.id)).size).toBe(ALGORITHMS.length);
     for (const a of ALGORITHMS) expect(GROUPS).toContain(a.group);
   });
+
+  it('VPE-R: 15 dezenas usa o critério com forma, 18 dezenas o por dezena; ambos válidos', async () => {
+    const vpeR = ALGORITHMS.find((a) => a.id === 'vpeR')!;
+    for (const q of [15, 18]) {
+      const t = await vpeR.run([], q);
+      expect(t).toHaveLength(q);
+      expect(new Set(t).size).toBe(q);
+      expect(t.every((n) => n >= 1 && n <= 25)).toBe(true);
+    }
+  }, 30_000);
 });
