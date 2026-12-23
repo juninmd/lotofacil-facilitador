@@ -1,5 +1,6 @@
 import type { LotofacilResult } from '../game';
 import { generateGeneticGame } from './genetic';
+import { comb } from './probability';
 import { generateTensorFlowGame } from './tensorflowStrategy';
 import { generateRegressionGame } from './regressionStrategy';
 import { generateNeuralNetGame } from './neuralNetStrategy';
@@ -199,6 +200,14 @@ export const calculateDelays = (history: LotofacilResult[]): Map<number, number>
   return delays;
 };
 
+/** Fixed prizes for 11–13 points; 14/15 come from the contest's rateio (faixa 2/1). */
+const tierPrize = (points: number, game: LotofacilResult): number => {
+  if (points === 11) return 7.0;
+  if (points === 12) return 14.0;
+  if (points === 13) return 35.0;
+  return game.listaRateioPremio?.find(p => p.faixa === 16 - points)?.valorPremio ?? 0;
+};
+
 export const backtestGame = (selection: number[], history: LotofacilResult[], betSize?: number): BacktestResult => {
   const result: BacktestResult = {
     11: 0,
@@ -214,6 +223,7 @@ export const backtestGame = (selection: number[], history: LotofacilResult[], be
 
   const selectionSet = new Set(selection);
   const quantity = betSize || selection.length;
+  const k = selectionSet.size;
 
   history.forEach(game => {
     let hits = 0;
@@ -221,26 +231,13 @@ export const backtestGame = (selection: number[], history: LotofacilResult[], be
       if (selectionSet.has(num)) hits++;
     });
 
-    if (hits >= 11 && hits <= 15) {
-      result[hits as 11 | 12 | 13 | 14 | 15]++;
-
-      // Fixed prizes for 11, 12, 13 hits based on user input
-      if (hits === 11) {
-        result.totalPrize += 7.00;
-      } else if (hits === 12) {
-        result.totalPrize += 14.00;
-      } else if (hits === 13) {
-        result.totalPrize += 35.00;
-      } else {
-        // Faixa 1 = 15 hits, Faixa 2 = 14 hits
-        const targetFaixa = 16 - hits;
-        if (game.listaRateioPremio) {
-          const premio = game.listaRateioPremio.find(p => p.faixa === targetFaixa);
-          if (premio) {
-            result.totalPrize += premio.valorPremio;
-          }
-        }
-      }
+    // A bet with k > 15 numbers holds C(k,15) simple games; C(h,j)·C(k−h,15−j) of them
+    // score j points, so a 16-number ticket with 15 hits pays one 15 and fifteen 14s.
+    for (let j = 11; j <= 15; j++) {
+      const wins = comb(hits, j) * comb(k - hits, 15 - j);
+      if (wins === 0) continue;
+      result[j as 11 | 12 | 13 | 14 | 15] += wins;
+      result.totalPrize += wins * tierPrize(j, game);
     }
   });
 
