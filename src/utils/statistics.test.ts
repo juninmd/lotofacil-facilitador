@@ -183,6 +183,39 @@ describe('backtestGame', () => {
   });
 });
 
+describe('backtestGame with more than 15 numbers', () => {
+  const game: LotofacilResult = {
+    numero: 1,
+    listaDezenas: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    dataApuracao: '',
+    listaRateioPremio: [
+      { faixa: 1, numeroDeGanhadores: 1, valorPremio: 1_500_000, descricaoFaixa: '15' },
+      { faixa: 2, numeroDeGanhadores: 10, valorPremio: 2000, descricaoFaixa: '14' },
+    ],
+  };
+
+  it('pays every simple game inside a 16-number bet (15 hits = one 15 + fifteen 14s)', () => {
+    const r = backtestGame([...game.listaDezenas, 20], [game], 16);
+    expect(r[15]).toBe(1);
+    expect(r[14]).toBe(15);
+    expect(r.totalPrize).toBe(1_500_000 + 15 * 2000);
+    expect(r.totalCost).toBe(56);
+  });
+
+  it('11 hits in a 16-number bet are five prizes of 11 points', () => {
+    const selection = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 16, 17, 18, 19, 20];
+    const r = backtestGame(selection, [game], 16);
+    expect(r[11]).toBe(5); // C(11,11)·C(5,4)
+    expect(r.totalPrize).toBe(35);
+  });
+
+  it('a 15-number bet keeps one prize per contest', () => {
+    const r = backtestGame([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 20], [game]);
+    expect([r[13], r[14], r[15]]).toEqual([0, 1, 0]);
+    expect(r.totalPrize).toBe(2000);
+  });
+});
+
 describe('scoreCandidate hard constraints', () => {
   const stats = getDynamicStats(HISTORY);
 
