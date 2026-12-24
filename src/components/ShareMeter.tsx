@@ -1,23 +1,37 @@
 import React, { useEffect, useState } from 'react';
-import { loadPopularity } from '../lotofacil/popularityModel';
+import { loadPopularity, loadShareModel } from '../lotofacil/popularityModel';
 import { bestSwap, shareVsAverage } from '../utils/popularity';
+import { bestSwapShape, consecutivePairs, shareVsAverageShape, type ShareModel } from '../utils/sharePopularity';
 import { Label } from './ui';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const pct = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x * 100))}%`;
 
-/** Quanto o prêmio de 14/15 pontos seria dividido, contra um jogo médio (modelo de popularidade, PR #105). */
+const pairsHint = (pairs: number): string =>
+  pairs <= 6 ? 'Jogo espalhado: tende a dividir bem mais que o médio.'
+    : pairs <= 8 ? 'Faixa intermediária (referência: 8 pares).'
+      : 'Muitos pares consecutivos: tende a dividir menos que o médio.';
+
+/** Quanto o prêmio de 14/15 pontos seria dividido, contra um jogo médio (dezenas + forma na Lotofácil de 15). */
 const ShareMeter: React.FC<{ ticket: number[] }> = ({ ticket }) => {
+  const is15 = ticket.length === 15;
+  const [shapeModel, setShapeModel] = useState<ShareModel | null>(null);
   const [beta, setBeta] = useState<number[] | null>(null);
   useEffect(() => {
     let alive = true;
-    loadPopularity().then((b) => { if (alive) setBeta(b); }).catch(() => undefined);
+    if (is15) {
+      loadShareModel().then((m) => { if (alive) setShapeModel(m); }).catch(() => undefined);
+    } else if (ticket.length > 15) {
+      loadPopularity().then((b) => { if (alive) setBeta(b); }).catch(() => undefined);
+    }
     return () => { alive = false; };
-  }, []);
-  if (!beta || ticket.length < 15) return null;
-  const share = shareVsAverage(beta, ticket);
-  const swap = bestSwap(beta, ticket);
-  const after = swap ? shareVsAverage(beta, ticket.filter((n) => n !== swap.out).concat(swap.in)) : null;
+  }, [is15, ticket.length]);
+  if (is15 ? !shapeModel : ticket.length <= 15 || !beta) return null;
+  const share = is15 ? shareVsAverageShape(shapeModel!, ticket) : shareVsAverage(beta!, ticket);
+  const swap = is15 ? bestSwapShape(shapeModel!, ticket) : bestSwap(beta!, ticket);
+  const afterTicket = swap ? ticket.filter((n) => n !== swap.out).concat(swap.in) : null;
+  const after = afterTicket ? (is15 ? shareVsAverageShape(shapeModel!, afterTicket) : shareVsAverage(beta!, afterTicket)) : null;
+  const pairs = is15 ? consecutivePairs(ticket) : 0;
   // Escala visual: ±20% cobre quase todos os jogos; o ponteiro satura nas pontas.
   const left = Math.min(98, Math.max(2, 50 + share * 250));
   return (
@@ -30,6 +44,11 @@ const ShareMeter: React.FC<{ ticket: number[] }> = ({ ticket }) => {
       <p className="mt-3 text-sm text-fg-dim">
         <strong className="text-fg">{pct(share)}</strong> de ganhadores dividindo 14 e 15 pontos, contra um jogo médio.
       </p>
+      {is15 && (
+        <p className="mt-1 text-xs text-fg-dim">
+          Seu jogo tem <strong className="text-fg">{pairs} {pairs === 1 ? 'par consecutivo' : 'pares consecutivos'}</strong>. {pairsHint(pairs)}
+        </p>
+      )}
       {swap && after !== null && (
         <p className="mt-1 text-xs text-fg-dim">Trocar a {pad(swap.out)} pela {pad(swap.in)} leva a {pct(after)}.</p>
       )}

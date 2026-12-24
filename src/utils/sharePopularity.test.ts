@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { LotofacilResult } from '../game';
 import { mulberry32, sampleK } from './mc/rng';
 import { drawFeatures } from './popularityFeatures';
-import { fitShareModel, shapeAwarePick, shareScore } from './sharePopularity';
+import { bestSwapShape, consecutivePairs, fitShareModel, shapeAwarePick, shareScore, shareVsAverageShape, type ShareModel } from './sharePopularity';
 
 const ALL = Array.from({ length: 25 }, (_, i) => i + 1);
 const pairs = (t: number[]) => drawFeatures(t, [])[1];
@@ -57,5 +57,54 @@ describe('shapeAwarePick', () => {
     const m = fitShareModel(world(11));
     const t = shapeAwarePick(probs, m);
     expect(shareScore(m, t)).toBeLessThanOrEqual(shareScore(m, ALL.slice(0, 15)));
+  });
+});
+
+describe('medidor de disputa com forma', () => {
+  const spread = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 2, 6];
+  const clumped = ALL.slice(0, 15);
+  const sevenPairs = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 22];
+  // Só a dummy de 7 pares penaliza (+5 em log): isola a forma das dezenas.
+  const sevenPairModel: ShareModel = {
+    coef: [...new Array(25).fill(0), 0, 5, 0, 0],
+    mx: new Array(29).fill(0),
+    my: 0,
+  };
+
+  it('conta pares consecutivos no jogo', () => {
+    expect(consecutivePairs(clumped)).toBe(14);
+    expect(consecutivePairs(spread)).toBe(4);
+    expect(consecutivePairs(sevenPairs)).toBe(7);
+    expect(consecutivePairs([])).toBe(0);
+  });
+
+  it('jogo com mais pares divide menos quando apostadores evitam sequências', () => {
+    const m = fitShareModel(world(13));
+    expect(shareVsAverageShape(m, clumped)).toBeLessThan(shareVsAverageShape(m, spread));
+    expect(shareVsAverageShape(fitShareModel([]), spread)).toBe(0);
+    expect(shareVsAverageShape(m, ALL.slice(0, 16))).toBe(0);
+  });
+
+  it('compara contra o jogo médio uniforme do volante', () => {
+    expect(shareVsAverageShape(sevenPairModel, sevenPairs)).toBeGreaterThan(0);
+    expect(shareVsAverageShape(sevenPairModel, clumped)).toBeLessThan(0);
+  });
+
+  it('sugere a troca que reduz a disputa considerando a forma', () => {
+    const m = fitShareModel(world(17));
+    const swap = bestSwapShape(m, sevenPairs);
+    expect(swap).not.toBeNull();
+    const after = sevenPairs.map((n) => (n === swap!.out ? swap!.in : n));
+    expect(shareScore(m, after)).toBeLessThan(shareScore(m, sevenPairs));
+    expect(shareVsAverageShape(m, after)).toBeLessThan(shareVsAverageShape(m, sevenPairs));
+    const shapeSwap = bestSwapShape(sevenPairModel, sevenPairs)!;
+    expect(shapeSwap).not.toBeNull();
+    expect(shareScore(sevenPairModel, sevenPairs.map((n) => (n === shapeSwap.out ? shapeSwap.in : n)))).toBe(0);
+  });
+
+  it('sem modelo ou fora de 15 dezenas não sugere troca', () => {
+    const m = fitShareModel(world(19));
+    expect(bestSwapShape(fitShareModel([]), clumped)).toBeNull();
+    expect(bestSwapShape(m, ALL.slice(0, 16))).toBeNull();
   });
 });

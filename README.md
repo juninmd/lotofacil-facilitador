@@ -153,7 +153,8 @@ Relatório completo, teste de poder e limites: [`docs/FORENSE.md`](docs/FORENSE.
 menos escolhem (popularidade inferida do nº de ganhadores de 14 vs 11 em cada concurso, `src/utils/popularity.ts`).
 Não perde acertos e, fora da amostra, reduz em ~8,6% quem divide as faixas 14 e 15. Desde a rodada 6, em jogos de
 15 dezenas ele também olha a **forma**: apostadores evitam sequências, então jogos com 9–10 pares consecutivos dividem
-menos (`src/utils/sharePopularity.ts`; ~15% menos divisão que o VPE nos dois períodos testados). Pesquisa de todas as estratégias
+menos (`src/utils/sharePopularity.ts`; ~15% menos divisão que o VPE nos dois períodos testados). O medidor de disputa do
+resultado usa o mesmo modelo de forma (dezenas + pares consecutivos) e mostra quantos pares o jogo tem. Pesquisa de todas as estratégias
 conhecidas e o algoritmo ERA (mudança de era): [`docs/PESQUISA-ALGORITMOS.md`](docs/PESQUISA-ALGORITMOS.md).
 
 ## Laboratório de fórmulas
