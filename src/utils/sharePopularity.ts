@@ -60,3 +60,57 @@ export const shapeAwarePick = (probs: ArrayLike<number>, m: ShareModel): number[
   }
   return best.sort((a, b) => a - b);
 };
+
+/** Pares consecutivos (n e n+1) do jogo: a forma mais acionável para a disputa do prêmio. */
+export const consecutivePairs = (ticket: number[]): number => pairsOf(ticket);
+
+const choose = (n: number, k: number): number => {
+  if (k < 0 || k > n) return 0;
+  let r = 1;
+  for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
+  return r;
+};
+
+const shapeDummies = (pairs: number): number[] =>
+  [pairs <= 6 ? 1 : 0, pairs === 7 ? 1 : 0, pairs === 9 ? 1 : 0, pairs >= 10 ? 1 : 0];
+
+/**
+ * Vetor esperado de um jogo de 15 dezenas sorteado uniformemente entre C(25,15).
+ * Sequências com k padrões em r blocos de 1s: C(k-1, r-1) · C(n-k+1, r); pares = k - r.
+ */
+const averageDesign = (): number[] => {
+  const n = N, k = 15, total = choose(n, k);
+  const shape = [0, 0, 0, 0];
+  for (let runs = 1; runs <= n - k + 1; runs++) {
+    const count = choose(k - 1, runs - 1) * choose(n - k + 1, runs);
+    const d = shapeDummies(k - runs);
+    for (let j = 0; j < 4; j++) shape[j] += (count / total) * d[j];
+  }
+  return [...new Array(N).fill(k / N), ...shape];
+};
+
+const AVERAGE_DESIGN = averageDesign();
+
+/** Quanto o prêmio de um jogo de 15 dezenas seria dividido vs um jogo médio (dezenas + forma). */
+export const shareVsAverageShape = (m: ShareModel, ticket: number[]): number => {
+  if (ticket.length !== 15 || m.coef.length === 0) return 0;
+  const x = design(ticket);
+  const delta = x.reduce((a, v, j) => a + m.coef[j] * (v - AVERAGE_DESIGN[j]), 0);
+  return Math.exp(delta) - 1;
+};
+
+/** Troca de uma dezena que mais reduz a divisão considerando dezenas + forma, ou null se não melhora. */
+export const bestSwapShape = (m: ShareModel, ticket: number[]): { out: number; in: number } | null => {
+  if (ticket.length !== 15 || m.coef.length === 0) return null;
+  const has = new Set(ticket);
+  const missing = Array.from({ length: N }, (_, i) => i + 1).filter((n) => !has.has(n));
+  const base = shareScore(m, ticket);
+  let best: { out: number; in: number; score: number } | null = null;
+  for (const out of ticket) {
+    for (const inn of missing) {
+      const s = shareScore(m, ticket.map((n) => (n === out ? inn : n)));
+      if (s < base - 1e-12 && (!best || s < best.score - 1e-12)) best = { out, in: inn, score: s };
+    }
+  }
+  return best ? { out: best.out, in: best.in } : null;
+};
