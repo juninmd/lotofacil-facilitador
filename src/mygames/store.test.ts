@@ -50,10 +50,35 @@ describe('createMyGames', () => {
     expect(createMyGames('lotofacil', kv, deps).list().map((t) => t.id)).toEqual(['b']);
   });
 
+  it('importa em lote preservando o instante salvo e ignorando duplicados', () => {
+    const s = createMyGames('lotofacil', kv, deps);
+    s.add([1, 2, 3], 'antigo', 10);
+    const r = s.importTickets([
+      { numbers: [4, 5, 6], label: 'importado', savedAt: '2026-12-20T10:00:00.000Z', firstContest: 11 },
+      { numbers: [6, 5, 4], label: 'repetido no lote', savedAt: '2026-12-20T10:00:00.000Z', firstContest: 11 },
+      { numbers: [3, 2, 1], label: 'ja salvo', savedAt: '2026-12-20T10:00:00.000Z', firstContest: 10 },
+    ]);
+    expect(r).toEqual({ added: 1, skipped: 2 });
+    expect(s.list()).toHaveLength(2);
+    expect(s.list()[0]).toEqual({ id: 'id2', numbers: [4, 5, 6], label: 'importado', savedAt: '2026-12-20T10:00:00.000Z', firstContest: 11 });
+    expect(s.list()[1]?.label).toBe('antigo');
+  });
+
+  it(`importação também respeita o limite de ${MAX_TICKETS} jogos`, () => {
+    const s = createMyGames('lotofacil', kv, deps);
+    for (let i = 0; i < 40; i++) s.add([i + 1], `j${i}`, 1);
+    const incoming = Array.from({ length: 20 }, (_, i) => ({ numbers: [i + 1], label: `i${i}`, savedAt: deps.now(), firstContest: 2 }));
+    expect(s.importTickets(incoming)).toEqual({ added: 20, skipped: 0 });
+    expect(s.list()).toHaveLength(MAX_TICKETS);
+    expect(s.list().some((t) => t.label === 'i19')).toBe(true);
+    expect(s.list().some((t) => t.label === 'j0')).toBe(false);
+  });
+
   it('armazenamento indisponível não derruba o app', () => {
     const broken: KeyValue = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('quota'); } };
     const s = createMyGames('lotofacil', broken, deps);
     expect(s.list()).toEqual([]);
     expect(() => s.add([1], 'x', 1)).not.toThrow();
+    expect(() => s.importTickets([{ numbers: [2], label: 'y', savedAt: deps.now(), firstContest: 1 }])).not.toThrow();
   });
 });
