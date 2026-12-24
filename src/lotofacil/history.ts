@@ -40,3 +40,7 @@ export const mergeNewestFirst = (base: LotofacilResult[], extra: LotofacilResult
   for (const g of extra) byNumero.set(g.numero, g);
   return [...byNumero.values()].sort((a, b) => b.numero - a.numero);
 };
+
+/** Concurso pedido na busca: primeiro no histórico já carregado; a API só entra para o que falta nele. */
+export const lookUpContest = async (history: LotofacilResult[], numero: number, fetchGame: FetchGame): Promise<LotofacilResult | null> =>
+  history.find((g) => g.numero === numero) ?? safe(fetchGame, numero);
