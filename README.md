@@ -15,7 +15,7 @@ Este projeto é uma aplicação web desenvolvida para auxiliar na geração e an
 
 | Aba | O que faz |
 |---|---|
-| ✨ Gerador | Começa pelo VPE e VPE-R (os únicos que passaram fora da amostra); outras 17 estratégias ficam em "Explorar". Mostra quanto o jogo dividiria o prêmio de 14/15 e traz o desdobramento abreviado com garantia comprovada |
+| ✨ Gerador | Começa pelo VPE e VPE-R (os únicos que passaram fora da amostra); outras 17 estratégias ficam em "Explorar". Permite fixar dezenas no palpite, mostra quanto o jogo dividiria o prêmio de 14/15 e traz o desdobramento abreviado com garantia comprovada |
 | 🎲 Monte Carlo | Portfólio de jogos com pouca sobreposição e jogos "menos disputados" |
 | 📊 Estatísticas | Frequência, atrasos e dezenas faltantes no ciclo, com o último concurso |
 | 🧮 Chances | Probabilidade exata (hipergeométrica) e custo por quantidade de dezenas marcadas |

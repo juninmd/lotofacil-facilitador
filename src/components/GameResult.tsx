@@ -8,7 +8,7 @@ import SaveTicketButton from '../mygames/ui/SaveTicketButton';
 import { formatBRL } from '../format';
 import type { BacktestResult, ProjectedStats } from '../utils/statistics';
 
-interface Props { game: number[]; confidence: number; projected: ProjectedStats | null; backtest: BacktestResult | null; label: string; nextContest: number | null }
+interface Props { game: number[]; confidence: number; projected: ProjectedStats | null; backtest: BacktestResult | null; label: string; nextContest: number | null; fixed?: number[] }
 
 const copy = async (text: string, flag: (v: boolean) => void) => {
   try { await navigator.clipboard.writeText(text); flag(true); setTimeout(() => flag(false), 1800); } catch { /* sem permissão de clipboard */ }
@@ -18,15 +18,17 @@ const copy = async (text: string, flag: (v: boolean) => void) => {
 const clickerScript = (g: number[]) =>
   `(function(){[${g.join(',')}].forEach(n=>{const el=document.getElementById('n'+String(n).padStart(2,'0'));if(el)el.click();});})();`;
 
-const GameResult: React.FC<Props> = ({ game, confidence, projected, backtest, label, nextContest }) => {
+const GameResult: React.FC<Props> = ({ game, confidence, projected, backtest, label, nextContest, fixed = [] }) => {
   const [copied, setCopied] = useState(false);
   const [jsCopied, setJsCopied] = useState(false);
+  const fixedSet = new Set(fixed);
   useReveal('palpite', game);
   return (
     <Card id="palpite" eyebrow="Seu palpite" title={label}>
       <div className="flex flex-wrap justify-center gap-2 py-2">
-        {game.map((n, i) => <LotteryBall key={n} number={n} size="lg" delay={i * 45} />)}
+        {game.map((n, i) => <LotteryBall key={n} number={n} size="lg" delay={i * 45} tone={fixedSet.has(n) ? 'hot' : 'brand'} />)}
       </div>
+      {fixedSet.size > 0 && <p className="mb-2 text-center text-xs text-fg-dim"><span className="font-semibold text-warn">Laranja</span>: fixa escolhida por você · azul: sugestão do algoritmo.</p>}
       <div className="flex flex-wrap justify-center gap-2">
         <SaveTicketButton lottery="lotofacil" numbers={game} label={label} nextContest={nextContest} primary />
         <Button variant="ghost" appearance="outline" onClick={() => copy(game.join(' '), setCopied)}>{copied ? '✓ Copiado' : 'Copiar dezenas'}</Button>
