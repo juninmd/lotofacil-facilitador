@@ -8,6 +8,7 @@ import { formatBRL } from '../format';
 import { Card, Choice } from './ui';
 import GameResult from './GameResult';
 import SimulationPanel from './SimulationPanel';
+import WheelingPanel from './WheelingPanel';
 
 const SIZES = [15, 16, 17, 18, 19, 20];
 const RECOMMENDED = ALGORITHMS.filter((a) => a.recommended);
@@ -70,6 +71,7 @@ const GeneratorPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }> 
         {error && <Alert tone="danger">{error}</Alert>}
       </Card>
       {result && <GameResult {...result} label={`${findAlgorithm(result.algo).label} · ${result.game.length} dezenas`} nextContest={games[0] ? games[0].numero + 1 : null} />}
+      <WheelingPanel games={games} />
       <SimulationPanel games={games} disabled={disabled} />
     </div>
   );
