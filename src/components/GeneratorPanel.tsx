@@ -5,6 +5,7 @@ import type { LotofacilResult } from '../game';
 import { backtestGame, calculateConfidence, calculateProjectedStats, type BacktestResult, type ProjectedStats } from '../utils/statistics';
 import { ticketCost } from '../utils/probability';
 import { formatBRL } from '../format';
+import { applyFixedNumbers } from '../utils/fixedNumbers';
 import { Card, Choice } from './ui';
 import GameResult from './GameResult';
 import SimulationPanel from './SimulationPanel';
@@ -28,17 +29,34 @@ const AlgoGroup: React.FC<{ legend: string; list: Algorithm[]; algo: AlgorithmId
 const GeneratorPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }> = ({ games, disabled }) => {
   const [algo, setAlgo] = useState<AlgorithmId>(DEFAULT_ALGORITHM);
   const [quantity, setQuantity] = useState(15);
+  const [fixed, setFixed] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ algo: AlgorithmId; game: number[]; confidence: number; projected: ProjectedStats; backtest: BacktestResult } | null>(null);
+  const [result, setResult] = useState<{ algo: AlgorithmId; game: number[]; fixed: number[]; confidence: number; projected: ProjectedStats; backtest: BacktestResult } | null>(null);
+  const maxFixed = Math.max(0, quantity - 1);
+
+  const chooseQuantity = (q: number) => {
+    setQuantity(q);
+    setFixed((cur) => (cur.length > q - 1 ? cur.slice(0, q - 1) : cur));
+  };
+  const toggleFixed = (n: number) => {
+    setFixed((cur) => {
+      if (cur.includes(n)) return cur.filter((x) => x !== n);
+      if (cur.length >= maxFixed) return cur;
+      return [...cur, n].sort((a, b) => a - b);
+    });
+  };
 
   const generate = async () => {
     setBusy(true); setError(null);
     try {
-      const game = await findAlgorithm(algo).run(games, quantity);
+      const pickedFixed = fixed.slice(0, maxFixed);
+      const raw = await findAlgorithm(algo).run(games, quantity);
+      const game = applyFixedNumbers(raw, pickedFixed);
       setResult({
         algo,
         game,
+        fixed: pickedFixed,
         confidence: calculateConfidence(game, games),
         projected: calculateProjectedStats(game, games),
         backtest: backtestGame(game, games, quantity),
@@ -61,8 +79,34 @@ const GeneratorPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }> 
           <p id="qty" className="mb-2 text-sm font-medium text-fg">Dezenas na aposta</p>
           <div role="group" aria-labelledby="qty" className="flex flex-wrap gap-2">
             {SIZES.map((q) => (
-              <Choice key={q} pressed={quantity === q} onPick={() => setQuantity(q)} ariaLabel={`${q} dezenas, ${formatBRL(ticketCost(q))}`} title={q} sub={formatBRL(ticketCost(q))} />
+              <Choice key={q} pressed={quantity === q} onPick={() => chooseQuantity(q)} ariaLabel={`${q} dezenas, ${formatBRL(ticketCost(q))}`} title={q} sub={formatBRL(ticketCost(q))} />
             ))}
+          </div>
+          <div className="mt-4 border-t border-line pt-4">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <p id="fixed-label" className="text-sm font-medium text-fg">Dezenas fixas <span className="text-xs font-normal text-fg-dim">(opcional · até {maxFixed})</span></p>
+              <Button type="button" variant="ghost" appearance="outline" size="sm" onClick={() => setFixed([])} disabled={fixed.length === 0}>Limpar fixas</Button>
+            </div>
+            <div role="group" aria-labelledby="fixed-label" className="grid grid-cols-5 gap-1.5">
+              {Array.from({ length: 25 }, (_, i) => i + 1).map((n) => {
+                const active = fixed.includes(n);
+                const locked = !active && fixed.length >= maxFixed;
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={active}
+                    aria-label={`${active ? 'Remover' : 'Fixar'} dezena ${n}`}
+                    disabled={locked}
+                    onClick={() => toggleFixed(n)}
+                    className={`rounded-lg border px-1 py-1.5 text-sm font-bold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-2 disabled:cursor-not-allowed disabled:opacity-40 ${active ? 'border-warn bg-warn/20 text-fg' : 'border-line bg-well text-fg-dim hover:border-brand/60'}`}
+                  >
+                    {String(n).padStart(2, '0')}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-1.5 text-xs text-fg-dim">As fixas entram no palpite; o algoritmo completa o restante.</p>
           </div>
         </div>
         <Button type="button" onClick={generate} loading={busy} disabled={disabled} size="lg" className="mt-3 w-full">
@@ -70,7 +114,7 @@ const GeneratorPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }> 
         </Button>
         {error && <Alert tone="danger">{error}</Alert>}
       </Card>
-      {result && <GameResult {...result} label={`${findAlgorithm(result.algo).label} · ${result.game.length} dezenas`} nextContest={games[0] ? games[0].numero + 1 : null} />}
+      {result && <GameResult {...result} fixed={result.fixed} label={`${findAlgorithm(result.algo).label} · ${result.game.length} dezenas${result.fixed.length ? ` · ${result.fixed.length} fixa${result.fixed.length > 1 ? 's' : ''}` : ''}`} nextContest={games[0] ? games[0].numero + 1 : null} />}
       <WheelingPanel games={games} />
       <SimulationPanel games={games} disabled={disabled} />
     </div>
