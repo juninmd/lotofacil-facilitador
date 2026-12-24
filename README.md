@@ -15,7 +15,7 @@ Este projeto é uma aplicação web desenvolvida para auxiliar na geração e an
 
 | Aba | O que faz |
 |---|---|
-| ✨ Gerador | Começa pelo VPE e VPE-R (os únicos que passaram fora da amostra); outras 17 estratégias ficam em "Explorar". Mostra quanto o jogo dividiria o prêmio de 14/15 |
+| ✨ Gerador | Começa pelo VPE e VPE-R (os únicos que passaram fora da amostra); outras 17 estratégias ficam em "Explorar". Mostra quanto o jogo dividiria o prêmio de 14/15 e traz o desdobramento abreviado com garantia comprovada |
 | 🎲 Monte Carlo | Portfólio de jogos com pouca sobreposição e jogos "menos disputados" |
 | 📊 Estatísticas | Frequência, atrasos e dezenas faltantes no ciclo, com o último concurso |
 | 🧮 Chances | Probabilidade exata (hipergeométrica) e custo por quantidade de dezenas marcadas |
@@ -198,7 +198,9 @@ benchmark com dados reais (`pnpm test:backtest`) comprova:
   | 20 | 12,0 | maior | R$ 54.264 (15.504) |
 
 - **Desdobramento** (wheeling) garante um número mínimo de acertos de forma
-  **matemática** (não por sorte), distribuindo um pool em vários jogos.
+  **matemática** (não por sorte), distribuindo um pool em vários jogos. A aba
+  Gerador gera um fechamento abreviado de 16 a 18 dezenas (ex.: 17 dezenas com
+  14 pontos garantidos em 8 jogos, em vez de 136) e confere a garantia por força bruta.
 
 ⚠️ Aposta é entretenimento, não investimento. Jogue com responsabilidade.
 
