@@ -10,6 +10,7 @@ export interface Ticket {
   /** Concurso que a aposta disputa (o próximo depois do último conhecido ao salvar). */
   firstContest: number;
 }
+export type TicketInput = Omit<Ticket, 'id'>;
 
 export type KeyValue = Pick<Storage, 'getItem' | 'setItem'>;
 export interface Deps { now: () => string; newId: () => string }
@@ -50,6 +51,21 @@ export const createMyGames = (lottery: string, kv: KeyValue, deps: Deps) => {
       return ticket;
     },
     remove: (id: string): void => write(read().filter((t) => t.id !== id)),
+    importTickets: (items: TicketInput[]): { added: number; skipped: number } => {
+      const existing = read();
+      const fresh: Ticket[] = [];
+      const seen = new Set(existing.map((t) => `${t.firstContest}:${t.numbers.join(',')}`));
+      let skipped = 0;
+      for (const item of items) {
+        const numbers = [...item.numbers].sort((a, b) => a - b);
+        const key = `${item.firstContest}:${numbers.join(',')}`;
+        if (seen.has(key)) { skipped++; continue; }
+        seen.add(key);
+        fresh.push({ id: deps.newId(), numbers, label: item.label, savedAt: item.savedAt, firstContest: item.firstContest });
+      }
+      if (fresh.length) write([...fresh, ...existing].slice(0, MAX_TICKETS));
+      return { added: Math.min(fresh.length, MAX_TICKETS), skipped };
+    },
   };
 };
 

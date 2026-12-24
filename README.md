@@ -20,7 +20,7 @@ Este projeto é uma aplicação web desenvolvida para auxiliar na geração e an
 | 📊 Estatísticas | Frequência, atrasos e dezenas faltantes no ciclo, com o último concurso |
 | 🧮 Chances | Probabilidade exata (hipergeométrica) e custo por quantidade de dezenas marcadas |
 | 🔎 Concursos | Busca de concursos anteriores |
-| ⭐ Meus jogos | Guarda apostas no navegador e confere sozinho quando o concurso sai (acertos e prêmio do rateio) |
+| ⭐ Meus jogos | Guarda apostas no navegador, confere sozinho quando o concurso sai (acertos e prêmio do rateio) e exporta/importa backup em JSON |
 
 O seletor no topo troca para as outras loterias da Caixa: Mega-Sena, Quina, Dupla Sena, Dia de Sorte, Timemania, Lotomania, +Milionária e Super Sete (`#<id>` na URL abre direto, ex. `#quina`); veja [Outras loterias](#outras-loterias-da-caixa).
 
