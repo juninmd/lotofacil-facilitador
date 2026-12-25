@@ -9,7 +9,7 @@ Este projeto é uma aplicação web desenvolvida para auxiliar na geração e an
 
 > **App:** https://juninmd.github.io/lotofacil-facilitador/
 
-![Gerador](docs/screenshots/depois-gerador.png)
+![Palpite gerado, com acertos esperados, prêmio médio e medidor de quanta gente divide o prêmio](docs/screenshots/gerador.png)
 
 ## Abas
 
@@ -24,9 +24,9 @@ Este projeto é uma aplicação web desenvolvida para auxiliar na geração e an
 
 O seletor no topo troca para as outras loterias da Caixa: Mega-Sena, Quina, Dupla Sena, Dia de Sorte, Timemania, Lotomania, +Milionária e Super Sete (`#<id>` na URL abre direto, ex. `#quina`); veja [Outras loterias](#outras-loterias-da-caixa).
 
-| Estatísticas | Monte Carlo | Mobile |
+| Estatísticas | Chances | Celular |
 |---|---|---|
-| ![Estatísticas](docs/screenshots/depois-estatisticas.png) | ![Monte Carlo](docs/screenshots/depois-montecarlo.png) | ![Mobile](docs/screenshots/depois-mobile.png) |
+| ![Frequência, ciclo e atrasos](docs/screenshots/estatisticas.png) | ![Probabilidade exata, custo e perda esperada no mês](docs/screenshots/chances.png) | ![Tela inicial no celular](docs/screenshots/mobile.png) |
 
 ## Tecnologias
 
@@ -193,10 +193,10 @@ benchmark com dados reais (`pnpm test:backtest`) comprova:
 
   | Dezenas | Esperança | P(≥14) | Custo (combinações × R$3,50) |
   |---:|---:|---:|---:|
-  | 15 | 9,0 | ~0,03% | R$ 3,50 (1) |
-  | 16 | 9,6 | maior | R$ 56 (16) |
-  | 18 | 10,8 | maior | R$ 2.856 (816) |
-  | 20 | 12,0 | maior | R$ 54.264 (15.504) |
+  | 15 | 9,0 | 1 em 21.647 | R$ 3,50 (1) |
+  | 16 | 9,6 | 1 em 2.982 | R$ 56 (16) |
+  | 18 | 10,8 | 1 em 147 | R$ 2.856 (816) |
+  | 20 | 12,0 | 1 em 16 | R$ 54.264 (15.504) |
 
 - **Desdobramento** (wheeling) garante um número mínimo de acertos de forma
   **matemática** (não por sorte), distribuindo um pool em vários jogos. A aba

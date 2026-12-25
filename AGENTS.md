@@ -37,6 +37,7 @@ npx vitest run --config vitest.backtest.config.ts src/utils/weekly/popFeatures s
 - `src/games/`: generic engine for "k of n" lotteries. A game is a `GameSpec` in `catalog.ts` (n, k, price, bet range, prize tiers, data loader); rules, generators (`generators.ts`, injected RNG), benchmark and UI (`ui/`) read only the spec. New ideas go in `ALGORITHMS` and must pass `passesGoldenBar`. Adding a game: spec in `catalog.ts`, id in `scripts/fetch_history.mjs`, versioned history in `src/data/`.
 - `docs/LEARNINGS.md`: results of past weekly rounds, with numbers.
 - `docs/benchmarks/`: output of the weekly benchmark.
+- `docs/screenshots/`: README screenshots of the real app (`gerador`, `estatisticas`, `chances`, `mobile`; the `antes`/`depois-*` files are from an old redesign). `docs/evidence/`: before and after of each change.
 - `scripts/`: data update (`fetch_history.mjs`) and verification scripts.
 - `.Jules/palette.md`: notes kept by the Jules agent. Read it before UI work.
 - `.github/workflows/`: `pages.yml` (GitHub Pages, deploy só depois do job `check`), `data.yml` (históricos das 9 loterias, diário, commit direto em `master` de `src/data/`), `validate.yml` (base-actions), `sast.yml`, `security.yml`, `release-drafter.yml`.
