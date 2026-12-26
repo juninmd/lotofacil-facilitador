@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { LotofacilResult } from '../game';
-import { fetchNewer, mergeNewestFirst, MAX_CATCH_UP } from './history';
+import { fetchNewer, lookUpContest, mergeNewestFirst, MAX_CATCH_UP } from './history';
 
 const g = (numero: number): LotofacilResult => ({ numero, listaDezenas: [1], dataApuracao: '', listaRateioPremio: [] });
 const nums = (h: LotofacilResult[]) => h.map((x) => x.numero);
@@ -49,5 +49,25 @@ describe('fetchNewer', () => {
     expect(r.games).toHaveLength(MAX_CATCH_UP);
     expect(Math.min(...nums(r.games))).toBe(1000 - MAX_CATCH_UP + 1);
     expect(r.failed).toBe(true); // ficou um buraco: a tela precisa avisar
+  });
+});
+
+describe('lookUpContest', () => {
+  const history = [g(3), g(2), g(1)];
+
+  it('concurso do histórico sai sem pedir nada à Caixa', async () => {
+    const fetchGame = vi.fn(async () => null);
+    expect(await lookUpContest(history, 2, fetchGame)).toBe(history[1]);
+    expect(fetchGame).not.toHaveBeenCalled();
+  });
+
+  it('concurso que falta no histórico é pedido à Caixa', async () => {
+    const fetchGame = vi.fn(async (n?: number) => g(n!));
+    expect((await lookUpContest(history, 4, fetchGame))?.numero).toBe(4);
+    expect(fetchGame).toHaveBeenCalledWith(4);
+  });
+
+  it('Caixa fora do ar vira "não encontrado", não erro', async () => {
+    expect(await lookUpContest(history, 4, async () => { throw new Error('sem rede'); })).toBeNull();
   });
 });

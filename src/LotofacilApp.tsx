@@ -45,7 +45,7 @@ function LotofacilApp() {
       {tab === 'montecarlo' && <MonteCarloPanel accumulated={data.accumulated} />}
       {tab === 'stats' && <StatsPanel latest={data.latest} frequency={data.frequency} delays={data.delays} missingInCycle={data.missingInCycle} total={data.games.length} />}
       {tab === 'odds' && <OddsPanel />}
-      {tab === 'search' && <SearchPanel />}
+      {tab === 'search' && <SearchPanel history={data.history} />}
       {tab === 'mygames' && <MyGamesPanel lottery="lotofacil" volante={VOLANTE} history={data.history} checker={CHECKER} />}
     </LotteryPage>
   );
