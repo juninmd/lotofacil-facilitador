@@ -12,14 +12,15 @@ const LAMBDA = 5;
 const pairsOf = (ticket: number[]) => drawFeatures(ticket, [])[1];
 
 // Faixas de pares: ≤6, 7, 9, ≥10 (8 é a referência, a mais comum).
-const design = (ticket: number[]): number[] => {
+export const design = (ticket: number[]): number[] => {
   const x = new Array(N).fill(0);
   for (const n of ticket) if (n >= 1 && n <= N) x[n - 1] = 1;
   const p = pairsOf(ticket);
   return [...x, p <= 6 ? 1 : 0, p === 7 ? 1 : 0, p === 9 ? 1 : 0, p >= 10 ? 1 : 0];
 };
 
-const logRatio = (g: LotofacilResult): number => {
+/** log(ganhadores14 / ganhadores11); NaN sem rateio utilizável. */
+export const logRatio = (g: LotofacilResult): number => {
   const w = (f: number) => g.listaRateioPremio?.find((r) => r.faixa === f)?.numeroDeGanhadores ?? 0;
   return w(2) > 0 && w(5) > 0 ? Math.log(w(2) / w(5)) : NaN;
 };
@@ -48,14 +49,18 @@ const combos = (items: number[], k: number): number[][] =>
  * escolhas das 5 seguintes do ranking, a que MENOS divide o prêmio (dezenas + forma).
  * Empate → maior Σp̂. É o VPE-R da rodada 5 com a forma do jogo no critério.
  */
-export const shapeAwarePick = (probs: ArrayLike<number>, m: ShareModel): number[] => {
+export const shapeAwarePick = (probs: ArrayLike<number>, m: ShareModel): number[] =>
+  leastSharedPick(probs, m, shareScore);
+
+/** A busca do VPE-R2 com o modelo de divisão injetado (as mesmas 252 escolhas). */
+export const leastSharedPick = <M>(probs: ArrayLike<number>, m: M, score: (m: M, ticket: number[]) => number): number[] => {
   const rank = Array.from({ length: N }, (_, i) => i + 1).sort((a, b) => probs[b - 1] - probs[a - 1] || a - b);
   const keep = rank.slice(0, 10);
   const sumP = (t: number[]) => t.reduce((a, n) => a + probs[n - 1], 0);
   let best: number[] = [], bestScore = Infinity;
   for (const c of combos(rank.slice(10, 20), 5)) {
     const t = [...keep, ...c];
-    const s = shareScore(m, t);
+    const s = score(m, t);
     if (s < bestScore - 1e-12 || (Math.abs(s - bestScore) <= 1e-12 && sumP(t) > sumP(best))) { best = t; bestScore = s; }
   }
   return best.sort((a, b) => a - b);
@@ -78,7 +83,7 @@ const shapeDummies = (pairs: number): number[] =>
  * Vetor esperado de um jogo de 15 dezenas sorteado uniformemente entre C(25,15).
  * Sequências com k padrões em r blocos de 1s: C(k-1, r-1) · C(n-k+1, r); pares = k - r.
  */
-const averageDesign = (): number[] => {
+export const averageDesign = (): number[] => {
   const n = N, k = 15, total = choose(n, k);
   const shape = [0, 0, 0, 0];
   for (let runs = 1; runs <= n - k + 1; runs++) {
@@ -87,30 +92,4 @@ const averageDesign = (): number[] => {
     for (let j = 0; j < 4; j++) shape[j] += (count / total) * d[j];
   }
   return [...new Array(N).fill(k / N), ...shape];
-};
-
-const AVERAGE_DESIGN = averageDesign();
-
-/** Quanto o prêmio de um jogo de 15 dezenas seria dividido vs um jogo médio (dezenas + forma). */
-export const shareVsAverageShape = (m: ShareModel, ticket: number[]): number => {
-  if (ticket.length !== 15 || m.coef.length === 0) return 0;
-  const x = design(ticket);
-  const delta = x.reduce((a, v, j) => a + m.coef[j] * (v - AVERAGE_DESIGN[j]), 0);
-  return Math.exp(delta) - 1;
-};
-
-/** Troca de uma dezena que mais reduz a divisão considerando dezenas + forma, ou null se não melhora. */
-export const bestSwapShape = (m: ShareModel, ticket: number[]): { out: number; in: number } | null => {
-  if (ticket.length !== 15 || m.coef.length === 0) return null;
-  const has = new Set(ticket);
-  const missing = Array.from({ length: N }, (_, i) => i + 1).filter((n) => !has.has(n));
-  const base = shareScore(m, ticket);
-  let best: { out: number; in: number; score: number } | null = null;
-  for (const out of ticket) {
-    for (const inn of missing) {
-      const s = shareScore(m, ticket.map((n) => (n === out ? inn : n)));
-      if (s < base - 1e-12 && (!best || s < best.score - 1e-12)) best = { out, in: inn, score: s };
-    }
-  }
-  return best ? { out: best.out, in: best.in } : null;
 };

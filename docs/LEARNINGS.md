@@ -321,3 +321,65 @@ a do VPE e a do VPE-R, nos dois períodos.
    diagonais e "desenhos" no volante, dezenas da surpresinha. Mesmo protocolo: incremental z ≥ 2 nos dois períodos.
 4. Anti-rateio com forma na Mega-Sena e Quina (a sena/quina é quase todo o valor esperado e é de rateio).
 5. Seguir somando a amostra nova para ERA, PL e VPE (decidir com ≥ 300 alvos).
+
+## Rodada 7 (2026-12-27), base até o concurso 3863
+
+**Ideias pré-registradas (escritas ANTES de medir, uma variante cada)**
+
+1. **Mapa de deslocamentos** (passo 3 da rodada 6: diagonais e "desenhos"). Em vez de caçar desenho por desenho, conta os
+   105 pares do jogo pelo deslocamento (Δlinha, Δcoluna) no volante 5×5: 40 contagens que cobrem de uma vez vizinho
+   horizontal, vertical, diagonais e espaçamentos. Base = modelo do app (25 dezenas + faixas de pares consecutivos);
+   estendido = base + 40 contagens; ridge λ = 5. Critério: ganho incremental walk-forward com z ≥ 2 e metades ≥ 1, em
+   1001–2000 **e** em ≥ 2001.
+2. **VPE-R3**: o VPE-R2 com o modelo da ideia 1 (mesmas 252 escolhas). Só vale se a 1 passar. Critério: acertos pareados
+   contra o VPE com z > −2 e divisão prevista menor que a do VPE-R2, nos dois períodos.
+3. **Prova na faixa de 15** (ataca a ressalva de circularidade da rodada 6): o modelo é treinado só com ganhadores de
+   **14**; ele prevê, fora da amostra, quantos ganham com **15**? Correlação de Pearson dos resíduos de Poisson com a
+   previsão, z ≥ 2 e metades ≥ 1, nos dois períodos.
+
+**Rodada longa sem surpresa** ([relatório](benchmarks/2026-12-27.md), 5 concursos novos): VPE 9,064 (z 2,27); pareados contra
+o VPE: PL 1,61, Borda 1,22, ERA 0,96, VPE-R2 0,61, VPE-R 0,44. Amostra nova (> 3738, 125 alvos): ERA +0,128 (z 1,78) e
+PL +0,080 (z 1,45) sobre o VPE; o próprio VPE está em 8,904 (z −0,88). `smart` −2,50 nos mesmos ~300 alvos de sempre.
+
+**Resultados das ideias** ([relatório](benchmarks/era-2026-12-27.md))
+
+| Medida (tudo fora da amostra) | 1001–2000 | ≥ 2001 | Critério |
+|---|---:|---:|---|
+| 1. r com ganhadores de 14: modelo da rodada 6 → com o mapa | 0,579 → 0,687 | 0,588 → 0,688 | |
+| 1. Ganho incremental do mapa, z (antigo / recente) | 14,38 (10,35 / 9,99) | 18,97 (14,48 / 12,26) | **passa** |
+| 2. VPE-R3: Δ acertos vs VPE, z (antigo / recente) | −0,03 (−0,09 / 0,04) | 1,14 (0,37 / 1,42) | **passa** (> −2) |
+| 2. Divisão prevista vs VPE: R2 → R3 | −9,3% → −26,8% | −13,9% → −26,2% | **passa** |
+| 3. Prevê ganhadores de **15**, z (antigo / recente) | 15,89 (11,55 / 11,06) | 13,88 (9,81 / 11,70) | **passa** |
+
+- **VPE-R3 promovido ao app** (é o "VPE-R" em 15 dezenas; 16+ segue por dezena) e o medidor de disputa usa o mesmo modelo.
+- **A ressalva da rodada 6 caiu em parte.** Treinado só com o 14, o modelo prevê quem ganha com 15: no quinto menos
+  disputado saíram 0,57 / 0,65 dos ganhadores de 15 esperados pelo volume; no mais disputado, 1,78 / 1,70.
+- **Mas o modelo exagera na cauda, que é onde o VPE-R3 joga.** Nos 5% menos disputados: previsto −39% / −37%, real
+  −28% / −24%. A razão dos logs fica entre 0,59 e 0,76. Ganho honesto do VPE-R3 sobre o VPE: ~18%, não 26%. O medidor
+  aplica fator 0,65 no log quando o jogo é menos disputado que o médio (escolhido **depois** de ver os dois períodos;
+  é monótono, não muda o jogo escolhido).
+- O VPE-R3 entrou em `candidateContenders`, mas depois que a rodada longa de hoje já tinha começado: ele aparece no
+  relatório semanal a partir da rodada 8 (os números acima são do bench `mapShare`).
+- **O que o mapa ensinou:** o que espanta apostador é encher a **mesma linha** do volante (pares na mesma linha têm
+  coeficiente negativo). A virada de linha (5-6, 10-11, 15-16, 20-21) é "consecutiva" no número mas compensa a favor da
+  popularidade (+0,18): contar pares consecutivos misturava as duas coisas. Diagonais quase não contam (≈ +0,02).
+- **Isto não aumenta a chance de acertar.** Só muda quanto se recebe no 14 e no 15.
+
+**Bugs corrigidos**
+- `src/utils/weekly` (o comando da rodada) roda cinco benches **em paralelo** e quatro gravavam o mesmo `era-<data>.md`: o
+  `era`, que sobrescrevia, apagava o que os outros já tinham escrito. Agora cada bench é dono de uma seção marcada
+  (`section.ts`) e os arquivos rodam em série; rodar de novo troca a seção em vez de duplicar.
+- O ponteiro do medidor saturava em ±19%, mas 90% dos jogos vão de −21% a +66%: quase metade ficava colada na ponta.
+  Agora a escala é logarítmica.
+
+**Não redescubra:** `src/utils/mc/crowd.ts` (aba Monte Carlo) já é um modelo de popularidade à parte, com pares
+consecutivos e linha cheia/vazia desde antes da rodada 6. São dois modelos para a mesma coisa.
+
+**Próximos passos (rodada 8)**
+1. Comparar o `crowd.ts` com o mapa no mesmo walk-forward e unificar: o portfólio Monte Carlo deve usar o vencedor.
+2. Corrigir a cauda no próprio modelo (Poisson com os ganhadores de 14 **e** 15, ou saturação), pré-registrado, e então
+   aposentar o fator 0,65. Confirmar em concursos > 3863.
+3. Mapa em 16–20 dezenas: a contagem por deslocamento é linear, então a média nos C(k,15) subjogos é exata
+   (cada par entra em 15·14/(k·(k−1)) deles); só as faixas de pares pedem enumeração.
+4. Mesmo mapa na Mega-Sena e na Quina (volante 6×10 e 8×10), onde quase todo o valor esperado é de rateio.
+5. Seguir somando a amostra nova para ERA, PL e VPE (decidir com ≥ 300 alvos).
