@@ -1,10 +1,10 @@
 import { it, expect } from 'vitest';
-import { mkdirSync, writeFileSync } from 'node:fs';
 import { loadHistory } from '../loadHistory.bench';
 import { eraPredictive } from '../bias/eraBocpd';
 import { runBenchmark } from './benchmark';
 import { eraPicker, randomPick, vpePick } from './contenders';
 import { pairedVerdict, pairedVsRefs } from './paired';
+import { writeEraSection } from './section.bench';
 
 // Benchmark do ERA (rodada 5) nos três períodos do critério pré-registrado:
 //   npx vitest run --config vitest.backtest.config.ts src/utils/weekly/era
@@ -40,7 +40,6 @@ it('ERA contra VPE e acaso nos três períodos', async () => {
   const eras = at.map((t) => `| ${asc[t - 1].numero} | ${asc[Math.min(eraStart[t], asc.length - 1)].numero} |`);
   lines.push('', '## Pareado contra o VPE (mesmos alvos)', '', ...paired);
   lines.push('', '## Início mais provável da era atual', '', '| Visto no concurso | Era começa no concurso |', '|---:|---:|', ...eras, '');
-  mkdirSync('docs/benchmarks', { recursive: true });
-  writeFileSync(`docs/benchmarks/era-${new Date().toISOString().slice(0, 10)}.md`, lines.join('\n'));
+  writeEraSection('era', lines);
   expect(paired.length).toBeGreaterThan(2);
 }, 3_600_000);

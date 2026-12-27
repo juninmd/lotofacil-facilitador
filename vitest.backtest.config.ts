@@ -6,6 +6,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.bench.test.ts'],
+    // Benches do mesmo relatório leem e regravam o arquivo: em paralelo, um apaga o do outro.
+    fileParallelism: false,
     testTimeout: 600_000,
   },
 })

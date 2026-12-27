@@ -1,10 +1,10 @@
 import { it, expect } from 'vitest';
-import { appendFileSync, existsSync, writeFileSync } from 'node:fs';
 import { loadHistory } from '../loadHistory.bench';
 import { pairedZ } from '../bias/evaluate';
 import { fitShareModel, shareScore, type ShareModel } from '../sharePopularity';
 import { countHits } from './hitStats';
 import { vpeAntiSharePick, vpePick, vpeShapeSharePick } from './contenders';
+import { writeEraSection } from './section.bench';
 
 // Rodada 6, pré-registrado: VPE-R2 (rateio com dezenas + forma) contra VPE e VPE-R.
 //   npx vitest run --config vitest.backtest.config.ts src/utils/weekly/shapeShare
@@ -42,7 +42,6 @@ it.each(PERIODS)('VPE-R2: %s', async (label, from, to) => {
     '| Gerador | Acertos/jogo | Δ vs VPE (z; antigo / recente) | Divisão 14/15 prevista vs VPE |', '|---|---:|---:|---:|',
     ...IDS.map(row), '',
   ];
-  const file = `docs/benchmarks/era-${new Date().toISOString().slice(0, 10)}.md`;
-  (existsSync(file) ? appendFileSync : writeFileSync)(file, lines.join('\n'));
+  writeEraSection(`vpe-r2-${from}`, lines);
   expect(hits.vpe.length).toBe(n);
 }, 3_600_000);
