@@ -1,15 +1,15 @@
 import { it, expect } from 'vitest';
-import { appendFileSync, existsSync, writeFileSync } from 'node:fs';
 import { loadHistory } from '../loadHistory.bench';
 import { estimateBias, topByBias } from '../bias/biasModel';
 import { pairedZ } from '../bias/evaluate';
 import { fitPopularity, ticketPopularity } from '../popularity';
 import { countHits } from './hitStats';
 import { vpeAntiSharePick } from './contenders';
+import { writeEraSection } from './section.bench';
 
 // Benchmark do anti-rateio (rodada 5), walk-forward a partir do concurso 2001:
 //   npx vitest run --config vitest.backtest.config.ts src/utils/weekly/antiShare
-// Acrescenta a seção ao docs/benchmarks/era-<data>.md (cria se não existir).
+// Escreve a sua seção em docs/benchmarks/era-<data>.md.
 
 const FROM = 2001;
 const REFIT = 25; // reajusta β a cada 25 alvos: muda pouco e o ajuste custa 2 M ops
@@ -58,7 +58,6 @@ it('anti-rateio: acertos pareados e popularidade fora da amostra', async () => {
     `| Ganhadores dividindo 14/15 (calibrado) | ${((Math.exp(slope * dAvg) - 1) * 100).toFixed(1)}% |`,
     '',
   ];
-  const file = `docs/benchmarks/era-${new Date().toISOString().slice(0, 10)}.md`;
-  (existsSync(file) ? appendFileSync : writeFileSync)(file, lines.join('\n'));
+  writeEraSection('anti-rateio', lines);
   expect(hitsV.length).toBe(targets.length);
 }, 3_600_000);

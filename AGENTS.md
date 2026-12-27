@@ -27,7 +27,8 @@ pnpm bench:mega          # Mega-Sena benchmark, writes docs/benchmarks/megasena-
 npx vitest run --config vitest.backtest.config.ts src/games -t <id>   # benchmark of any game in src/games/catalog.ts
 npx vitest run --config vitest.backtest.config.ts src/utils/weekly   # weekly benchmark, writes docs/benchmarks/
 npx vitest run --config vitest.backtest.config.ts src/utils/weekly/era src/utils/weekly/antiShare   # ERA and VPE-R, writes docs/benchmarks/era-*.md (~30 s)
-npx vitest run --config vitest.backtest.config.ts src/utils/weekly/popFeatures src/utils/weekly/shapeShare   # popularity shape and VPE-R2, append to era-*.md (~3 min; run after era)
+npx vitest run --config vitest.backtest.config.ts src/utils/weekly/popFeatures src/utils/weekly/shapeShare   # popularity shape and VPE-R2, sections of era-*.md (~3 min)
+npx vitest run --config vitest.backtest.config.ts src/utils/weekly/mapShare   # board displacement map and VPE-R3, section of era-*.md (~6 min)
 ```
 
 ## Structure

@@ -3,9 +3,10 @@ import { ALGORITHMS } from '../../algorithms';
 import { estimateBias, topByBias } from '../bias/biasModel';
 import { eraPredictive, eraTop15, type EraState } from '../bias/eraBocpd';
 import { fitPlackettLuce, plTop15 } from '../bias/plackettLuce';
+import { fitMapModel, mapScore } from '../displacementMap';
 import { sampleK } from '../mc/rng';
 import { antiSharePick, fitPopularity } from '../popularity';
-import { fitShareModel, shapeAwarePick } from '../sharePopularity';
+import { fitShareModel, leastSharedPick, shapeAwarePick } from '../sharePopularity';
 import { generateMax15Game } from '../statistics';
 import type { Contender } from './benchmark';
 
@@ -108,6 +109,10 @@ export const vpeAntiSharePick = (train: LotofacilResult[]): number[] =>
 export const vpeShapeSharePick = (train: LotofacilResult[]): number[] =>
   shapeAwarePick(estimateBias(oldestFirst(train), 1, false).probs, fitShareModel(train));
 
+/** VPE-R3 (rodada 7): VPE-R2 com o mapa de deslocamentos do volante no critério de rateio. */
+export const vpeMapSharePick = (train: LotofacilResult[]): number[] =>
+  leastSharedPick(estimateBias(oldestFirst(train), 1, false).probs, fitMapModel(train), mapScore);
+
 export const randomPick = (): number[] => sampleK(Array.from({ length: 25 }, (_, i) => i + 1), 15, Math.random);
 
 /** Geradores do app (rodada curta: últimos `targets` concursos). */
@@ -150,6 +155,8 @@ export const candidateContenders = (targets: number, freshTargets = 0): Contende
   { id: 'vpe-r (anti-rateio)', window: Infinity, targets, run: vpeAntiSharePick },
   // Rodada 6 (pré-registrado, uma variante): rateio com dezenas + faixas de pares consecutivos.
   { id: 'vpe-r2 (anti-rateio + forma)', window: Infinity, targets, run: vpeShapeSharePick },
+  // Rodada 7 (pré-registrado, uma variante): VPE-R2 com o mapa de deslocamentos do volante.
+  { id: 'vpe-r3 (anti-rateio + mapa do volante)', window: Infinity, targets, run: vpeMapSharePick },
   ...(freshTargets > 0
     ? [
         { id: FRESH_REF, window: Infinity, targets: freshTargets, run: (t: LotofacilResult[]) => vpePick(t) },

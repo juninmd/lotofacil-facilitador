@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { loadPopularity, loadShareModel } from '../lotofacil/popularityModel';
+import { loadMapModel, loadPopularity } from '../lotofacil/popularityModel';
 import { bestSwap, shareVsAverage } from '../utils/popularity';
-import { bestSwapShape, consecutivePairs, shareVsAverageShape, type ShareModel } from '../utils/sharePopularity';
+import { bestSwapMap, mapVsAverage } from '../utils/displacementMap';
+import type { RidgeModel } from '../utils/popularityFeatures';
+import { consecutivePairs } from '../utils/sharePopularity';
 import { Label } from './ui';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -12,28 +14,28 @@ const pairsHint = (pairs: number): string =>
     : pairs <= 8 ? 'Faixa intermediária (referência: 8 pares).'
       : 'Muitos pares consecutivos: tende a dividir menos que o médio.';
 
-/** Quanto o prêmio de 14/15 pontos seria dividido, contra um jogo médio (dezenas + forma na Lotofácil de 15). */
+/** Quanto o prêmio de 14/15 pontos seria dividido, contra um jogo médio (dezenas + desenho no volante com 15). */
 const ShareMeter: React.FC<{ ticket: number[] }> = ({ ticket }) => {
   const is15 = ticket.length === 15;
-  const [shapeModel, setShapeModel] = useState<ShareModel | null>(null);
+  const [mapModel, setMapModel] = useState<RidgeModel | null>(null);
   const [beta, setBeta] = useState<number[] | null>(null);
   useEffect(() => {
     let alive = true;
     if (is15) {
-      loadShareModel().then((m) => { if (alive) setShapeModel(m); }).catch(() => undefined);
+      loadMapModel().then((m) => { if (alive) setMapModel(m); }).catch(() => undefined);
     } else if (ticket.length > 15) {
       loadPopularity().then((b) => { if (alive) setBeta(b); }).catch(() => undefined);
     }
     return () => { alive = false; };
   }, [is15, ticket.length]);
-  if (is15 ? !shapeModel : ticket.length <= 15 || !beta) return null;
-  const share = is15 ? shareVsAverageShape(shapeModel!, ticket) : shareVsAverage(beta!, ticket);
-  const swap = is15 ? bestSwapShape(shapeModel!, ticket) : bestSwap(beta!, ticket);
+  if (is15 ? !mapModel : ticket.length <= 15 || !beta) return null;
+  const share = is15 ? mapVsAverage(mapModel!, ticket) : shareVsAverage(beta!, ticket);
+  const swap = is15 ? bestSwapMap(mapModel!, ticket) : bestSwap(beta!, ticket);
   const afterTicket = swap ? ticket.filter((n) => n !== swap.out).concat(swap.in) : null;
-  const after = afterTicket ? (is15 ? shareVsAverageShape(shapeModel!, afterTicket) : shareVsAverage(beta!, afterTicket)) : null;
+  const after = afterTicket ? (is15 ? mapVsAverage(mapModel!, afterTicket) : shareVsAverage(beta!, afterTicket)) : null;
   const pairs = is15 ? consecutivePairs(ticket) : 0;
-  // Escala visual: ±20% cobre quase todos os jogos; o ponteiro satura nas pontas.
-  const left = Math.min(98, Math.max(2, 50 + share * 250));
+  // Escala em log: 90% dos jogos ficam entre −21% e +66%; só os extremos saturam nas pontas.
+  const left = Math.min(98, Math.max(2, 50 + Math.log1p(share) * 95));
   return (
     <div className="lc-tile" role="group" aria-label="Disputa do prêmio">
       <Label>Disputa do prêmio se ganhar</Label>
