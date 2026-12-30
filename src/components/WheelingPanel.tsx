@@ -75,7 +75,7 @@ const WheelingPanel: React.FC<{ games: LotofacilResult[] }> = ({ games }) => {
                   aria-label={`${active ? 'Remover' : 'Incluir'} dezena ${n}`}
                   disabled={locked}
                   onClick={() => toggle(n)}
-                  className={`rounded-lg border px-1 py-2 text-sm font-bold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-2 disabled:cursor-not-allowed disabled:opacity-40 ${active ? 'border-brand bg-brand/25 text-fg' : 'border-line bg-well text-fg-dim hover:border-brand/60'}`}
+                  className={`micro-lift rounded-lg border px-1 py-2 text-sm font-bold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-2 disabled:cursor-not-allowed disabled:opacity-40 ${active ? 'border-brand bg-brand/25 text-fg' : 'border-line bg-well text-fg-dim hover:border-brand/60'}`}
                 >
                   {String(n).padStart(2, '0')}
                 </button>

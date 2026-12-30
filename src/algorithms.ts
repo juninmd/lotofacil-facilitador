@@ -11,7 +11,6 @@ import { generateGradientBoostingGame } from './utils/gradientBoostingStrategy';
 import { generateXGBoostGame } from './utils/xgbStrategy';
 import { generateQLearningGame } from './utils/qLearningStrategy';
 import { generateBiLstmGame } from './utils/biLstmStrategy';
-import { generateOptimizedGame } from './utils/optimizedGenerator';
 import { estimateBias, topByBias } from './utils/bias/biasModel';
 import { antiSharePick } from './utils/popularity';
 import { loadBundled } from './lotofacil/history';
@@ -51,7 +50,8 @@ export const ALGORITHMS: Algorithm[] = [
     return q === 15 ? leastSharedPick(probs, await loadMapModel(), mapScore) : antiSharePick(probs, await loadPopularity(), q);
   } },
   { id: 'smart', label: 'Smart', hint: 'Gaussiana e pesos', group: 'Estatístico', run: (h, q) => generateSmartGame(h, undefined, q) },
-  { id: 'optimized', label: 'Padrões reais', hint: 'Filtra pelos limites empíricos', group: 'Estatístico', run: (h, q) => generateOptimizedGame(h, q) },
+  // Único gerador exploratório fora do grafo estático de statistics.ts: carrega sob demanda.
+  { id: 'optimized', label: 'Padrões reais', hint: 'Filtra pelos limites empíricos', group: 'Estatístico', run: async (h, q) => (await import('./utils/optimizedGenerator')).generateOptimizedGame(h, q) },
   { id: 'consensus', label: 'Consenso', hint: 'União ponderada dos melhores', group: 'Estatístico', run: (h, q) => generateConsensusGame(h, q) },
   { id: 'max15', label: 'Max 15', hint: 'Repetidos e ausentes', group: 'Estatístico', run: (h, q) => generateMax15Game(h, q) },
   { id: 'knn', label: 'KNN', hint: 'Concursos similares', group: 'Estatístico', run: (h, q) => generateKNNGame(h, q) },

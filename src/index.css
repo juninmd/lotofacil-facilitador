@@ -90,15 +90,57 @@
 }
 
 @layer utilities {
-  .animate-rise { animation: rise .5s cubic-bezier(.22,1,.36,1) both; }
+  .animate-rise {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: rise .5s cubic-bezier(.22,1,.36,1) both;
+    }
+  }
+  .animate-tab {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: tab-in .28s cubic-bezier(.22,1,.36,1) both;
+    }
+  }
+  .animate-bar {
+    transform-origin: left center;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: bar-grow .55s cubic-bezier(.22,1,.36,1) both;
+    }
+  }
   .text-gradient {
     background-image: linear-gradient(90deg, #c4b5fd, #f0abfc 50%, #7dd3fc);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .pop { animation: pop .45s cubic-bezier(.34,1.56,.64,1) both; }
+  .pop {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: pop .45s cubic-bezier(.34,1.56,.64,1) both;
+    }
+  }
+  .micro-lift {
+    transition: transform .18s cubic-bezier(.22,1,.36,1), opacity .18s ease;
+    @media (prefers-reduced-motion: no-preference) {
+      &:hover:not(:disabled) { transform: translateY(-2px) scale(1.03); }
+      &:active:not(:disabled) { transform: translateY(0) scale(0.97); }
+    }
+  }
+}
+
+.lc-heat,
+.lc-bias {
+  transition: transform .16s cubic-bezier(.22,1,.36,1), border-color .16s ease;
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover { transform: scale(1.05); border-color: color-mix(in oklab, var(--color-brand) 65%, transparent); z-index: 1; }
+  }
+}
+
+.lc-algo.sn-button,
+.lc-chip.sn-button {
+  transition: transform .16s cubic-bezier(.22,1,.36,1), background-color .16s ease, border-color .16s ease;
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled) { transform: scale(0.97); }
+  }
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes tab-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes pop { from { opacity: 0; transform: scale(.4) rotate(-20deg); } to { opacity: 1; transform: none; } }
-
-@media (prefers-reduced-motion: reduce) { .animate-rise, .pop { animation: none; } }

@@ -99,7 +99,7 @@ const GeneratorPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }> 
                     aria-label={`${active ? 'Remover' : 'Fixar'} dezena ${n}`}
                     disabled={locked}
                     onClick={() => toggleFixed(n)}
-                    className={`rounded-lg border px-1 py-1.5 text-sm font-bold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-2 disabled:cursor-not-allowed disabled:opacity-40 ${active ? 'border-warn bg-warn/20 text-fg' : 'border-line bg-well text-fg-dim hover:border-brand/60'}`}
+                    className={`micro-lift rounded-lg border px-1 py-1.5 text-sm font-bold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-2 disabled:cursor-not-allowed disabled:opacity-40 ${active ? 'border-warn bg-warn/20 text-fg' : 'border-line bg-well text-fg-dim hover:border-brand/60'}`}
                   >
                     {String(n).padStart(2, '0')}
                   </button>
