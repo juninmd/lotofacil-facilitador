@@ -52,6 +52,7 @@ React 19, TypeScript, Vite 8, Tailwind CSS 4, TensorFlow.js (estratégias de ML)
 - `src/games/`: motor genérico *k de n* (`catalog.ts` descreve cada loteria; regras, geradores, benchmark e UI leem o `GameSpec`). Históricos em `src/data/` são importados dinamicamente por jogo.
 - `src/supersete/`: módulo próprio para as 7 colunas de dígitos do Super Sete.
 - `src/lotofacil/`: histórico embutido e modelo de popularidade usado pelo VPE-R.
+- `src/caixa/`: script que preenche o volante no site da Caixa (`volante.js` roda lá, colado no console).
 - `src/mygames/`: "Meus jogos" em `localStorage`, com validação de entrada e conferência contra o histórico.
 - `src/utils/`: probabilidade, estatística, Monte Carlo, VPE/perícia, fórmulas e benchmarks. `docs/` guarda os relatórios e aprendizados.
 
@@ -125,6 +126,18 @@ surpresinha) e um benchmark walk-forward sem lookahead com o mesmo critério de 
 duas metades). O app lê só o histórico versionado: a API da Caixa não libera CORS no navegador.
 Resultado da primeira rodada em [docs/benchmarks/megasena-2026-12-11.md](docs/benchmarks/megasena-2026-12-11.md):
 nenhum gerador passa.
+
+## Vários jogos e preenchimento no site da Caixa
+
+Em todas as loterias o gerador faz de 1 a 20 jogos distintos por vez (`src/utils/batch.ts`). Gerador determinístico (VPE,
+quentes...) daria sempre a mesma aposta: do segundo jogo em diante as dezenas saem do grupo mais bem colocado por ele, com
+a menor sobreposição possível.
+
+“Copiar script para o site da Caixa” gera um script (`src/caixa/`) para colar no console do
+[Loterias Online](https://www.loteriasonline.caixa.gov.br/silce-web/), com a página de aposta da loteria aberta. Um painel
+marca as dezenas do primeiro jogo e, a cada clique em “Pôr no carrinho e seguir”, passa ao próximo. O pagamento fica com
+você. Trevos, mês da sorte e time do coração são marcados à mão (o painel mostra quais). Super Sete não tem script. O script
+depende dos ids da página da Caixa (`n01`..., `aumentarnumero`, `colocarnocarrinho`); se ela mudar, ajuste `volante.js`.
 
 ## Outras loterias da Caixa
 

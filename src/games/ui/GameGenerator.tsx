@@ -1,34 +1,42 @@
 import React, { useState } from 'react';
-import { Button } from '@juninmd/sonido';
-import LotteryBall from '../../LotteryBall';
+import { Alert, Button } from '@juninmd/sonido';
 import { Callout, Card, Choice } from '../../components/ui';
-import { useReveal } from '../../components/dom';
-import { formatBRL, formatInt } from '../../format';
+import { formatBRL } from '../../format';
 import { ALGORITHMS, findAlgorithm, sample, type AlgorithmId } from '../generators';
-import { oddsFor, ticketCost } from '../rules';
-import { ballLabel, sizesOf, type GameResult, type GameSpec } from '../spec';
+import { ticketCost } from '../rules';
+import { sizesOf, type GameResult, type GameSpec } from '../spec';
 import BonusPicker from './BonusPicker';
-import SaveTicketButton from '../../mygames/ui/SaveTicketButton';
+import BatchPicker from '../../components/BatchPicker';
+import { generateBatch } from '../../utils/batch';
+import GameTickets, { type Pick } from './GameTickets';
 
 const GameGenerator: React.FC<{ spec: GameSpec; games: GameResult[]; disabled: boolean }> = ({ spec, games, disabled }) => {
   const [algo, setAlgo] = useState<AlgorithmId>('vpe');
   const [quantity, setQuantity] = useState(spec.minMarks);
-  const [extra, setExtra] = useState<string | null>(null);
   const [bonusMarks, setBonusMarks] = useState(spec.bonus?.minMarks ?? 0);
-  const [bonus, setBonus] = useState<number[] | null>(null);
-  const [pick, setPick] = useState<number[] | null>(null);
-  const [pickLabel, setPickLabel] = useState('');
-  useReveal(`${spec.id}-palpite`, pick);
-  const odds = oddsFor(spec, pick?.length ?? quantity, spec.price, bonus?.length ?? bonusMarks);
-  const generate = () => {
-    const numbers = findAlgorithm(algo).run(spec, games, quantity);
-    setPick(numbers);
-    setPickLabel(`${findAlgorithm(algo).label} · ${numbers.length} dezenas`);
-    // Mês/time não tem viés a explorar: a sugestão é sorteio uniforme.
-    const options = spec.extra?.options;
-    setExtra(options ? options[Math.floor(Math.random() * options.length)] : null);
-    // Trevos idem: sorteio uniforme, nenhum gerador tem informação sobre eles.
-    setBonus(spec.bonus ? sample(Array.from({ length: spec.bonus.n }, (_, i) => i + 1), bonusMarks, Math.random) : null);
+  const [count, setCount] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{ picks: Pick[]; label: string } | null>(null);
+  const generate = async () => {
+    setBusy(true); setError(null);
+    try {
+      const batch = await generateBatch({ count, quantity, n: spec.n, run: (q) => findAlgorithm(algo).run(spec, games, q) });
+      // Mês/time e trevos não têm viés a explorar: a sugestão é sorteio uniforme, um por jogo.
+      const options = spec.extra?.options;
+      const trevos = Array.from({ length: spec.bonus?.n ?? 0 }, (_, i) => i + 1);
+      setResult({
+        label: `${findAlgorithm(algo).label} · ${quantity} dezenas`,
+        picks: batch.map((numbers) => ({
+          numbers,
+          extra: options ? options[Math.floor(Math.random() * options.length)] : null,
+          bonus: spec.bonus ? sample(trevos, bonusMarks, Math.random) : null,
+        })),
+      });
+    } catch (e) {
+      console.error(e);
+      setError('Erro ao gerar jogo.');
+    } finally { setBusy(false); }
   };
   return (
     <div className="grid gap-6">
@@ -50,21 +58,12 @@ const GameGenerator: React.FC<{ spec: GameSpec; games: GameResult[]; disabled: b
           </div>
         </div>}
         {spec.bonus && <BonusPicker spec={spec} bonus={spec.bonus} value={bonusMarks} quantity={quantity} onChange={setBonusMarks} />}
-        <Button type="button" onClick={generate} disabled={disabled} size="lg" className="mt-3 w-full">✨ Gerar palpite</Button>
+        <BatchPicker id={spec.id} value={count} unitCost={ticketCost(spec, quantity, spec.price, bonusMarks)} onChange={setCount} />
+        <Button type="button" onClick={generate} loading={busy} disabled={disabled} size="lg" className="mt-3 w-full">{busy ? 'Gerando…' : count > 1 ? `✨ Gerar ${count} jogos` : '✨ Gerar palpite'}</Button>
+        {error && <Alert tone="danger">{error}</Alert>}
         <Callout>Nenhum gerador foi promovido pelo benchmark (z ≥ 2 e z ≥ 1 nas duas metades, confirmado em concursos novos). “Menos disputado” não aumenta a chance, só reduz com quantos você divide o prêmio se acertar.</Callout>
       </Card>
-      {pick && (
-        <Card id={`${spec.id}-palpite`} eyebrow="Seu palpite" title={pickLabel}>
-          <div className="flex flex-wrap justify-center gap-2 py-2">{pick.map((n, i) => <LotteryBall key={n} number={ballLabel(n)} size="lg" delay={i * 45} />)}</div>
-          {bonus && <div className="mt-3 flex flex-wrap items-center justify-center gap-2"><span className="text-xs text-fg-dim">Trevos</span>{bonus.map((n) => <LotteryBall key={n} number={n} tone="hot" size="md" />)}</div>}
-          {extra && <p className="mt-3 text-center text-sm text-fg">{spec.extra!.label}: <strong className="text-fg">{extra}</strong></p>}
-          <p className="text-center text-sm text-fg-dim">
-            {formatBRL(odds.custo)} · {odds.tiers[0].name}: 1 em {formatInt(odds.umEmTop)} · algum prêmio: 1 em {formatInt(odds.umEmAlgo)}
-          </p>
-          {spec.extra && !extra && <p className="text-center text-xs text-fg-dim">Escolha também o {spec.extra.label.toLowerCase()} no volante (1 em {spec.extra.count}).</p>}
-          <div className="flex justify-center"><SaveTicketButton lottery={spec.id} numbers={pick} label={pickLabel} nextContest={games[0] ? games[0].numero + 1 : null} primary /></div>
-        </Card>
-      )}
+      {result && <GameTickets spec={spec} {...result} nextContest={games[0] ? games[0].numero + 1 : null} />}
     </div>
   );
 };
