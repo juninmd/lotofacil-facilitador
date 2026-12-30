@@ -61,9 +61,12 @@
 .lc-tabs.sn-tabs--pill {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
-  gap: 4px;
+  gap: 6px;
   width: 100%;
   border-radius: var(--sn-radius-lg);
+}
+@media (min-width: 34rem) and (max-width: 52rem) {
+  .lc-tabs.sn-tabs--pill { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .lc-tabs .sn-tab {
   justify-content: center;

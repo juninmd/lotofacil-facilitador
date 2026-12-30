@@ -41,7 +41,7 @@ const SimulationPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }>
           <ul className="grid gap-2">
             {rows.map((r) => (
               <li key={r.id} className="relative overflow-hidden rounded-xl border border-line bg-well px-3 py-2.5">
-                <div aria-hidden className="absolute inset-y-0 left-0 bg-brand/20" style={{ width: `${(r.avg / 15) * 100}%` }} />
+                <div aria-hidden className="animate-bar absolute inset-y-0 left-0 bg-brand/20" style={{ width: `${(r.avg / 15) * 100}%` }} />
                 <div className="relative flex items-center justify-between gap-3 text-sm">
                   <span className="font-medium text-fg">{NAMES[r.id] ?? r.id}</span>
                   <span className="flex items-center gap-3 tabular-nums text-fg-dim">

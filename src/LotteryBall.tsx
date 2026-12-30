@@ -28,7 +28,7 @@ const LotteryBall: React.FC<LotteryBallProps> = ({ number, tone = 'brand', size 
     role="img"
     aria-label={`Dezena ${number}`}
     style={{ animationDelay: `${delay}ms` }}
-    className={`${SIZES[size]} pop relative inline-flex select-none items-center justify-center rounded-full bg-gradient-to-br font-bold tabular-nums shadow-lg ring-1 ring-white/20 ${TONES[tone]}`}
+    className={`${SIZES[size]} pop micro-lift relative inline-flex select-none items-center justify-center rounded-full bg-gradient-to-br font-bold tabular-nums shadow-lg ring-1 ring-white/20 ${TONES[tone]}`}
   >
     <span aria-hidden className="pointer-events-none absolute inset-x-[18%] top-[8%] h-[38%] rounded-full bg-white/40 blur-[1.5px]" />
     <span className="relative drop-shadow">{pad ? String(number).padStart(2, '0') : number}</span>

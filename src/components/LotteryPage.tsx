@@ -59,7 +59,7 @@ function LotteryPage<T extends string>({ badge, title, lead, latest, balls, tabs
         {notice && <Alert tone="warning">{notice}</Alert>}
         {error && <Alert tone="danger">{error}</Alert>}
       </div>
-      <main id={`${idPrefix}-panel-${tab}`} role="tabpanel" aria-labelledby={`${idPrefix}-${tab}`} tabIndex={0} className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-2">
+      <main key={tab} id={`${idPrefix}-panel-${tab}`} role="tabpanel" aria-labelledby={`${idPrefix}-${tab}`} tabIndex={0} className="animate-tab rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-2">
         {/* Abas pesadas (Monte Carlo etc.) chegam em chunk próprio na primeira visita. */}
         <Suspense fallback={<p role="status" className="flex items-center justify-center gap-2 py-10 text-sm text-fg-dim"><Spinner /> Carregando…</p>}>{children}</Suspense>
       </main>

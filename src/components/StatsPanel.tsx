@@ -34,7 +34,7 @@ const Ranking: React.FC<{ items: { number: number; count: number }[]; unit: stri
     <ul className={`grid gap-2 ${wide ? 'sm:grid-cols-2 lg:grid-cols-3' : ''}`}>
       {items.map((it) => (
         <li key={it.number} className="relative flex items-center justify-between overflow-hidden rounded-xl border border-line bg-well p-1.5 pr-3">
-          <div aria-hidden className={`absolute inset-y-0 left-0 ${bar}`} style={{ width: `${(it.count / max) * 100}%` }} />
+          <div aria-hidden className={`animate-bar absolute inset-y-0 left-0 ${bar}`} style={{ width: `${(it.count / max) * 100}%` }} />
           <LotteryBall number={it.number} size="sm" tone={tone} />
           <span className="relative text-sm tabular-nums text-fg-dim"><strong className="text-fg">{it.count}</strong> {unit}</span>
         </li>
