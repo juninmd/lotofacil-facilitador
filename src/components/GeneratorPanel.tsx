@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 import { Alert, Button } from '@juninmd/sonido';
 import { ALGORITHMS, DEFAULT_ALGORITHM, GROUPS, findAlgorithm, type Algorithm, type AlgorithmId } from '../algorithms';
 import type { LotofacilResult } from '../game';
-import { backtestGame, calculateConfidence, calculateProjectedStats, type BacktestResult, type ProjectedStats } from '../utils/statistics';
 import { ticketCost } from '../utils/probability';
 import { formatBRL } from '../format';
-import { applyFixedNumbers } from '../utils/fixedNumbers';
+import { generateBatch } from '../utils/batch';
 import { Card, Choice } from './ui';
-import GameResult from './GameResult';
+import BatchPicker from './BatchPicker';
+import BatchResult from './BatchResult';
 import SimulationPanel from './SimulationPanel';
 import WheelingPanel from './WheelingPanel';
 
@@ -29,10 +29,11 @@ const AlgoGroup: React.FC<{ legend: string; list: Algorithm[]; algo: AlgorithmId
 const GeneratorPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }> = ({ games, disabled }) => {
   const [algo, setAlgo] = useState<AlgorithmId>(DEFAULT_ALGORITHM);
   const [quantity, setQuantity] = useState(15);
+  const [count, setCount] = useState(1);
   const [fixed, setFixed] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ algo: AlgorithmId; game: number[]; fixed: number[]; confidence: number; projected: ProjectedStats; backtest: BacktestResult } | null>(null);
+  const [result, setResult] = useState<{ algo: AlgorithmId; batch: number[][]; requested: number; fixed: number[] } | null>(null);
   const maxFixed = Math.max(0, quantity - 1);
 
   const chooseQuantity = (q: number) => {
@@ -51,16 +52,13 @@ const GeneratorPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }> 
     setBusy(true); setError(null);
     try {
       const pickedFixed = fixed.slice(0, maxFixed);
-      const raw = await findAlgorithm(algo).run(games, quantity);
-      const game = applyFixedNumbers(raw, pickedFixed);
-      setResult({
-        algo,
-        game,
-        fixed: pickedFixed,
-        confidence: calculateConfidence(game, games),
-        projected: calculateProjectedStats(game, games),
-        backtest: backtestGame(game, games, quantity),
-      });
+      const run = async (q: number) => {
+        // Os geradores pesados são síncronos: respira entre um jogo e outro para a tela não travar.
+        await new Promise((ok) => setTimeout(ok));
+        return findAlgorithm(algo).run(games, q);
+      };
+      const batch = await generateBatch({ count, quantity, n: 25, fixed: pickedFixed, run });
+      setResult({ algo, batch, requested: count, fixed: pickedFixed });
     } catch (e) {
       console.error(e);
       setError('Erro ao gerar jogo.');
@@ -109,12 +107,13 @@ const GeneratorPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }> 
             <p className="mt-1.5 text-xs text-fg-dim">As fixas entram no palpite; o algoritmo completa o restante.</p>
           </div>
         </div>
+        <BatchPicker id="lotofacil" value={count} unitCost={ticketCost(quantity)} onChange={setCount} />
         <Button type="button" onClick={generate} loading={busy} disabled={disabled} size="lg" className="mt-3 w-full">
-          {busy ? 'Gerando…' : '✨ Gerar palpite'}
+          {busy ? 'Gerando…' : count > 1 ? `✨ Gerar ${count} jogos` : '✨ Gerar palpite'}
         </Button>
         {error && <Alert tone="danger">{error}</Alert>}
       </Card>
-      {result && <GameResult {...result} fixed={result.fixed} label={`${findAlgorithm(result.algo).label} · ${result.game.length} dezenas${result.fixed.length ? ` · ${result.fixed.length} fixa${result.fixed.length > 1 ? 's' : ''}` : ''}`} nextContest={games[0] ? games[0].numero + 1 : null} />}
+      {result && <BatchResult key={result.batch.join('|')} batch={result.batch} requested={result.requested} games={games} fixed={result.fixed} label={`${findAlgorithm(result.algo).label} · ${result.batch[0].length} dezenas${result.fixed.length ? ` · ${result.fixed.length} fixa${result.fixed.length > 1 ? 's' : ''}` : ''}`} />}
       <WheelingPanel games={games} />
       <SimulationPanel games={games} disabled={disabled} />
     </div>

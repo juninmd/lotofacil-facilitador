@@ -5,35 +5,31 @@ import { Callout, Card, Label, Meter, Stat, TierRow } from './ui';
 import { useReveal } from './dom';
 import ShareMeter from './ShareMeter';
 import SaveTicketButton from '../mygames/ui/SaveTicketButton';
+import CaixaScript from '../caixa/CaixaScript';
 import { formatBRL } from '../format';
 import type { BacktestResult, ProjectedStats } from '../utils/statistics';
 
-interface Props { game: number[]; confidence: number; projected: ProjectedStats | null; backtest: BacktestResult | null; label: string; nextContest: number | null; fixed?: number[] }
+interface Props { game: number[]; confidence: number; projected: ProjectedStats | null; backtest: BacktestResult | null; label: string; nextContest: number | null; fixed?: number[]; /** Parte de um lote: revelar a lista e copiar o script ficam com ela. */ inBatch?: boolean }
 
 const copy = async (text: string, flag: (v: boolean) => void) => {
   try { await navigator.clipboard.writeText(text); flag(true); setTimeout(() => flag(false), 1800); } catch { /* sem permissão de clipboard */ }
 };
 
-// Script de console que marca as dezenas no volante do site da Caixa.
-const clickerScript = (g: number[]) =>
-  `(function(){[${g.join(',')}].forEach(n=>{const el=document.getElementById('n'+String(n).padStart(2,'0'));if(el)el.click();});})();`;
-
-const GameResult: React.FC<Props> = ({ game, confidence, projected, backtest, label, nextContest, fixed = [] }) => {
+const GameResult: React.FC<Props> = ({ game, confidence, projected, backtest, label, nextContest, fixed = [], inBatch = false }) => {
   const [copied, setCopied] = useState(false);
-  const [jsCopied, setJsCopied] = useState(false);
   const fixedSet = new Set(fixed);
-  useReveal('palpite', game);
+  useReveal('palpite', inBatch ? null : game);
   return (
-    <Card id="palpite" eyebrow="Seu palpite" title={label}>
+    <Card id="palpite" eyebrow={inBatch ? 'Análise do jogo' : 'Seu palpite'} title={label}>
       <div className="flex flex-wrap justify-center gap-2 py-2">
         {game.map((n, i) => <LotteryBall key={n} number={n} size="lg" delay={i * 45} tone={fixedSet.has(n) ? 'hot' : 'brand'} />)}
       </div>
       {fixedSet.size > 0 && <p className="mb-2 text-center text-xs text-fg-dim"><span className="font-semibold text-warn">Laranja</span>: fixa escolhida por você · <span className="font-semibold text-accent-fg">violeta</span>: sugestão do algoritmo.</p>}
       <div className="flex flex-wrap justify-center gap-2">
-        <SaveTicketButton lottery="lotofacil" numbers={game} label={label} nextContest={nextContest} primary />
+        <SaveTicketButton lottery="lotofacil" games={[game]} label={label} nextContest={nextContest} primary={!inBatch} />
         <Button variant="ghost" appearance="outline" onClick={() => copy(game.join(' '), setCopied)}>{copied ? '✓ Copiado' : 'Copiar dezenas'}</Button>
-        <Button variant="ghost" appearance="outline" onClick={() => copy(clickerScript(game), setJsCopied)}>{jsCopied ? '✓ Script copiado' : 'Copiar script do volante'}</Button>
       </div>
+      {!inBatch && <CaixaScript loteria="Lotofácil" total={25} jogos={[{ dezenas: game }]} />}
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         {/* Workaround: StatTile ainda não aceita filhos (PR 214 do Sonido); o bloco imita o tile para caber a barra. */}
         <div className="lc-tile">

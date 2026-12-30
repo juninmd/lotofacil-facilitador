@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mulberry32 } from '../utils/mc/rng';
-import { SUPER_ALGORITHMS, findSuperAlgorithm } from './generators';
+import { SUPER_ALGORITHMS, findSuperAlgorithm, superBatch } from './generators';
 import { columnDraws, columnStats, type SuperResult } from './history';
 import { columnChi2, columnHits, evaluateSuper, superPrizeFor } from './benchmark';
 import { SIZES, combos, hitDistribution, layoutFor, oddsFor, ticketCost } from './rules';
@@ -13,6 +13,17 @@ const synthetic = (count: number, seed = 5): SuperResult[] => {
     listaRateioPremio: [{ faixa: 5, numeroDeGanhadores: 10, valorPremio: 6, descricaoFaixa: '3 acertos' }],
   }));
 };
+
+describe('vários jogos do Super Sete', () => {
+  it('20 jogos distintos, com o desenho por coluna de cada tamanho, até no gerador determinístico', () => {
+    const h = synthetic(150);
+    for (const algo of SUPER_ALGORITHMS) for (const marks of [7, 14, 21]) {
+      const out = superBatch(algo, h, marks, 20, mulberry32(3));
+      expect(new Set(out.map((t) => JSON.stringify(t))).size).toBe(20);
+      for (const t of out) expect(t.map((c) => new Set(c).size)).toEqual(layoutFor(marks));
+    }
+  });
+});
 
 describe('regras do Super Sete', () => {
   it('aposta simples: 7 colunas = 1 em 10 milhões; algum prêmio (3+) = 1 em 39', () => {

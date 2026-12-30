@@ -44,3 +44,19 @@ export const SUPER_ALGORITHMS: SuperAlgorithm[] = [
 
 export const findSuperAlgorithm = (id: SuperAlgorithmId): SuperAlgorithm =>
   SUPER_ALGORITHMS.find((a) => a.id === id) ?? SUPER_ALGORITHMS[0];
+
+/**
+ * Vários jogos distintos. Geradores determinísticos repetiriam a aposta: as
+ * variações sorteiam, em cada coluna, entre os 3 dígitos mais bem colocados
+ * (todos os 10 quando a aposta já usa 2 ou mais por coluna).
+ */
+export const superBatch = (algo: SuperAlgorithm, h: SuperResult[], marks: number, count: number, rng: Rng = Math.random): number[][][] => {
+  const first = algo.run(h, marks, rng);
+  const pool = marks < 2 * COLUMNS ? algo.run(h, 3 * COLUMNS, rng) : Array.from({ length: COLUMNS }, () => DIGIT_LIST);
+  const out = new Map([[JSON.stringify(first), first]]);
+  while (out.size < count) {
+    const ticket = layoutFor(marks).map((c, col) => pool[col].map((d) => ({ d, t: rng() })).sort((a, b) => a.t - b.t).slice(0, c).map((x) => x.d).sort((a, b) => a - b));
+    out.set(JSON.stringify(ticket), ticket);
+  }
+  return [...out.values()];
+};
