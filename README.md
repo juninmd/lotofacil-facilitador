@@ -1,13 +1,20 @@
+<p align="center">
+  <img src="public/icon-192.png" alt="Ícone Lotofácil Facilitador" width="84" height="84" />
+</p>
+
 # Lotofácil Facilitador
 
 [![Deploy to GitHub Pages](https://github.com/juninmd/lotofacil-facilitador/actions/workflows/pages.yml/badge.svg)](https://github.com/juninmd/lotofacil-facilitador/actions/workflows/pages.yml)
 [![Validate](https://github.com/juninmd/lotofacil-facilitador/actions/workflows/validate.yml/badge.svg)](https://github.com/juninmd/lotofacil-facilitador/actions/workflows/validate.yml)
 ![Node 22](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
 ![pnpm 10](https://img.shields.io/badge/pnpm-10-F69220?logo=pnpm&logoColor=white)
+![PWA Ready](https://img.shields.io/badge/PWA-instal%C3%A1vel%20%26%20offline-7c3aed)
 
-Este projeto é uma aplicação web desenvolvida para auxiliar na geração e análise de números para a Lotofácil. Ele oferece geradores, análise estatística e simulação para escolher dezenas. Nenhum método prevê o sorteio (veja [A verdade matemática](#a-verdade-matemática-leia-antes-de-apostar)).
+Este projeto é uma aplicação web (**PWA instalável com suporte offline**) desenvolvida para auxiliar na geração e análise de números para a Lotofácil. Ele oferece geradores, análise estatística, simulação e micro-animações CSS (respeitando `prefers-reduced-motion`). Nenhum método prevê o sorteio (veja [A verdade matemática](#a-verdade-matemática-leia-antes-de-apostar)).
 
 > **App:** https://juninmd.github.io/lotofacil-facilitador/
+
+![Demonstração do app: gerador, palpite, estatísticas e chances](docs/screenshots/demo.gif)
 
 ![Palpite gerado, com acertos esperados, prêmio médio e medidor de quanta gente divide o prêmio](docs/screenshots/gerador.png)
 
@@ -27,6 +34,12 @@ O seletor no topo troca para as outras loterias da Caixa: Mega-Sena, Quina, Dupl
 | Estatísticas | Chances | Celular |
 |---|---|---|
 | ![Frequência, ciclo e atrasos](docs/screenshots/estatisticas.png) | ![Probabilidade exata, custo e perda esperada no mês](docs/screenshots/chances.png) | ![Tela inicial no celular](docs/screenshots/mobile.png) |
+
+## PWA (instalável e offline)
+
+- **Ícones próprios:** `public/favicon.svg`, `public/icon-192.png`, `public/icon-512.png`, `public/icon-maskable-512.png` e `public/apple-touch-icon.png`.
+- **Manifest:** `public/manifest.webmanifest` com caminhos relativos (`./`), funcionando tanto em `/` local quanto em `/lotofacil-facilitador/` no GitHub Pages.
+- **Service Worker:** `public/sw.js` (`NetworkFirst` para navegação HTML com fallback offline e `CacheFirst` para `/assets/*`, ícones e manifest). Registrado automaticamente apenas em produção.
 
 ## Tecnologias
 
