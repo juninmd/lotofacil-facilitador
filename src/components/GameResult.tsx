@@ -28,7 +28,7 @@ const GameResult: React.FC<Props> = ({ game, confidence, projected, backtest, la
       <div className="flex flex-wrap justify-center gap-2 py-2">
         {game.map((n, i) => <LotteryBall key={n} number={n} size="lg" delay={i * 45} tone={fixedSet.has(n) ? 'hot' : 'brand'} />)}
       </div>
-      {fixedSet.size > 0 && <p className="mb-2 text-center text-xs text-fg-dim"><span className="font-semibold text-warn">Laranja</span>: fixa escolhida por você · azul: sugestão do algoritmo.</p>}
+      {fixedSet.size > 0 && <p className="mb-2 text-center text-xs text-fg-dim"><span className="font-semibold text-warn">Laranja</span>: fixa escolhida por você · <span className="font-semibold text-accent-fg">violeta</span>: sugestão do algoritmo.</p>}
       <div className="flex flex-wrap justify-center gap-2">
         <SaveTicketButton lottery="lotofacil" numbers={game} label={label} nextContest={nextContest} primary />
         <Button variant="ghost" appearance="outline" onClick={() => copy(game.join(' '), setCopied)}>{copied ? '✓ Copiado' : 'Copiar dezenas'}</Button>

@@ -24,7 +24,12 @@ export const generateTensorFlowGame = async (
 ): Promise<number[]> => {
   if (history.length < 20) {
     console.warn('Not enough history for TensorFlow training. Returning random.');
-    return Array.from({ length: quantity }, () => Math.floor(Math.random() * 25) + 1);
+    const pool = Array.from({ length: NUMBERS_COUNT }, (_, i) => i + 1);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, Math.min(quantity, NUMBERS_COUNT)).sort((a, b) => a - b);
   }
 
   // Carrega o TensorFlow sob demanda (lazy) para não pesar o bundle inicial.
@@ -49,55 +54,58 @@ export const generateTensorFlowGame = async (
   // Convert to Tensors
   const xs = tf.tensor3d(inputs);
   const ys = tf.tensor2d(outputs);
-
-  // 2. Build Model
   const model = tf.sequential();
+  let inputTensor: tftypes.Tensor | null = null;
+  let predictionTensor: tftypes.Tensor | null = null;
+  let predictionArray: Float32Array;
 
-  // LSTM Layer
-  model.add(tf.layers.lstm({
-    units: 32, // Hidden units (reduced for performance)
-    inputShape: [TIME_STEPS, NUMBERS_COUNT],
-    returnSequences: false
-  }));
+  try {
+    // 2. Build Model
+    model.add(tf.layers.lstm({
+      units: 32, // Hidden units (reduced for performance)
+      inputShape: [TIME_STEPS, NUMBERS_COUNT],
+      returnSequences: false
+    }));
 
-  // Dropout for regularization (prevent overfitting on small data)
-  model.add(tf.layers.dropout({ rate: 0.2 }));
+    // Dropout for regularization (prevent overfitting on small data)
+    model.add(tf.layers.dropout({ rate: 0.2 }));
 
-  // Output Layer (Sigmoid for multi-label classification - probability of each number)
-  model.add(tf.layers.dense({
-    units: NUMBERS_COUNT,
-    activation: 'sigmoid'
-  }));
+    // Output Layer (Sigmoid for multi-label classification - probability of each number)
+    model.add(tf.layers.dense({
+      units: NUMBERS_COUNT,
+      activation: 'sigmoid'
+    }));
 
-  model.compile({
-    optimizer: 'adam',
-    loss: 'binaryCrossentropy',
-    metrics: ['accuracy']
-  });
+    model.compile({
+      optimizer: 'adam',
+      loss: 'binaryCrossentropy',
+      metrics: ['accuracy']
+    });
 
-  // 3. Train Model
-  // We use a small number of epochs to keep it responsive in the UI
-  await model.fit(xs, ys, {
-    epochs: EPOCHS,
-    batchSize: 16,
-    shuffle: true,
-    verbose: 0 // Silent training
-  });
+    // 3. Train Model
+    // We use a small number of epochs to keep it responsive in the UI
+    await model.fit(xs, ys, {
+      epochs: EPOCHS,
+      batchSize: 16,
+      shuffle: true,
+      verbose: 0 // Silent training
+    });
 
-  // 4. Predict
-  // Prepare the latest sequence (the most recent games)
-  const lastSequence = dataVectors.slice(dataVectors.length - TIME_STEPS);
-  const inputTensor = tf.tensor3d([lastSequence]);
+    // 4. Predict
+    // Prepare the latest sequence (the most recent games)
+    const lastSequence = dataVectors.slice(dataVectors.length - TIME_STEPS);
+    inputTensor = tf.tensor3d([lastSequence]);
 
-  const predictionTensor = model.predict(inputTensor) as tftypes.Tensor;
-  const predictionArray = (await predictionTensor.data()) as Float32Array;
-
-  // Cleanup tensors
-  xs.dispose();
-  ys.dispose();
-  inputTensor.dispose();
-  predictionTensor.dispose();
-  model.dispose(); // Important to free WebGL memory
+    predictionTensor = model.predict(inputTensor) as tftypes.Tensor;
+    predictionArray = (await predictionTensor.data()) as Float32Array;
+  } finally {
+    // Cleanup tensors even if training or prediction throws (frees WebGL memory)
+    xs.dispose();
+    ys.dispose();
+    inputTensor?.dispose();
+    predictionTensor?.dispose();
+    model.dispose();
+  }
 
   // 5. Select Top Numbers
   const candidates = Array.from(predictionArray).map((prob, index) => ({

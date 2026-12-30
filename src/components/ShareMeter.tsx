@@ -37,7 +37,7 @@ const ShareMeter: React.FC<{ ticket: number[] }> = ({ ticket }) => {
   // Escala em log: 90% dos jogos ficam entre −21% e +66%; só os extremos saturam nas pontas.
   const left = Math.min(98, Math.max(2, 50 + Math.log1p(share) * 95));
   return (
-    <div className="lc-tile" role="group" aria-label="Disputa do prêmio">
+    <div className="lc-tile mt-3" role="group" aria-label="Disputa do prêmio">
       <Label>Disputa do prêmio se ganhar</Label>
       <div className="relative mt-3 h-2.5 rounded-full bg-gradient-to-r from-gain via-warn to-loss" aria-hidden>
         <span className="absolute -top-1 h-4.5 w-1.5 -translate-x-1/2 rounded-full bg-fg shadow ring-2 ring-ink" style={{ left: `${left}%` }} />

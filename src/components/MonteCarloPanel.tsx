@@ -37,7 +37,7 @@ const MonteCarloPanel: React.FC<{ accumulated: number }> = ({ accumulated }) => 
           <Slider label="Número de jogos" min={2} max={40} value={games} onChange={setGames} format={(n) => `${n} · ${formatBRL(n * 3.5)}`} className="content-center" />
           <div className="grid content-center gap-3">
             <Switch checked={avoidCrowd} onChange={setAvoidCrowd} label="Evitar jogos populares" description="Poisson nos rateios reais" />
-            <Switch checked={useBias} onChange={setUseBias} label="Usar viés persistente (VPE)" description="Bayes empírico sobre 3.738 concursos" />
+            <Switch checked={useBias} onChange={setUseBias} label="Usar viés persistente (VPE)" description={ctx ? `Bayes empírico sobre ${Math.round(ctx.bias.nEff).toLocaleString('pt-BR')} concursos` : 'Bayes empírico sobre o histórico'} />
           </div>
         </div>
         <Button type="button" onClick={run} loading={busy || (!ctx && !failed)} disabled={!ctx} size="lg" className="mt-3 w-full">
