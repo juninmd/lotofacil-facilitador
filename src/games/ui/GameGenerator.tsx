@@ -8,20 +8,28 @@ import { sizesOf, type GameResult, type GameSpec } from '../spec';
 import BonusPicker from './BonusPicker';
 import BatchPicker from '../../components/BatchPicker';
 import { generateBatch } from '../../utils/batch';
+import { SHARE_WEIGHT } from '../../utils/spread';
+import { prizeRuleOf } from '../batchChance';
+import { shareModelOf, shareScore } from '../sharePopularity';
 import GameTickets, { type Pick } from './GameTickets';
 
 const GameGenerator: React.FC<{ spec: GameSpec; games: GameResult[]; disabled: boolean }> = ({ spec, games, disabled }) => {
-  const [algo, setAlgo] = useState<AlgorithmId>('vpe');
+  const [algo, setAlgo] = useState<AlgorithmId>(spec.shareTier ? 'contrarian' : 'vpe');
   const [quantity, setQuantity] = useState(spec.minMarks);
   const [bonusMarks, setBonusMarks] = useState(spec.bonus?.minMarks ?? 0);
   const [count, setCount] = useState(1);
+  const [spread, setSpread] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ picks: Pick[]; label: string } | null>(null);
   const generate = async () => {
     setBusy(true); setError(null);
     try {
-      const batch = await generateBatch({ count, quantity, n: spec.n, run: (q) => findAlgorithm(algo).run(spec, games, q) });
+      const model = shareModelOf(spec, games);
+      const batch = await generateBatch({
+        count, quantity, n: spec.n, run: (q) => findAlgorithm(algo).run(spec, games, q),
+        spread: spread ? { rule: prizeRuleOf(spec), cost: model ? (t) => SHARE_WEIGHT * shareScore(model, t) : undefined } : undefined,
+      });
       // Mês/time e trevos não têm viés a explorar: a sugestão é sorteio uniforme, um por jogo.
       const options = spec.extra?.options;
       const trevos = Array.from({ length: spec.bonus?.n ?? 0 }, (_, i) => i + 1);
@@ -58,10 +66,10 @@ const GameGenerator: React.FC<{ spec: GameSpec; games: GameResult[]; disabled: b
           </div>
         </div>}
         {spec.bonus && <BonusPicker spec={spec} bonus={spec.bonus} value={bonusMarks} quantity={quantity} onChange={setBonusMarks} />}
-        <BatchPicker id={spec.id} value={count} unitCost={ticketCost(spec, quantity, spec.price, bonusMarks)} onChange={setCount} />
+        <BatchPicker id={spec.id} value={count} unitCost={ticketCost(spec, quantity, spec.price, bonusMarks)} onChange={setCount} spread={spread} onSpread={setSpread} />
         <Button type="button" onClick={generate} loading={busy} disabled={disabled} size="lg" className="mt-3 w-full">{busy ? 'Gerando…' : count > 1 ? `✨ Gerar ${count} jogos` : '✨ Gerar palpite'}</Button>
         {error && <Alert tone="danger">{error}</Alert>}
-        <Callout>Nenhum gerador foi promovido pelo benchmark (z ≥ 2 e z ≥ 1 nas duas metades, confirmado em concursos novos). “Menos disputado” não aumenta a chance, só reduz com quantos você divide o prêmio se acertar.</Callout>
+        <Callout>Nenhum gerador foi promovido pelo benchmark (z ≥ 2 e z ≥ 1 nas duas metades, confirmado em concursos novos). “Menos disputado” não aumenta a chance, só reduz com quantos você divide o prêmio se acertar.{spec.shareTier && ' Nesta loteria ele aprende nos rateios: as senas com dezenas pouco marcadas saíram para cerca de 40% menos ganhadores que o normal.'}</Callout>
       </Card>
       {result && <GameTickets spec={spec} {...result} nextContest={games[0] ? games[0].numero + 1 : null} />}
     </div>

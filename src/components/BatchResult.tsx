@@ -4,6 +4,7 @@ import CaixaScript from '../caixa/CaixaScript';
 import SaveTicketButton from '../mygames/ui/SaveTicketButton';
 import { formatBRL } from '../format';
 import { ticketCost } from '../utils/probability';
+import { lotofacilBatchChance } from '../utils/lotofacilRule';
 import { backtestGame, calculateConfidence, calculateProjectedStats } from '../utils/statistics';
 import { Callout, Card } from './ui';
 import { useReveal } from './dom';
@@ -20,6 +21,7 @@ const BatchResult: React.FC<{ batch: number[][]; requested: number; games: Lotof
     projected: calculateProjectedStats(game, games),
     backtest: backtestGame(game, games, game.length),
   }), [game, games]);
+  const chance = useMemo(() => (many ? lotofacilBatchChance(batch) : 0), [batch, many]);
   const nextContest = games[0] ? games[0].numero + 1 : null;
   useReveal('lotofacil-lote', many ? batch : null);
   return (
@@ -27,7 +29,7 @@ const BatchResult: React.FC<{ batch: number[][]; requested: number; games: Lotof
       {many && (
         <Card id="lotofacil-lote" eyebrow={`Seus ${batch.length} jogos`} title={label}>
           <TicketRows rows={batch.map((numbers) => ({ numbers, hot: fixed }))} selected={selected} onSelect={setSelected} />
-          <p className="text-center text-sm text-fg-dim">{formatBRL(batch.length * ticketCost(game.length))} no total</p>
+          <p className="text-center text-sm text-fg-dim">{formatBRL(batch.length * ticketCost(game.length))} no total · chance de sair ao menos um prêmio: <strong className="text-fg">≈ {Math.round(chance * 100)}%</strong></p>
           <div className="flex justify-center"><SaveTicketButton lottery="lotofacil" games={batch} label={label} nextContest={nextContest} primary /></div>
           <CaixaScript loteria="Lotofácil" total={25} jogos={batch.map((dezenas) => ({ dezenas }))} />
         </Card>

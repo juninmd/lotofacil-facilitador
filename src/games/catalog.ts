@@ -6,6 +6,7 @@ const json = (m: { default: unknown }) => m.default as GameResult[];
 export const MEGA: GameSpec = {
   id: 'megasena', label: 'Mega-Sena', n: 60, k: 6, price: 6, minMarks: 6, maxMarks: 20,
   tiers: [{ hits: 6, name: 'sena' }, { hits: 5, name: 'quina' }, { hits: 4, name: 'quadra' }],
+  shareTier: 3, // rodada 8: a quadra prevê quantos dividem a sena fora da amostra
   load: () => import('../data/megasena-history.json').then(json),
 };
 

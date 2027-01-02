@@ -41,6 +41,8 @@ export interface GameSpec extends Format {
   tiers: Tier[];
   extra?: Extra;
   bonus?: Bonus;
+  /** Faixa (numeração da Caixa) cujo rateio revela as dezenas mais apostadas; só em loterias já validadas. */
+  shareTier?: number;
   /** Histórico versionado, em chunk sob demanda (ordem da fonte). */
   load: () => Promise<GameResult[]>;
 }

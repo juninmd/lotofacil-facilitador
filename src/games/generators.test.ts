@@ -46,8 +46,9 @@ describe('geradores (Mega-Sena)', () => {
     expect(findAlgorithm('late').run(MEGA, H, 6, mulberry32(1))).toContain(late[0].number);
   });
 
-  it('menos disputado foge de datas: ≥ metade acima de 31', () => {
-    for (let s = 0; s < 20; s++) expect(findAlgorithm('contrarian').run(MEGA, H, 6, mulberry32(s)).filter((n) => n > 31).length).toBeGreaterThanOrEqual(3);
+  it('menos disputado, sem popularidade medida, foge de datas: ≥ metade acima de 31', () => {
+    const spec = { ...MEGA, shareTier: undefined };
+    for (let s = 0; s < 20; s++) expect(findAlgorithm('contrarian').run(spec, H, 6, mulberry32(s)).filter((n) => n > 31).length).toBeGreaterThanOrEqual(3);
   });
 
   it('id desconhecido cai no padrão (VPE)', () => {

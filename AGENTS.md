@@ -23,12 +23,14 @@ pnpm test:coverage       # vitest run --coverage
 pnpm test:backtest       # vitest run --config vitest.backtest.config.ts
 pnpm data:update         # node scripts/fetch_history.mjs (updates the history data)
 pnpm data:update:mega    # node scripts/fetch_history.mjs megasena
-pnpm bench:mega          # Mega-Sena benchmark, writes docs/benchmarks/megasena-*.md (~10 s)
+pnpm bench:mega          # Mega-Sena benchmark, writes docs/benchmarks/megasena-*.md (~5 min: refits the popularity model per contest)
 npx vitest run --config vitest.backtest.config.ts src/games -t <id>   # benchmark of any game in src/games/catalog.ts
 npx vitest run --config vitest.backtest.config.ts src/utils/weekly   # weekly benchmark, writes docs/benchmarks/
 npx vitest run --config vitest.backtest.config.ts src/utils/weekly/era src/utils/weekly/antiShare   # ERA and VPE-R, writes docs/benchmarks/era-*.md (~30 s)
 npx vitest run --config vitest.backtest.config.ts src/utils/weekly/popFeatures src/utils/weekly/shapeShare   # popularity shape and VPE-R2, sections of era-*.md (~3 min)
 npx vitest run --config vitest.backtest.config.ts src/utils/weekly/mapShare   # board displacement map and VPE-R3, section of era-*.md (~6 min)
+npx vitest run --config vitest.backtest.config.ts src/utils/weekly/batchSpread   # spread vs concentrated batches, sections of era-*.md (~6 min)
+npx vitest run --config vitest.backtest.config.ts src/games/share   # Mega-Sena popularity, writes docs/benchmarks/megasena-disputa-*.md (~5 s)
 ```
 
 ## Structure

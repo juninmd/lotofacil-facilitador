@@ -6,6 +6,7 @@ import TicketRows from '../../components/TicketRows';
 import CaixaScript from '../../caixa/CaixaScript';
 import SaveTicketButton from '../../mygames/ui/SaveTicketButton';
 import { formatBRL, formatInt } from '../../format';
+import { batchPrizeChance } from '../batchChance';
 import { oddsFor } from '../rules';
 import { ballLabel, type GameSpec } from '../spec';
 
@@ -25,6 +26,7 @@ const GameTickets: React.FC<{ spec: GameSpec; picks: Pick[]; label: string; next
   const [{ numbers, bonus, extra }] = picks;
   const odds = oddsFor(spec, numbers.length, spec.price, bonus?.length);
   const many = picks.length > 1;
+  const batchChance = many ? batchPrizeChance(spec, picks.map((p) => p.numbers)) : null;
   const chances = `${odds.tiers[0].name}: 1 em ${formatInt(odds.umEmTop)} · algum prêmio: 1 em ${formatInt(odds.umEmAlgo)}`;
   return (
     <Card id={id} eyebrow={many ? `Seus ${picks.length} jogos` : 'Seu palpite'} title={label}>
@@ -40,6 +42,7 @@ const GameTickets: React.FC<{ spec: GameSpec; picks: Pick[]; label: string; next
       <p className="text-center text-sm text-fg-dim">
         {many ? `${formatBRL(odds.custo * picks.length)} no total · em cada jogo, ${chances}` : `${formatBRL(odds.custo)} · ${chances}`}
       </p>
+      {batchChance !== null && <p className="text-center text-sm text-fg">Chance de algum prêmio no lote: <strong>1 em {formatInt(Math.round(1 / batchChance))}</strong></p>}
       {spec.extra && !extra && <p className="text-center text-xs text-fg-dim">Escolha também o {spec.extra.label.toLowerCase()} no volante (1 em {spec.extra.count}).</p>}
       <div className="flex justify-center"><SaveTicketButton lottery={spec.id} games={picks.map((p) => p.numbers)} label={label} nextContest={nextContest} primary /></div>
       <CaixaScript loteria={spec.label} total={spec.n} jogos={picks.map((p) => ({ dezenas: p.numbers, aviso: manualNote(spec, p) }))} />
