@@ -383,3 +383,56 @@ consecutivos e linha cheia/vazia desde antes da rodada 6. São dois modelos para
    (cada par entra em 15·14/(k·(k−1)) deles); só as faixas de pares pedem enumeração.
 4. Mesmo mapa na Mega-Sena e na Quina (volante 6×10 e 8×10), onde quase todo o valor esperado é de rateio.
 5. Seguir somando a amostra nova para ERA, PL e VPE (decidir com ≥ 300 alvos).
+
+## Rodada 8 (2027-01-02, fora da rotina), Lotofácil até o 3867 e Mega-Sena até a 3099
+
+Pedido: melhorar os lotes de vários jogos da Lotofácil e estudar a Mega-Sena a fundo.
+[Lotes](benchmarks/era-2027-01-02.md) · [disputa da sena](benchmarks/megasena-disputa-2027-01-02.md) ·
+[benchmark da Mega](benchmarks/megasena-2027-01-02.md).
+
+**1. O lote do app desperdiçava cobertura.** Do 2º jogo em diante as dezenas vinham de um grupo de 20 (aposta + 5), então os
+jogos ganhavam e perdiam juntos. Enumerando todos os 3.268.760 sorteios, chance de **ao menos um prêmio**:
+
+| Jogos | Concentrado (como era) | Aleatório | Espalhado (`src/utils/spread.ts`) |
+|---|---:|---:|---:|
+| 5 | 36% | 42% | **50%** |
+| 10 | 50% | 68% | **78%** |
+| 20 | 64% | 90% | **97%** |
+
+O método minimiza, aos pares, a chance exata de dois jogos premiarem no mesmo sorteio (só depende de quantas dezenas têm em
+comum). Iguala o otimizador Monte Carlo (49%, 78%, 96%) em milissegundos e serve a qualquer loteria *k de n*. Na Mega, com 10
+jogos do VPE, a chance de algum prêmio vai de 0,36% para 0,435%.
+
+**Confirmado em concursos reais** (walk-forward, 1.867 concursos ≥ 2001, mesmo 1º jogo e mesmo custo):
+
+| Jogos | Algum prêmio: concentrado → espalhado | z pareado (antiga / recente) | Prêmios por concurso | z pareado |
+|---|---:|---:|---:|---:|
+| 5 | 38,7% → **51,0%** | 8,1 (5,2 / 6,2) | 0,559 → 0,543 | −0,7 |
+| 10 | 53,6% → **76,1%** | 14,9 (9,9 / 11,2) | 1,139 → 1,041 | −2,5 |
+| 20 | 66,6% → **96,5%** | 25,4 (17,6 / 18,4) | 2,288 → 2,091 | −2,8 |
+
+- **O preço é real:** concentrar nas dezenas do VPE rendeu **mais prêmios no total** em 10 e 20 jogos (z pareado entre −2 e
+  −3 contra o espalhado), coerente com o pequeno viés que o VPE mede. Espalhar ganha mais vezes; concentrar ganha mais
+  prêmios juntos. Por isso o app mostra as duas opções, com Espalhar como padrão.
+- **Não promovido: cobertura + VPE.** Dar preferência às dezenas do VPE dentro do lote espalhado (peso derivado, sem ajuste:
+  inclinação exponencial, 1,44 por acerto esperado) não mudou nada de forma medida: 49,3% e 0,522 prêmio com 5 jogos;
+  77,1% e 1,055 com 10 (só cobertura: 49,2% e 0,531; 76,3% e 1,034). Saiu do código.
+
+**2. Mega-Sena: os apostadores são muito previsíveis; as bolas, não.** O total pago na quadra é fração fixa da arrecadação,
+então quadra barata = muita gente nas dezenas sorteadas. Modelo: 60 dezenas + pares consecutivos, só com o passado.
+
+- Prevê a popularidade do concurso seguinte com r = 0,80 (Lotofácil: 0,69) e, treinado **só na quadra**, prevê os ganhadores
+  da **sena**: z = 8,1 (5,1 / 6,6). Senas no quinto menos disputado saíram com 0,63 dos ganhadores esperados; no mais
+  disputado, 1,82.
+- Menos marcadas: 40, 50, 41, 52, 31, 51, 30, 60. Mais marcadas: 13, 5, 7, 3, 17, 12, 9, 10.
+- "Menos disputado" passa a usar esse modelo e vira o padrão da Mega: −36% de disputa prevista contra a surpresinha. O modelo
+  tem piso no quantil 5% para não extrapolar e o lote limita a repetição de dezenas (sem o limite, a 40 entrava em 7 de 10).
+- **Exploração declarada:** a forma do modelo foi escolhida olhando o histórico todo (testei antes linha, coluna, paridade e
+  datas ao quadrado, r 0,79 → 0,81). A prova mais limpa é a sena, que não entra no treino.
+- **Nenhum gerador aumenta os acertos na Mega.** 18 combinações em 2.000 concursos, nenhuma com z ≥ 2. A frequência tem
+  p = 0,005, mas sem persistência entre metades (p = 0,28): não dá para usar.
+
+**Próximos passos (rodada 9)**
+1. O mesmo modelo de disputa na Quina e na Dupla Sena (`shareTier` no spec, depois de provar na faixa principal).
+2. Retorno por concurso na Mega: quando o acumulado compensa a divisão do prêmio.
+3. Seguem de pé os passos 1 a 3 e 5 da rodada 7.

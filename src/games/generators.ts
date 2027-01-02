@@ -1,4 +1,5 @@
 import { vpeProbs } from '../utils/intl/lottery';
+import { shareModelOf, shareScore } from './sharePopularity';
 import { numberStats, toDraws } from './history';
 import type { GameResult, GameSpec } from './spec';
 
@@ -20,6 +21,7 @@ export interface GameAlgorithm {
 const RECENT = 100;
 /** Datas (1–31): muita gente joga aniversários, então elas dividem mais o prêmio. */
 const DATE_CUT = 31;
+const CANDIDATES = 300;
 const allOf = (s: GameSpec): number[] => Array.from({ length: s.n }, (_, i) => i + 1);
 const asc = (xs: number[]): number[] => [...xs].sort((a, b) => a - b);
 
@@ -70,7 +72,13 @@ const balanced: GameAlgorithm['run'] = (s, h, q, rng = Math.random) => {
  * acima de 31 (quando o volante tem) e não mais pares de consecutivos que a
  * média do acaso, q(q−1)/n, com mínimo de 1.
  */
-const contrarian: GameAlgorithm['run'] = (s, _h, q, rng = Math.random) => {
+const contrarian: GameAlgorithm['run'] = (s, h, q, rng = Math.random) => {
+  // Com popularidade medida no rateio, vale o dado; sorteia entre candidatos para cada pessoa sair com um jogo diferente.
+  const model = shareModelOf(s, h);
+  if (model) {
+    const pool = Array.from({ length: CANDIDATES }, () => sample(allOf(s), q, rng));
+    return pool.reduce((a, b) => (shareScore(model, b) < shareScore(model, a) ? b : a));
+  }
   const needHigh = Math.min(Math.ceil(q / 2), Math.max(0, s.n - DATE_CUT));
   const maxRuns = Math.max(1, Math.floor((q * (q - 1)) / s.n));
   for (let tries = 0; tries < 2000; tries++) {
@@ -89,7 +97,7 @@ export const ALGORITHMS: GameAlgorithm[] = [
   { id: 'hot', label: 'Quentes', hint: `Mais sorteadas nos últimos ${RECENT}`, run: hot },
   { id: 'late', label: 'Atrasadas', hint: 'Há mais tempo sem sair', run: late },
   { id: 'balanced', label: 'Padrões reais', hint: 'Soma e pares/ímpares típicos', run: balanced },
-  { id: 'contrarian', label: 'Menos disputado', hint: 'Foge de datas e sequências', run: contrarian },
+  { id: 'contrarian', label: 'Menos disputado', hint: 'Foge do que mais gente marca', run: contrarian },
   { id: 'random', label: 'Surpresinha', hint: 'Uniforme, a referência', run: random },
 ];
 

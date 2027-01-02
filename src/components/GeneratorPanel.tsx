@@ -5,6 +5,10 @@ import type { LotofacilResult } from '../game';
 import { ticketCost } from '../utils/probability';
 import { formatBRL } from '../format';
 import { generateBatch } from '../utils/batch';
+import { mapScore } from '../utils/displacementMap';
+import { SHARE_WEIGHT } from '../utils/spread';
+import { LOTOFACIL_RULE } from '../utils/lotofacilRule';
+import { loadMapModel } from '../lotofacil/popularityModel';
 import { Card, Choice } from './ui';
 import BatchPicker from './BatchPicker';
 import BatchResult from './BatchResult';
@@ -30,6 +34,7 @@ const GeneratorPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }> 
   const [algo, setAlgo] = useState<AlgorithmId>(DEFAULT_ALGORITHM);
   const [quantity, setQuantity] = useState(15);
   const [count, setCount] = useState(1);
+  const [spread, setSpread] = useState(true);
   const [fixed, setFixed] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +62,12 @@ const GeneratorPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }> 
         await new Promise((ok) => setTimeout(ok));
         return findAlgorithm(algo).run(games, q);
       };
-      const batch = await generateBatch({ count, quantity, n: 25, fixed: pickedFixed, run });
+      // O modelo de disputa só existe para apostas de 15 dezenas.
+      const map = spread && count > 1 && quantity === 15 ? await loadMapModel() : null;
+      const batch = await generateBatch({
+        count, quantity, n: 25, fixed: pickedFixed, run,
+        spread: spread ? { rule: LOTOFACIL_RULE, cost: map ? (t) => SHARE_WEIGHT * mapScore(map, t) : undefined } : undefined,
+      });
       setResult({ algo, batch, requested: count, fixed: pickedFixed });
     } catch (e) {
       console.error(e);
@@ -107,7 +117,7 @@ const GeneratorPanel: React.FC<{ games: LotofacilResult[]; disabled: boolean }> 
             <p className="mt-1.5 text-xs text-fg-dim">As fixas entram no palpite; o algoritmo completa o restante.</p>
           </div>
         </div>
-        <BatchPicker id="lotofacil" value={count} unitCost={ticketCost(quantity)} onChange={setCount} />
+        <BatchPicker id="lotofacil" value={count} unitCost={ticketCost(quantity)} onChange={setCount} spread={spread} onSpread={setSpread} />
         <Button type="button" onClick={generate} loading={busy} disabled={disabled} size="lg" className="mt-3 w-full">
           {busy ? 'Gerando…' : count > 1 ? `✨ Gerar ${count} jogos` : '✨ Gerar palpite'}
         </Button>

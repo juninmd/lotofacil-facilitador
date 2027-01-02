@@ -127,11 +127,20 @@ duas metades). O app lê só o histórico versionado: a API da Caixa não libera
 Resultado da primeira rodada em [docs/benchmarks/megasena-2026-12-11.md](docs/benchmarks/megasena-2026-12-11.md):
 nenhum gerador passa.
 
+**Menos disputado** é o padrão da Mega-Sena. `src/games/sharePopularity.ts` aprende no rateio da quadra quais dezenas o público
+marca; fora da amostra, isso prevê quantos dividem a sena (os 20% menos disputados saíram com 0,63 dos ganhadores esperados,
+os 20% mais disputados com 1,82). Não muda a chance de acertar. Relatório:
+[docs/benchmarks/megasena-disputa-2027-01-02.md](docs/benchmarks/megasena-disputa-2027-01-02.md).
+
 ## Vários jogos e preenchimento no site da Caixa
 
-Em todas as loterias o gerador faz de 1 a 20 jogos distintos por vez (`src/utils/batch.ts`). Gerador determinístico (VPE,
-quentes...) daria sempre a mesma aposta: do segundo jogo em diante as dezenas saem do grupo mais bem colocado por ele, com
-a menor sobreposição possível.
+Em todas as loterias *k de n* o gerador faz de 1 a 20 jogos distintos por vez, montados de dois jeitos:
+
+- **Espalhar** (padrão, `src/utils/spread.ts`): o 1º jogo é o do algoritmo; os outros minimizam a chance exata de dois jogos
+  premiarem no mesmo sorteio. Com o mesmo gasto, a chance de sair ao menos um prêmio na Lotofácil vai de ≈ 36% para ≈ 50%
+  (5 jogos), de ≈ 50% para ≈ 78% (10) e de ≈ 64% para ≈ 97% (20). O número esperado de prêmios não aumenta.
+- **Concentrar** (`src/utils/batch.ts`): todos os jogos saem do grupo de dezenas mais bem colocado pelo algoritmo. Ganha menos
+  vezes, mas com mais prêmios juntos quando ganha.
 
 “Copiar script para o site da Caixa” gera um script (`src/caixa/`) para colar no console do
 [Loterias Online](https://www.loteriasonline.caixa.gov.br/silce-web/), com a página de aposta da loteria aberta. Um painel

@@ -1,4 +1,5 @@
 import { applyFixedNumbers } from './fixedNumbers';
+import { spreadBatch, type PrizeRule } from './spread';
 
 // Vários palpites de um mesmo gerador, sem repetir jogo. VPE, quentes e afins são
 // determinísticos: rodar de novo devolve a mesma aposta. Nesse caso os jogos
@@ -19,6 +20,8 @@ export interface BatchOptions {
   fixed?: number[];
   run: (quantity: number) => number[] | Promise<number[]>;
   rng?: () => number;
+  /** Espalha o lote: o 1º jogo é o do gerador e os outros cobrem os sorteios que ele não premia. */
+  spread?: { rule: PrizeRule; cost?: (ticket: number[]) => number };
 }
 
 const keyOf = (ticket: number[]) => ticket.join(',');
@@ -49,7 +52,10 @@ const overlap = (ticket: number[], others: Set<number>[]) =>
 
 /** Até `count` jogos distintos; devolve menos só quando as fixas não deixam combinações suficientes. */
 export const generateBatch = async (options: BatchOptions): Promise<number[][]> => {
-  const { count, quantity, n, fixed = [], run, rng = Math.random } = options;
+  const { count, quantity, n, fixed = [], run, rng = Math.random, spread } = options;
+  if (spread && count > 1) {
+    return spreadBatch({ ...spread, first: applyFixedNumbers(await run(quantity), fixed, n), count, fixed, rng });
+  }
   const tickets: number[][] = [];
   const seen = new Set<string>();
   const push = (ticket: number[]): boolean => {
